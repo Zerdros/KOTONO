@@ -1,0 +1,45 @@
+const saveKey = 'kotono-town:v1';
+const defaults = () => ({ xp: 0, yen: 120, completed: [], quests: [], unlocked: ['uniform', 'bob'], equipped: { clothing: 'uniform', hair: 'bob' } });
+
+export function loadProgress(storage = globalThis.localStorage) {
+  const initial = defaults();
+  try {
+    const saved = JSON.parse(storage.getItem(saveKey) || 'null');
+    if (!saved || typeof saved !== 'object') return initial;
+    for (const key of ['xp', 'yen']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
+    for (const key of ['completed', 'quests', 'unlocked']) if (Array.isArray(saved[key])) initial[key] = [...new Set([...initial[key], ...saved[key].filter(value => typeof value === 'string')])];
+    for (const slot of ['clothing', 'hair']) if (initial.unlocked.includes(saved.equipped?.[slot])) initial.equipped[slot] = saved.equipped[slot];
+  } catch { /* An unavailable or malformed save starts a new game. */ }
+  return initial;
+}
+
+export function saveProgress(progress, storage = globalThis.localStorage) {
+  try { storage.setItem(saveKey, JSON.stringify(progress)); return true; } catch { return false; }
+}
+
+export function finishQuest(progress, id, xp = 0, yen = 0) {
+  if (progress.quests.includes(id)) return false;
+  progress.quests.push(id);
+  progress.xp += xp;
+  progress.yen += yen;
+  return true;
+}
+
+export function finishLesson(progress, id) {
+  if (progress.completed.includes(id)) return false;
+  progress.completed.push(id);
+  progress.xp += 50;
+  progress.yen += 30;
+  if (id === 'a') finishQuest(progress, 'lesson');
+  return true;
+}
+
+export function buyOrEquip(progress, item) {
+  if (!progress.unlocked.includes(item.id)) {
+    if (progress.yen < item.price) return false;
+    progress.yen -= item.price;
+    progress.unlocked.push(item.id);
+  }
+  progress.equipped[item.slot] = item.id;
+  return true;
+}

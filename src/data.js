@@ -1,0 +1,28 @@
+export const locations = {
+  school: { name: 'Школа', japanese: 'がっこう', icon: '▦', art: 'school.webp', position: [51, 24], description: 'Первый урок и новые друзья.' },
+  home: { name: 'Дом Кото', japanese: 'いえ', icon: '⌂', art: 'home.webp', position: [35, 54], description: 'Гардероб и тетрадь для учёбы.' },
+  yui: { name: 'Дом Юи', japanese: 'ゆいのいえ', icon: '⌂', art: 'yui.webp', position: [69, 51], description: 'В гостях у новой подруги.' },
+  boutique: { name: 'Бутик', japanese: 'ふくや', icon: '♧', art: 'boutique.webp', position: [73, 77], description: 'Одежда и аксессуары за игровые йены.' },
+};
+
+export const lessons = [
+  { id: 'a', title: 'Гласные', kana: ['あ', 'い', 'う', 'え', 'お'], readings: ['a', 'i', 'u', 'e', 'o'], words: [['あお', 'ao', 'синий'], ['いえ', 'ie', 'дом']] },
+  { id: 'ka', title: 'Ряд K', kana: ['か', 'き', 'く', 'け', 'こ'], readings: ['ka', 'ki', 'ku', 'ke', 'ko'], words: [['かお', 'kao', 'лицо'], ['こえ', 'koe', 'голос']] },
+  { id: 'sa', title: 'Ряд S', kana: ['さ', 'し', 'す', 'せ', 'そ'], readings: ['sa', 'shi', 'su', 'se', 'so'], words: [['すし', 'sushi', 'суши'], ['せかい', 'sekai', 'мир']] },
+  { id: 'ta', title: 'Ряд T', kana: ['た', 'ち', 'つ', 'て', 'と'], readings: ['ta', 'chi', 'tsu', 'te', 'to'], words: [['ちかてつ', 'chikatetsu', 'метро'], ['て', 'te', 'рука']] },
+  { id: 'na', title: 'Ряд N', kana: ['な', 'に', 'ぬ', 'ね', 'の'], readings: ['na', 'ni', 'nu', 'ne', 'no'], words: [['ねこ', 'neko', 'кошка'], ['いぬ', 'inu', 'собака']] },
+];
+
+export const items = [
+  { id: 'uniform', name: 'Матроска', icon: '🎀', slot: 'clothing', price: 0, color: '#253e83' },
+  { id: 'cardigan', name: 'Кардиган', icon: '🧥', slot: 'clothing', price: 80, color: '#efb0b9' },
+  { id: 'casual', name: 'Повседневный комплект', icon: '👕', slot: 'clothing', price: 120, color: '#99d6ed' },
+  { id: 'bob', name: 'Каре', icon: '✂', slot: 'hair', price: 0, color: '#2d2549' },
+  { id: 'ponytail', name: 'Хвостик', icon: '🎗', slot: 'hair', price: 90, color: '#a16b51' },
+];
+
+export const quests = [
+  { id: 'school', text: 'Отправиться в школу', reward: [0, 0] },
+  { id: 'yui', text: 'Познакомиться с Юи', reward: [30, 25] },
+  { id: 'lesson', text: 'Пройти первый урок хираганы', reward: [0, 0] },
+];
