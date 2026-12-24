@@ -18,13 +18,21 @@ const reactions = {
   'Вторая страница': thinking,
   'До завтра, Кото!': happy,
   'Новая подруга': happy,
+  'Две дороги': thinking,
+  'Открытки в витрине': surprised,
+  'Чистый лист': happy,
+  'Письмо через два квартала': happy,
+  'Красный зонт': happy,
 };
 
 export function stage(page, solved, feedback) {
-  const duo = ['meeting','hill','return'].includes(page.scene);
-  const outdoor = duo || page.scene === 'town';
+  const duo = ['meeting','hill','return','shop','park'].includes(page.scene);
+  const outdoor = (duo && page.scene !== 'shop') || page.scene === 'town';
   const night = ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (page.scene === 'hill' ? 2 : 3) : Number(night);
+  const backdrop = ['shop','park'].includes(page.scene)
+    ? `background:url(./assets/${page.scene}.webp) center / cover`
+    : `background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%`;
   let koto = reactions[page.title] ?? book;
   let yui = page.title === 'Юи' ? surprised : page.title === 'До завтра, Кото!' ? happy : book;
   if (page.answers) {
@@ -38,7 +46,7 @@ export function stage(page, solved, feedback) {
   const actor = (row, pose) => `<canvas class="actor" width="444" height="444"
     data-pose="${pose}" data-row="${row}" aria-label="${row ? 'Юи' : 'Кото'}"></canvas>`;
   return `<div class="stage ${outdoor ? 'outside' : ''} ${duo ? 'duo' : ''}"
-    style="background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%">
+    style="${backdrop}">
     ${actor(0,koto)}${duo ? actor(1,yui) : ''}</div>`;
 }
 
@@ -61,8 +69,51 @@ function parts(row, pose) {
   const ctx = body.getContext('2d');
   ctx.drawImage(atlas, Math.round(pose * 443.5), row * 444, 443, 436, 0, 0, 443, 436);
   const pixels = ctx.getImageData(0,0,444,444);
-  for (let i = 3; i < pixels.data.length; i += 4) {
-    pixels.data[i] = (pixels.data[i] - 174) * 5;
+  // Discard the atlas matte and loose pixels. Restore ink at the outer
+  // edge where pale RGB from the original backdrop bled into the alpha.
+  const rgba = pixels.data;
+  const solid = new Uint8Array(444 * 444);
+  for (let i = 0; i < solid.length; i++) solid[i] = rgba[i * 4 + 3] >= 210;
+  // The gaps between individual strands can be entirely enclosed.
+  for (let y = 116; y < 237; y++) {
+    for (let x = 0; x < 444; x++) {
+      if (row ? x < 367 : (x > 92 && (x < 330 || y > 206))) continue;
+      const i = y * 444 + x;
+      const j = i * 4;
+      if (rgba[j+1] > 137 && rgba[j+2] > 149 && Math.abs(rgba[j]-rgba[j+2]) < 40) solid[i] = 0;
+    }
+  }
+  // Follow the light fringe inwards until the original dark contour.
+  // Never touch highlights enclosed by the outline or the cropped waist.
+  const fringe = [];
+  function trim(i) {
+    if (!solid[i] || i >= 262 * 444) return;
+    const j = i * 4;
+    if (rgba[j+1] > 94 && rgba[j+2] > 100) {
+      solid[i] = 0;
+      fringe.push(i);
+    }
+  }
+  for (let i = 444; i < 262 * 444; i++) {
+    if (!solid[i-1] || !solid[i+1] || !solid[i-444] || !solid[i+444]) trim(i);
+  }
+  while (fringe.length) {
+    const i = fringe.pop();
+    trim(i-1);
+    trim(i+1);
+    trim(i-444);
+    trim(i+444);
+  }
+  for (let i = 0; i < solid.length; i++) {
+    const j = i * 4;
+    const neighbors = solid[i-1] + solid[i+1] + solid[i-444] + solid[i+444];
+    const inside = solid[i] && neighbors >= 2;
+    rgba[j+3] = inside ? 255 : 0;
+    if (inside && neighbors < 4 && i < 435 * 444) {
+      rgba[j] = 33;
+      rgba[j+1] = 23;
+      rgba[j+2] = 52;
+    }
   }
   ctx.putImageData(pixels,0,0);
   const lock = surface();

@@ -23,7 +23,7 @@ const chapterDone = () => quests.every(quest => complete(quest.id));
 function notify(message) {
   notice = message;
   clearTimeout(noticeTimer);
-  noticeTimer = setTimeout(() => { notice = ''; document.querySelector('#toast').hidden = true; }, 3500);
+  noticeTimer = setTimeout(() => { notice = ''; const toast = document.querySelector('#toast'); if (toast) toast.hidden = true; }, 3500);
 }
 function commit() {
   if (chapterDone() && finishQuest(progress, 'chapter', 100, 50)) notify('Глава завершена! +100 XP · +50 ¥');
@@ -36,7 +36,13 @@ function navigate(next) {
   render();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
+const accessible = id => !['park','shop'].includes(id) || progress.route === id || complete(id);
 function openLocation(id) {
+  if (!accessible(id)) {
+    if (!complete('umbrella')) return;
+    finishQuest(progress, id);
+    commit();
+  }
   if (id === 'yui' && !complete('yui')) { notify('Познакомься с Юи на прогулке во второй главе.'); render(); return; }
   if (id === 'school' && !complete('walk')) {
     notify('Сначала пройди с Юи дорогу к школе во второй главе.');
@@ -72,7 +78,7 @@ function header() {
   const level = Math.floor(progress.xp / 100) + 1;
   return `<header class="topbar"><button class="brand" data-menu aria-label="KOTONO Town — меню"><span class="brand-flower">✿</span><span>KOTONO<em>Меню</em></span></button>
     <nav class="desktop-nav" aria-label="Основные разделы">${navigation()}</nav>
-    <div class="stats"><span class="day">☀ <b>День 2</b></span><div class="xp"><span>Ур. ${level} <b>${progress.xp} XP</b></span><progress max="100" value="${progress.xp % 100}" aria-label="Опыт до следующего уровня"></progress></div><span class="yen" aria-label="Игровые йены">¥ ${progress.yen}</span></div></header>`;
+    <div class="stats"><span class="day">☀ <b>День ${complete('walk') ? 3 : 2}</b></span><div class="xp"><span>Ур. ${level} <b>${progress.xp} XP</b></span><progress max="100" value="${progress.xp % 100}" aria-label="Опыт до следующего уровня"></progress></div><span class="yen" aria-label="Игровые йены">¥ ${progress.yen}</span></div></header>`;
 }
 function navigation() {
   const active = screen === 'location' ? 'map' : screen === 'exercise' ? 'lessons' : screen;
@@ -86,15 +92,30 @@ function questCard() {
     <div class="eyebrow">Глава 02</div><h2>Альбом у моря</h2>
     <p>Пора узнать, куда уходит зелёный трамвай.</p>
     <button class="primary" data-play>${progress.walkPage ? 'Продолжить прогулку' : 'Выйти из дома'} →</button></aside>`;
-  return `<aside class="quest-card panel"><div class="eyebrow">Глава 02 · Пройдена</div>
-    <h2>Альбом у моря</h2><p>Юи ждёт тебя в гостях. В дневнике остались слова с прогулки.</p>
-    <button class="primary" data-nav="journal">Открыть дневник →</button></aside>`;
+  if (!complete('umbrella')) return `<aside class="quest-card panel">
+    <div class="eyebrow">Глава 03 · Ряд са</div><h2>Красный зонт</h2>
+    <p>Кото и Юи хотят отправить маме открытку. Куда свернуть у остановки?</p>
+    <button class="primary" data-play>${progress.umbrellaPage ? 'Продолжить' : 'Встретить Юи'} →</button></aside>`;
+  const other = progress.route === 'shop' ? 'park' : 'shop';
+  return `<aside class="quest-card panel"><div class="eyebrow">Глава 03 · Пройдена</div>
+    <h2>Красный зонт</h2>${accessible(other) ? '<p>Обе дороги исследованы. В тетради новые слова.</p><button class="primary" data-practice>Повторить →</button>' :
+    `<p>Осталась ещё одна дорога от остановки.</p><button class="primary" data-location="${other}">Открыть ${locations[other].name.toLowerCase()} →</button>`}</aside>`;
 }
 function mapScreen() {
-  return `<main class="map-page"><div class="map-scene scene"><img src="./assets/town.webp" alt="Яркий японский город у моря в пиксельной графике">${petals()}<div class="map-caption"><b>Котоно</b><span>Весна</span></div>${Object.entries(locations).map(([id, place]) => `<button class="pin ${id === 'yui' && !complete('yui') ? 'locked' : ''}" style="--x:${place.position[0]}%;--y:${place.position[1]}%" data-location="${id}"><span aria-hidden="true">${id === 'yui' && !complete('yui') ? '🔒' : place.icon}</span>${place.name}</button>`).join('')}</div>${questCard()}</main>`;
+  return `<main class="map-page"><div class="map-scene scene"><img src="./assets/town.webp" alt="Яркий японский город у моря в пиксельной графике">${petals()}<div class="map-caption"><b>Котоно</b><span>Весна</span></div>${Object.entries(locations).filter(([id]) => accessible(id)).map(([id, place]) => `<button class="pin ${id === 'yui' && !complete('yui') ? 'locked' : ''}" style="--x:${place.position[0]}%;--y:${place.position[1]}%" data-location="${id}"><span aria-hidden="true">${id === 'yui' && !complete('yui') ? '🔒' : place.icon}</span>${place.name}</button>`).join('')}</div>${questCard()}</main>`;
 }
 function locationScreen() {
   const place = locations[location];
+  if (location === 'shop' || location === 'park') {
+    const shop = location === 'shop';
+    return `<main class="content-shell"><div class="location-heading"><button class="back" data-nav="map">← Карта</button><h1>${place.name}</h1></div>
+      <div class="location-grid"><div class="scene interior"><img src="./assets/${place.art}" alt="${place.name}"></div>
+      <section class="panel location-panel"><div class="eyebrow">Глава 03</div>
+      <h2>${shop ? 'Открытки у окна' : 'У пруда'}</h2>
+      <p>${shop ? 'На витрине видна знакомая скамейка. На какой открытке спрятался зонт?' : 'На воде качаются утки, а у скамейки стоит красный зонт.'}</p>
+      ${complete('umbrella') ? `<p>${shop ? 'かさ · ка-са — зонт' : 'いし · и-си — камень'}</p><button class="primary" data-lesson="sa">Повторить ряд са →</button>` : '<button class="primary" data-play>К истории →</button>'}
+      </section></div></main>`;
+  }
   const actions = {
     school: [['dialogue','Поговорить с Юи','46%', '53%'], ['school-lesson','Урок','81%', '27%']],
     home: [['wardrobe','Гардероб','87%', '31%'], ['journal','Тетрадь','25%', '60%']],
@@ -126,7 +147,7 @@ function exerciseScreen() {
   return `<main class="content-shell exercise-shell"><button class="back" data-nav="lessons">← Уроки</button><section class="panel exercise-panel"><div class="eyebrow">Хирагана · ${lesson.title}</div>${content}</section></main>`;
 }
 function journalScreen() {
-  return `<main class="content-shell"><div class="section-heading"><div class="eyebrow">Мой дневник</div><h1>История Кото</h1></div><div class="journal-grid"><section class="panel padded"><h2>Первое утро дома</h2>${questList()}<p>${chapterDone() ? 'Глава завершена!' : 'Глава в процессе'}</p></section><section class="panel padded"><h2>Знакомства</h2><p class="friend"><span>🌸</span><b>Юи</b><span>${complete('yui') ? 'Подруга · ♥' : 'Ещё не знакомы'}</span></p></section><section class="panel padded vocab"><h2>Слова из истории</h2><p>${notebook(progress.page, progress.storyDone ? progress.walkPage : -1)}</p><h2>Изученные символы</h2>${progress.completed.length ? lessons.filter(lesson => progress.completed.includes(lesson.id)).map(lesson => `<div class="kana-grid">${lesson.kana.map((kana, i) => `<div class="kana"><strong lang="ja">${kana}</strong><span>${lesson.readings[i]}</span></div>`).join('')}</div>`).join('') : '<p>Здесь появятся символы после первого урока.</p>'}</section></div></main>`;
+  return `<main class="content-shell"><div class="section-heading"><div class="eyebrow">Мой дневник</div><h1>История Кото</h1></div><div class="journal-grid"><section class="panel padded"><h2>Первое утро дома</h2>${questList()}<p>${chapterDone() ? 'Глава завершена!' : 'Глава в процессе'}</p></section><section class="panel padded"><h2>Знакомства</h2><p class="friend"><span>🌸</span><b>Юи</b><span>${complete('yui') ? 'Подруга · ♥' : 'Ещё не знакомы'}</span></p></section><section class="panel padded vocab"><h2>Слова из истории</h2><p>${notebook(progress)}</p><h2>Изученные символы</h2>${progress.completed.length ? lessons.filter(lesson => progress.completed.includes(lesson.id)).map(lesson => `<div class="kana-grid">${lesson.kana.map((kana, i) => `<div class="kana"><strong lang="ja">${kana}</strong><span>${lesson.readings[i]}</span></div>`).join('')}</div>`).join('') : '<p>Здесь появятся символы после первого урока.</p>'}</section></div></main>`;
 }
 function wardrobeScreen() {
   return `<main class="content-shell"><div class="section-heading"><div class="eyebrow">Мой образ · ¥ ${progress.yen}</div><h1>Гардероб</h1><p>Выбирай одежду и причёски за игровые йены.</p></div><div class="wardrobe-grid"><div class="scene outfit-preview"><img src="./assets/home.webp" alt="Кото в своей комнате"><div class="outfit-label">${selected('clothing').name} · ${selected('hair').name}</div></div><section class="panel padded"><p class="muted">Смена экипировки сохраняется в профиле. Иллюстрация пока показывает стартовую форму.</p>${['clothing','hair'].map(slot => `<h2>${slot === 'clothing' ? 'Одежда' : 'Причёски'}</h2><div class="item-list">${items.filter(item => item.slot === slot).map(item => { const owned = progress.unlocked.includes(item.id); const equipped = progress.equipped[slot] === item.id; return `<article class="item"><span class="item-icon" style="--item-color:${item.color}">${item.icon}</span><div><b>${item.name}</b><small>${equipped ? 'Надето' : owned ? 'В гардеробе' : `¥ ${item.price}`}</small></div><button class="secondary" data-item="${item.id}" ${equipped || (!owned && progress.yen < item.price) ? 'disabled' : ''}>${equipped ? '✓' : owned ? 'Надеть' : 'Купить'}</button></article>`; }).join('')}</div>`).join('')}</section></div></main>`;
@@ -173,7 +194,7 @@ app.addEventListener('click', event => {
     return;
   }
   if ('play' in data) {
-    if (complete('walk')) return navigate('map');
+    if (complete('umbrella')) return navigate('map');
     window.scrollTo(0, 0);
     closeChapter = chapter(app, progress, () => navigate('map'), showMenu);
     return;

@@ -1,8 +1,11 @@
+import { umbrella } from './umbrella.js';
 import { stage } from './actors.js';
 import { picture, petals } from './art.js';
 import { finishQuest, finishLesson, saveProgress } from './state.js';
 
 const scenes = {
+  park: 'Парк у пруда',
+  shop: 'Магазин у моря',
   morning: 'День 2 · Утро',
   town: 'У трамвайной остановки',
   meeting: 'Под сакурой',
@@ -104,14 +107,20 @@ page('До завтра, Кото!', 'Юи подрисовала у скаме�
 page('Новая подруга', 'В тетради теперь весь ряд か・き・く・け・こ. Дом Юи открыт на карте. Там можно заглянуть к ней в гости.', 'Открыть город');
 export const walkLength = pages.length - chapterLength;
 
-export function seenPages(progress) {
-  const end = progress.storyDone ? chapterLength + progress.walkPage : progress.page;
-  return pages.slice(0, Math.max(end, progress.furthest) + 1);
+const thirdStart = pages.length;
+export const umbrellaLength = umbrella('shop').length;
+
+function story(progress) {
+  return pages.concat(umbrella(progress.route));
 }
 
-export function notebook(index, walkPage = -1) {
-  if (walkPage >= 0) index = chapterLength + walkPage;
-  return pages.slice(0, index + 1).map(p => {
+export function seenPages(progress) {
+  const end = progress.quests.includes('walk') ? thirdStart + progress.umbrellaPage : progress.storyDone ? chapterLength + progress.walkPage : progress.page;
+  return story(progress).slice(0, Math.max(end, progress.furthest) + 1);
+}
+
+export function notebook(progress) {
+  return seenPages(progress).map(p => {
     if (p.kana) return p.kana + ' — ' + p.sound;
     if (p.word) return picture(p.word) + p.word + ' · ' + p.reading + ' — ' + p.title.toLowerCase();
     return '';
@@ -120,17 +129,19 @@ export function notebook(index, walkPage = -1) {
 
 export function chapter(app, progress, onFinish, onMenu) {
   const walk = progress.storyDone;
-  const start = walk ? chapterLength : 0;
-  const length = walk ? walkLength : chapterLength;
-  const key = walk ? 'walkPage' : 'page';
+  const third = progress.quests.includes('walk');
+  let script = story(progress);
+  const start = third ? thirdStart : walk ? chapterLength : 0;
+  const length = third ? umbrellaLength : walk ? walkLength : chapterLength;
+  const key = third ? 'umbrellaPage' : walk ? 'walkPage' : 'page';
   let index = start + Math.min(progress[key], length - 1);
   let previousScene;
   let feedback = '';
   let solved = false;
   function show() {
-    const p = pages[index];
+    const p = script[index];
     const time = scenes[p.scene];
-    const notes = notebook(index);
+    const notes = notebook(progress);
     const changed = previousScene !== p.scene;
     previousScene = p.scene;
     const choices = p.answers || p.choice;
@@ -138,11 +149,11 @@ export function chapter(app, progress, onFinish, onMenu) {
       ? choices.map((answer, i) => `<button class="answer" data-pick="${i}">${answer}</button>`).join('')
       : `<button class="primary" data-forward>${p.next} →</button>`;
     app.innerHTML = `<main class="story content-shell">
-      <div class="location-heading"><button class="back" data-pause>← Меню</button><span>${walk ? 'Глава 2 · Альбом у моря' : 'Глава 1 · Первое утро дома'}</span>
+      <div class="location-heading"><button class="back" data-pause>← Меню</button><span>${third ? 'Глава 3 · Красный зонт' : walk ? 'Глава 2 · Альбом у моря' : 'Глава 1 · Первое утро дома'}</span>
         <button class="back" data-back ${index === start ? 'disabled' : ''}>← Назад</button></div>
       <progress value="${index - start + 1}" max="${length}" aria-label="Прогресс главы"></progress>
       <div class="location-grid">
-        <div class="scene interior ${p.scene} ${changed ? 'arrival' : ''}">${stage(p, solved, feedback)}${walk && p.scene !== 'morning' ? petals() : ''}</div>
+        <div class="scene interior ${p.scene} ${changed ? 'arrival' : ''}">${stage(p, solved, feedback)}${walk && !third && p.scene !== 'morning' ? petals() : ''}</div>
         <section class="panel location-panel">
           <div class="eyebrow">${time}</div><h2>${p.title}</h2>
           ${p.kana || p.word ? `<div class="flash">${picture(p.word)}<strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}</div>` : ''}
@@ -170,7 +181,7 @@ export function chapter(app, progress, onFinish, onMenu) {
       window.scrollTo(0, 0);
       return;
     }
-    const p = pages[index];
+    const p = script[index];
     if (p.answers && !solved) {
       solved = Number(button.dataset.pick) === p.correct;
       feedback = solved ? 'Верно! ' + p.answers[p.correct] : p.hint;
@@ -184,18 +195,24 @@ export function chapter(app, progress, onFinish, onMenu) {
       onFinish();
       return;
     }
-    if (p.choice) progress.picture = Number(button.dataset.pick);
+    if (p.fork) {
+      progress.route = button.dataset.pick === '0' ? 'shop' : 'park';
+      script = story(progress);
+    } else if (p.choice) progress.picture = Number(button.dataset.pick);
     const reply = progress.picture === 0
       ? 'В рамке теперь старый дом. «Из этого окна я махала тебе по утрам!»'
       : 'В рамке теперь синее море. «Прямо как вид из нашего нового окна!»';
     index++;
     progress[key] = index - start;
     progress.furthest = Math.max(progress.furthest, index);
-    feedback = p.choice ? reply : '';
+    feedback = p.fork ? 'На карте открыто новое место!' : p.choice ? reply : '';
     solved = false;
     if (index === start + length - 1) {
       const before = [progress.xp, progress.yen];
-      if (walk) {
+      if (third) {
+        finishLesson(progress, 'sa');
+        finishQuest(progress, 'umbrella', 100, 50);
+      } else if (walk) {
         finishQuest(progress, 'yui', 30, 25);
         finishLesson(progress, 'ka');
         finishQuest(progress, 'walk', 100, 50);

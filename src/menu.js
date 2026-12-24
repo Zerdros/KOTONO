@@ -1,7 +1,6 @@
-import { petals } from './art.js';
 import { decks } from './review.js';
 import { lessons } from './data.js';
-import { chapterLength, walkLength } from './chapter.js';
+import { chapterLength, walkLength, umbrellaLength } from './chapter.js';
 
 const friends = [
   ['Юи', 'Умеет разговорить кого угодно. Собирает обёртки от конфет и знает, в какой пекарне после трёх продают тёплые булочки.'],
@@ -25,34 +24,47 @@ export function gallery() {
 
 export function menu(progress) {
   const learned = decks(progress);
-  const studied = lessons.filter(l => progress.completed.includes(l.id));
-  const percent = progress.storyDone ? 100 : Math.min(100, Math.floor(100 * progress.page / (chapterLength - 1)));
-  const done = progress.quests.includes('walk');
-  const second = done ? 100 : Math.min(100, Math.floor(100 * progress.walkPage / (walkLength - 1)));
-  const action = done ? 'Вернуться в город' : progress.storyDone ? (progress.walkPage ? 'Продолжить главу 2' : 'Начать главу 2') : progress.page ? 'Продолжить главу' : 'Начать историю';
-  return `<main class="start">${petals()}
-    <section class="panel start-panel">
-      <h1>KOTONO <i>Town</i></h1>
-      <button class="primary" data-play>▶　${action}</button>
-      <div class="shortcuts">
-        <button class="secondary practice" data-practice>Повторение</button>
-        <button class="secondary" data-notes>Тетрадь</button>
-      </div>
-      ${progress.storyDone ? `<div class="shortcuts">
-        ${!done ? '<button class="secondary" data-nav="map">Карта</button>' : ''}
-        <button class="secondary" data-nav="lessons">Уроки</button>
-        <button class="secondary" data-nav="journal">Дневник</button>
-        <button class="secondary" data-nav="wardrobe">Гардероб</button>
-      </div>` : ''}
-      <button class="secondary" data-cast><span class="faces" aria-hidden="true"></span>Персонажи</button>
-      <h2>Мой прогресс</h2>
-      <div>Первое утро дома <b>${percent}%</b></div>
-      <progress value="${percent}" max="100" aria-label="Глава 1"></progress>
-      <div>Альбом у моря <b>${second}%</b></div>
-      <progress value="${second}" max="100" aria-label="Глава 2"></progress>
-      <div>Уроки <b>${studied.length} / ${lessons.length}</b></div>
-      <div>Знаки · Слова <b>${learned.kana.length} · ${learned.words.length}</b></div>
-      <footer>Ур. ${1 + Math.floor(progress.xp / 100)}　★ ${progress.xp} XP <b>¥ ${progress.yen}</b></footer>
-    </section>
+  const chapters = [
+    ['Первое утро дома', progress.page, chapterLength, progress.storyDone],
+    ['Альбом у моря', progress.walkPage, walkLength, progress.quests.includes('walk')],
+    ['Красный зонт', progress.umbrellaPage, umbrellaLength, progress.quests.includes('umbrella')],
+  ];
+  const current = chapters.findIndex(c => !c[3]);
+  const active = current === -1 ? 2 : current;
+  const [title, page] = chapters[active];
+  const action = current === -1 ? 'В город' : page ? 'Продолжить' : active ? 'Начать главу' : 'Начать историю';
+  return `<main class="start">
+    <header class="coast">
+      <div class="balance">Ур. ${1 + Math.floor(progress.xp / 100)} <span>★ ${progress.xp} XP</span> ¥ ${progress.yen}</div>
+      <h1>KOTONO<i>Town</i></h1>
+    </header>
+    <div class="dashboard">
+      <section class="panel journey">
+        <div class="cover cover-${active === 2 && progress.route === 'shop' ? 'shop' : active}" aria-hidden="true"></div>
+        <div class="chapter-info">
+          <div class="eyebrow">Глава 0${active+1} · ${current === -1 ? 'Пройдена' : ['Гласные','Ряд ка','Ряд са'][active]}</div>
+          <h2>${title}</h2>
+          <button class="primary" data-play>▶　${action}</button>
+        </div>
+      </section>
+      <section class="panel record">
+        <h2>Мой прогресс</h2>
+        ${chapters.map(([name, index, length, done], i) => {
+          const value = done ? 100 : Math.min(99, Math.floor(100 * index / (length - 1)));
+          return `<div class="chapter-meter"><span>${name}</span>
+            <progress value="${value}" max="100" aria-label="Глава ${i+1}"></progress><b>${value}%</b></div>`;
+        }).join('')}
+        <footer>Знаки <b>${learned.kana.length}</b> Слова <b>${learned.words.length}</b> Уроки <b>${progress.completed.length}/${lessons.length}</b></footer>
+      </section>
+      <nav class="shelf" aria-label="Разделы">
+        <button class="secondary" data-practice><span>↻</span>Повторение</button>
+        <button class="secondary" data-notes><span>✎</span>Тетрадь</button>
+        <button class="secondary" data-cast><span class="faces" aria-hidden="true"></span>Персонажи</button>
+        ${progress.storyDone ? `<button class="secondary" data-nav="map">Карта</button>
+          <button class="secondary" data-nav="lessons">Уроки</button>
+          <button class="secondary" data-nav="journal">Дневник</button>
+          <button class="secondary" data-nav="wardrobe">Гардероб</button>` : ''}
+      </nav>
+    </div>
   </main>`;
 }

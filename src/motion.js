@@ -26,18 +26,6 @@ const faces = {
     ['#ffc08c', [351,370,355,353,372,342,387,343,389,380,370,383,357,378],
       [421,337,432,325,447,326,455,336,450,360,434,363,425,356]],
   ],
-  friend0: [
-    ['#ffcea8', [253,274,263,253,284,237,309,238,317,251,315,295,286,298,264,288],
-      [370,231,387,217,406,221,418,242,403,276,376,280,370,262]],
-  ],
-  friend1: [
-    ['#ffd6b5', [899,278,919,260,941,262,948,271,938,313,918,316,904,305],
-      [1004,252,1021,240,1043,247,1038,275,1026,300,1007,295]],
-  ],
-  friend3: [
-    ['#ffd1ad', [901,820,915,803,942,795,956,803,952,830,929,833],
-      [1001,801,1018,793,1029,799,1028,826,1006,826]],
-  ],
 };
 
 function eyelid(ctx, points, skin, amount) {
@@ -86,8 +74,7 @@ function blink(time, offset) {
 
 function drawFace(ctx, key, time) {
   faces[key]?.forEach(([skin, ...eyes], i) => {
-    const offset = key.startsWith('friend') ? Number(key.at(-1)) : i;
-    const amount = blink(time, offset);
+    const amount = blink(time, i);
     if (amount) for (const eye of eyes) eyelid(ctx, eye, skin, amount);
   });
 }
@@ -157,14 +144,8 @@ function paint(canvas, time) {
   const key = canvas.dataset.motion;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0,0,canvas.width,canvas.height);
-  if (key.startsWith('friend')) {
-    const i = Number(key.at(-1));
-    ctx.save();
-    ctx.translate(-(i % 2) * 627, -Math.floor(i / 2) * 627);
-    drawFace(ctx,key,time);
-    ctx.restore();
-    return;
-  }
+  if (key === 'park') return shimmer(ctx,time,65,667,510,166);
+  if (key === 'shop') return shimmer(ctx,time,601,364,130,67);
   drawFace(ctx,key,time);
   if (key === 'town') {
     shimmer(ctx,time,1180,348,230,54);
@@ -208,17 +189,14 @@ export function syncMotion() {
   layers.forEach(canvas => paintStill(canvas, layer =>
     paint(layer, reduced.matches ? 0 : performance.now() / 1000)));
   if (reduced.matches) return;
-  document.querySelectorAll('.scene > img, .start, .cast .portrait').forEach((el,i) => {
-    const portrait = el.classList.contains('portrait');
-    const key = portrait ? 'friend' + i : el.tagName === 'IMG' ? el.src.split('/').pop().split('.')[0] : 'town';
-    const parent = el.tagName === 'IMG' ? el.parentElement : el;
+  document.querySelectorAll('.scene > img').forEach(el => {
+    const key = el.src.split('/').pop().split('.')[0];
     const canvas = document.createElement('canvas');
-    canvas.width = portrait ? 627 : 1536;
-    canvas.height = portrait ? 627 : 1024;
+    canvas.width = 1536;
+    canvas.height = 1024;
     canvas.dataset.motion = key;
     canvas.setAttribute('aria-hidden','true');
-    if (el.tagName === 'IMG') el.after(canvas);
-    else parent.prepend(canvas);
+    el.after(canvas);
     layers.push(canvas);
   });
   if (layers.length) frame = requestAnimationFrame(animate);

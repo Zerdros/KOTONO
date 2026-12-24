@@ -2,6 +2,8 @@ export const locations = {
   school: { name: 'Школа', japanese: 'がっこう', icon: '▦', art: 'school.webp', position: [51, 24], description: 'Первый урок и новые друзья.' },
   home: { name: 'Дом Кото', japanese: 'いえ', icon: '⌂', art: 'home.webp', position: [35, 54], description: 'Гардероб и тетрадь для учёбы.' },
   yui: { name: 'Дом Юи', japanese: 'ゆいのいえ', icon: '⌂', art: 'yui.webp', position: [69, 51], description: 'В гостях у новой подруги.' },
+  park: { name: 'Парк', icon: '♣', position: [22, 30], art: 'park.webp' },
+  shop: { name: 'Магазин', icon: '✎', position: [42, 78], art: 'shop.webp' },
   boutique: { name: 'Бутик', japanese: 'ふくや', icon: '♧', art: 'boutique.webp', position: [73, 77], description: 'Одежда и аксессуары за игровые йены.' },
 };
 
