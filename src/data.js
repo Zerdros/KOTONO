@@ -3,16 +3,16 @@ export const locations = {
   home: { name: 'Дом Кото', japanese: 'いえ', icon: '⌂', art: 'home.webp', position: [35, 54], description: 'Гардероб и тетрадь для учёбы.' },
   yui: { name: 'Дом Юи', japanese: 'ゆいのいえ', icon: '⌂', art: 'yui.webp', position: [69, 51], description: 'В гостях у новой подруги.' },
   park: { name: 'Парк', icon: '♣', position: [22, 30], art: 'park.webp' },
-  shop: { name: 'Магазин', icon: '✎', position: [42, 78], art: 'shop.webp' },
+  grocery: { name: 'Продукты', icon: '▥', position: [41, 77], art: 'grocery.webp' },
   boutique: { name: 'Бутик', japanese: 'ふくや', icon: '♧', art: 'boutique.webp', position: [73, 77], description: 'Одежда и аксессуары за игровые йены.' },
 };
 
 export const lessons = [
   { id: 'a', title: 'Гласные', kana: ['あ', 'い', 'う', 'え', 'お'], readings: ['a', 'i', 'u', 'e', 'o'], words: [['あお', 'ao', 'синий'], ['いえ', 'ie', 'дом']] },
-  { id: 'ka', title: 'Ряд K', kana: ['か', 'き', 'く', 'け', 'こ'], readings: ['ka', 'ki', 'ku', 'ke', 'ko'], words: [['かお', 'kao', 'лицо'], ['こえ', 'koe', 'голос']] },
-  { id: 'sa', title: 'Ряд S', kana: ['さ', 'し', 'す', 'せ', 'そ'], readings: ['sa', 'shi', 'su', 'se', 'so'], words: [['すし', 'sushi', 'суши'], ['せかい', 'sekai', 'мир']] },
-  { id: 'ta', title: 'Ряд T', kana: ['た', 'ち', 'つ', 'て', 'と'], readings: ['ta', 'chi', 'tsu', 'te', 'to'], words: [['ちかてつ', 'chikatetsu', 'метро'], ['て', 'te', 'рука']] },
-  { id: 'na', title: 'Ряд N', kana: ['な', 'に', 'ぬ', 'ね', 'の'], readings: ['na', 'ni', 'nu', 'ne', 'no'], words: [['ねこ', 'neko', 'кошка'], ['いぬ', 'inu', 'собака']] },
+  { id: 'ka', title: 'Ряд ка', kana: ['か', 'き', 'く', 'け', 'こ'], readings: ['ka', 'ki', 'ku', 'ke', 'ko'], words: [['かお', 'kao', 'лицо'], ['こえ', 'koe', 'голос']] },
+  { id: 'sa', title: 'Ряд са', kana: ['さ', 'し', 'す', 'せ', 'そ'], readings: ['sa', 'shi', 'su', 'se', 'so'], words: [['すし', 'sushi', 'суши'], ['せかい', 'sekai', 'мир']] },
+  { id: 'ta', title: 'Ряд та', kana: ['た', 'ち', 'つ', 'て', 'と'], readings: ['ta', 'chi', 'tsu', 'te', 'to'], words: [['ちかてつ', 'chikatetsu', 'метро'], ['て', 'te', 'рука']] },
+  { id: 'na', title: 'Ряд на', kana: ['な', 'に', 'ぬ', 'ね', 'の'], readings: ['na', 'ni', 'nu', 'ne', 'no'], words: [['ねこ', 'neko', 'кошка'], ['いぬ', 'inu', 'собака']] },
 ];
 
 export const items = [

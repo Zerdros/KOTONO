@@ -1,17 +1,20 @@
+import { restoreMemory } from './memory.js';
 const saveKey = 'kotono-town:v1';
-const defaults = () => ({ story: "home", page: 0, walkPage: 0, umbrellaPage: 0, route: null, furthest: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], unlocked: ['uniform', 'bob'], equipped: { clothing: 'uniform', hair: 'bob' } });
+const defaults = () => ({ story: "home", page: 0, walkPage: 0, umbrellaPage: 0, eveningPage: 0, groceryPage: 0, memory: {}, furthest: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], unlocked: ['uniform', 'bob'], equipped: { clothing: 'uniform', hair: 'bob' } });
 
 export function loadProgress(storage) {
   const initial = defaults();
   try {
     const saved = JSON.parse((storage ?? globalThis.localStorage).getItem(saveKey) || 'null');
     if (!saved || typeof saved !== 'object') return initial;
-    for (const key of ['xp', 'yen', 'page', 'walkPage', 'umbrellaPage', 'furthest']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
+    for (const key of ['xp', 'yen', 'page', 'walkPage', 'umbrellaPage', 'eveningPage', 'groceryPage', 'furthest']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
     for (const key of ['completed', 'quests', 'unlocked']) if (Array.isArray(saved[key])) initial[key] = [...new Set([...initial[key], ...saved[key].filter(value => typeof value === 'string')])];
     if (saved.story === 'home') {
       initial.storyDone = saved.storyDone === true;
-      if (['park','shop'].includes(saved.route)) initial.route = saved.route;
-      else initial.umbrellaPage = 0;
+      initial.memory = restoreMemory(saved.memory);
+      // The old paths had identical page numbers. Keep the bookmark and rewards.
+      if ((initial.umbrellaPage >= 2 || initial.quests.includes('umbrella')) && !initial.quests.includes('park')) initial.quests.push('park');
+      if (initial.groceryPage > 0 && !initial.quests.includes('grocery')) initial.quests.push('grocery');
       initial.picture = saved.picture;
     } else {
       initial.page = 0;

@@ -1,3 +1,5 @@
+import { dueCards, grade, cardId } from './memory.js';
+import { saveProgress } from './state.js';
 import { lessons } from './data.js';
 import { seenPages } from './chapter.js';
 import { picture } from './art.js';
@@ -6,7 +8,7 @@ export function decks(progress) {
   const words = new Map();
   const kana = new Map();
   for (const p of seenPages(progress)) {
-    if (p.word) words.set(p.word, [p.word, p.reading, p.title]);
+    if (p.word) words.set(p.word, [p.word, p.reading, p.meaning || p.title]);
     if (p.kana) kana.set(p.kana, [p.kana, p.sound]);
   }
   for (const lesson of lessons.filter(l => progress.completed.includes(l.id))) {
@@ -20,6 +22,9 @@ export function decks(progress) {
 
 export function review(app, progress) {
   const lists = decks(progress);
+  const all = [...lists.kana, ...lists.words];
+  const due = () => dueCards(progress, all);
+  let warning = '';
   let cards = [];
   let retry = [];
   let index = 0;
@@ -27,24 +32,35 @@ export function review(app, progress) {
   function show() {
     let content;
     if (!cards.length) {
+      const count = due().length;
+      const next = Math.min(...all.map(c => progress.memory[cardId(c)]?.due ?? Infinity));
+      const delay = Math.max(1, Math.ceil((next - Date.now()) / 60000));
+      const wait = delay < 60 ? delay + ' мин' : delay < 1440 ? Math.ceil(delay/60) + ' ч' : Math.ceil(delay/1440) + ' дн';
       content = `<h1>Повторение</h1>
+        ${count ? `<p>Пора повторить · ${count}. Сначала трудные карточки.</p>
+          <button class="primary" data-review="due">Короткий круг · ${Math.min(5,count)}</button>` :
+          all.length ? `<p>Всё повторено. Следующая карточка примерно через ${wait}.</p>` : ''}
+        ${all.length ? '<small>Первая проверка через 10 минут. Если помнишь, следующая через день, затем через 3, 7, 14 и 30 дней. Свободная тренировка доступна всегда.</small>' : ''}
         ${Object.entries(lists).map(([id, entries]) => `<button class="secondary" data-review="${id}" ${entries.length ? '' : 'disabled'}>
           ${id === 'words' ? 'Слова' : 'Хирагана'} · ${entries.length}</button>`).join('')}
         ${!lists.kana.length ? '<p>Здесь появятся карточки, когда Кото откроет первую коробку.</p><button class="primary" data-play>К истории →</button>' : ''}`;
     } else if (index === cards.length) {
       content = `<h2>Круг завершён</h2><p>Знаю · ${index - retry.length} из ${index}</p>
-        ${retry.length ? `<button class="primary" data-review="retry">Повторить трудные · ${retry.length}</button>` : ''}`;
+        ${retry.length ? `<button class="primary" data-review="retry">Повторить трудные · ${retry.length}</button>` :
+          due().length ? '<button class="primary" data-review="due">Следующий круг →</button>' : '<p>На сейчас всё. Карточки вернутся по расписанию.</p>'}`;
     } else {
       const [sign, reading, meaning] = cards[index];
+      const reverse = meaning && progress.memory[cardId(cards[index])]?.level % 2 === 1;
       content = `<div>Карточка ${index + 1} из ${cards.length}</div>
-        <strong class="reading" lang="ja">${sign}</strong>
-        ${open ? `<div class="solution">${meaning ? picture(sign) : ''}<h2>${reading}</h2><p>${meaning || ''}</p></div>
+        <p>${reverse ? 'Вспомни слово по-японски' : meaning ? 'Прочитай и вспомни значение' : 'Как звучит знак?'}</p>
+        ${reverse ? `<h2>${meaning}</h2>` : `<strong class="reading" lang="ja">${sign}</strong>`}
+        ${open ? `<div class="solution">${reverse ? `<strong class="reading" lang="ja">${sign}</strong>` : ''}${meaning ? picture(sign) : ''}<h2>${reading}</h2><p>${meaning || ''}</p></div>
         <button class="secondary" data-review="again">Ещё раз</button>
         <button class="primary" data-review="known">Знаю →</button>` :
         '<button class="primary" data-review="flip">Показать ответ</button>'}`;
     }
     app.innerHTML = `<main class="content-shell exercise-shell"><button class="back" data-menu>← Меню</button>
-      <section class="panel exercise-panel">${content}
+      <section class="panel exercise-panel">${warning}${content}
       ${cards.length ? '<button class="back" data-review="list">Выбрать набор</button>' : ''}</section></main>`;
     window.scrollTo(0,0);
   }
@@ -52,12 +68,14 @@ export function review(app, progress) {
   return action => {
     if (action === 'flip') open = true;
     else if (action === 'again' || action === 'known') {
+      grade(progress, cardId(cards[index]), action === 'known');
+      warning = saveProgress(progress) ? '' : '<p>Сохранение недоступно.</p>';
       if (action === 'again') retry.push(cards[index]);
       index++;
       open = false;
     } else {
-      cards = action === 'retry' ? retry : [...(lists[action] || [])];
-      for (let i = cards.length - 1; i > 0; i--) {
+      cards = action === 'due' ? due().slice(0,5) : action === 'retry' ? retry : [...(lists[action] || [])];
+      if (action !== 'due') for (let i = cards.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [cards[i], cards[j]] = [cards[j], cards[i]];
       }

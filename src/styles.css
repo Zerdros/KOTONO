@@ -1238,6 +1238,21 @@ progress::-moz-progress-bar {
     to { opacity: 1; }
   }
 }
-.cover-shop { background: url(../assets/shop.webp) 24% center / cover; }
+.cover-3 { background: url(../assets/kitchen.webp) 93% center / cover; }
+.cover-4 { background: url(../assets/grocery.webp) 25% center / cover; }
+.record { gap: 7px; }
+.coast { height: clamp(245px,44dvh,38vw); }
+.messages { display: grid; gap: 8px; padding: 12px; background: #e6e1f8; border-radius: 12px; }
+.messages div { background: white; border-radius: 12px 12px 12px 0; padding: 10px 14px; max-width: 90%; }
+.messages b { display: block; font-size: 13px; margin-bottom: 4px; }
+.messages .out { justify-self: end; background: #d3f7eb; border-radius: 12px 12px 0 12px; }
+.basket { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: bold; }
+.basket .pic { width: 36px; margin: 0; }
+.checkout .actor { left: 34%; }
+@media (max-width:800px) {
+  .coast { height: clamp(174px,26dvh,245px); }
+  .record { gap: 4px; }
+  .checkout .actor { left: 22%; }
+}
 .chapter-meter progress { margin: 0; }
 .pic.symbol { background: #d7f0ff; padding: 3px; }

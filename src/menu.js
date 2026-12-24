@@ -1,6 +1,7 @@
 import { decks } from './review.js';
 import { lessons } from './data.js';
-import { chapterLength, walkLength, umbrellaLength } from './chapter.js';
+import { dueCards } from './memory.js';
+import { chapters, activeChapter } from './chapter.js';
 
 const friends = [
   ['Юи', 'Умеет разговорить кого угодно. Собирает обёртки от конфет и знает, в какой пекарне после трёх продают тёплые булочки.'],
@@ -24,14 +25,11 @@ export function gallery() {
 
 export function menu(progress) {
   const learned = decks(progress);
-  const chapters = [
-    ['Первое утро дома', progress.page, chapterLength, progress.storyDone],
-    ['Альбом у моря', progress.walkPage, walkLength, progress.quests.includes('walk')],
-    ['Красный зонт', progress.umbrellaPage, umbrellaLength, progress.quests.includes('umbrella')],
-  ];
-  const current = chapters.findIndex(c => !c[3]);
-  const active = current === -1 ? 2 : current;
-  const [title, page] = chapters[active];
+  const due = dueCards(progress, [...learned.kana, ...learned.words]).length;
+  const current = activeChapter(progress);
+  const active = current === -1 ? chapters.length - 1 : current;
+  const { title, key } = chapters[active];
+  const page = progress[key];
   const action = current === -1 ? 'В город' : page ? 'Продолжить' : active ? 'Начать главу' : 'Начать историю';
   return `<main class="start">
     <header class="coast">
@@ -40,16 +38,18 @@ export function menu(progress) {
     </header>
     <div class="dashboard">
       <section class="panel journey">
-        <div class="cover cover-${active === 2 && progress.route === 'shop' ? 'shop' : active}" aria-hidden="true"></div>
+        <div class="cover cover-${active}" aria-hidden="true"></div>
         <div class="chapter-info">
-          <div class="eyebrow">Глава 0${active+1} · ${current === -1 ? 'Пройдена' : ['Гласные','Ряд ка','Ряд са'][active]}</div>
+          <div class="eyebrow">Глава 0${active+1} · ${current === -1 ? 'Пройдена' : lessons[active].title}</div>
           <h2>${title}</h2>
           <button class="primary" data-play>▶　${action}</button>
         </div>
       </section>
       <section class="panel record">
         <h2>Мой прогресс</h2>
-        ${chapters.map(([name, index, length, done], i) => {
+        ${chapters.map(({title: name, key, pages}, i) => {
+          const index = progress[key], length = pages.length;
+          const done = current === -1 || current > i;
           const value = done ? 100 : Math.min(99, Math.floor(100 * index / (length - 1)));
           return `<div class="chapter-meter"><span>${name}</span>
             <progress value="${value}" max="100" aria-label="Глава ${i+1}"></progress><b>${value}%</b></div>`;
@@ -57,7 +57,7 @@ export function menu(progress) {
         <footer>Знаки <b>${learned.kana.length}</b> Слова <b>${learned.words.length}</b> Уроки <b>${progress.completed.length}/${lessons.length}</b></footer>
       </section>
       <nav class="shelf" aria-label="Разделы">
-        <button class="secondary" data-practice><span>↻</span>Повторение</button>
+        <button class="secondary" data-practice><span>↻</span>Повторение${due ? ' · ' + due : ''}</button>
         <button class="secondary" data-notes><span>✎</span>Тетрадь</button>
         <button class="secondary" data-cast><span class="faces" aria-hidden="true"></span>Персонажи</button>
         ${progress.storyDone ? `<button class="secondary" data-nav="map">Карта</button>

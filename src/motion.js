@@ -145,7 +145,7 @@ function paint(canvas, time) {
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0,0,canvas.width,canvas.height);
   if (key === 'park') return shimmer(ctx,time,65,667,510,166);
-  if (key === 'shop') return shimmer(ctx,time,601,364,130,67);
+  if (key === 'grocery') return shimmer(ctx,time,985,295,374,60);
   drawFace(ctx,key,time);
   if (key === 'town') {
     shimmer(ctx,time,1180,348,230,54);

@@ -3,7 +3,8 @@ import { picture, petals } from './art.js';
 import { review, decks } from './review.js';
 let reviewAction, closeChapter;
 import { menu, gallery } from './menu.js';
-import { chapter, notebook } from './chapter.js';
+import { grade, introduce } from './memory.js';
+import { chapter, notebook, activeChapter, chapters } from './chapter.js';
 import { locations, lessons, items, quests } from './data.js';
 import { loadProgress, saveProgress, finishQuest, finishLesson, buyOrEquip } from './state.js';
 
@@ -36,13 +37,9 @@ function navigate(next) {
   render();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
-const accessible = id => !['park','shop'].includes(id) || progress.route === id || complete(id);
+const accessible = id => !['park','grocery'].includes(id) || complete(id);
 function openLocation(id) {
-  if (!accessible(id)) {
-    if (!complete('umbrella')) return;
-    finishQuest(progress, id);
-    commit();
-  }
+  if (!accessible(id)) return;
   if (id === 'yui' && !complete('yui')) { notify('Познакомься с Юи на прогулке во второй главе.'); render(); return; }
   if (id === 'school' && !complete('walk')) {
     notify('Сначала пройди с Юи дорогу к школе во второй главе.');
@@ -62,6 +59,9 @@ function startLesson(id) {
     render();
     return;
   }
+  for (const sign of lesson.kana) introduce(progress, 'k:' + sign);
+  for (const [word] of lesson.words) introduce(progress, 'w:' + word);
+  saveProgress(progress);
   exercise = { id, stage: 'study', question: 0, answer: null, options: [] };
   screen = 'exercise';
   render();
@@ -78,7 +78,7 @@ function header() {
   const level = Math.floor(progress.xp / 100) + 1;
   return `<header class="topbar"><button class="brand" data-menu aria-label="KOTONO Town — меню"><span class="brand-flower">✿</span><span>KOTONO<em>Меню</em></span></button>
     <nav class="desktop-nav" aria-label="Основные разделы">${navigation()}</nav>
-    <div class="stats"><span class="day">☀ <b>День ${complete('walk') ? 3 : 2}</b></span><div class="xp"><span>Ур. ${level} <b>${progress.xp} XP</b></span><progress max="100" value="${progress.xp % 100}" aria-label="Опыт до следующего уровня"></progress></div><span class="yen" aria-label="Игровые йены">¥ ${progress.yen}</span></div></header>`;
+    <div class="stats"><span class="day">☀ <b>День ${complete('grocery') ? 4 : complete('walk') ? 3 : 2}</b></span><div class="xp"><span>Ур. ${level} <b>${progress.xp} XP</b></span><progress max="100" value="${progress.xp % 100}" aria-label="Опыт до следующего уровня"></progress></div><span class="yen" aria-label="Игровые йены">¥ ${progress.yen}</span></div></header>`;
 }
 function navigation() {
   const active = screen === 'location' ? 'map' : screen === 'exercise' ? 'lessons' : screen;
@@ -92,28 +92,29 @@ function questCard() {
     <div class="eyebrow">Глава 02</div><h2>Альбом у моря</h2>
     <p>Пора узнать, куда уходит зелёный трамвай.</p>
     <button class="primary" data-play>${progress.walkPage ? 'Продолжить прогулку' : 'Выйти из дома'} →</button></aside>`;
-  if (!complete('umbrella')) return `<aside class="quest-card panel">
-    <div class="eyebrow">Глава 03 · Ряд са</div><h2>Красный зонт</h2>
-    <p>Кото и Юи хотят отправить маме открытку. Куда свернуть у остановки?</p>
-    <button class="primary" data-play>${progress.umbrellaPage ? 'Продолжить' : 'Встретить Юи'} →</button></aside>`;
-  const other = progress.route === 'shop' ? 'park' : 'shop';
-  return `<aside class="quest-card panel"><div class="eyebrow">Глава 03 · Пройдена</div>
-    <h2>Красный зонт</h2>${accessible(other) ? '<p>Обе дороги исследованы. В тетради новые слова.</p><button class="primary" data-practice>Повторить →</button>' :
-    `<p>Осталась ещё одна дорога от остановки.</p><button class="primary" data-location="${other}">Открыть ${locations[other].name.toLowerCase()} →</button>`}</aside>`;
+  const current = activeChapter(progress);
+  if (current < 0) return `<aside class="quest-card panel"><div class="eyebrow">Пять глав пройдены</div>
+    <h2>Список покупок</h2><p>Загляни в тетрадь или вспомни слова из истории.</p>
+    <button class="primary" data-practice>Повторить →</button></aside>`;
+  const prompts = ['','','Юи зовёт в парк нарисовать открытку для мамы.', 'На кухне пахнет ужином. Маме нужна помощь.', 'Юи ждёт у продуктового магазина. Не забудь список!'];
+  const { title, key } = chapters[current];
+  return `<aside class="quest-card panel"><div class="eyebrow">Глава 0${current+1} · ${lessons[current].title}</div>
+    <h2>${title}</h2><p>${prompts[current]}</p>
+    <button class="primary" data-play>${progress[key] ? 'Продолжить' : 'Начать главу'} →</button></aside>`;
 }
 function mapScreen() {
   return `<main class="map-page"><div class="map-scene scene"><img src="./assets/town.webp" alt="Яркий японский город у моря в пиксельной графике">${petals()}<div class="map-caption"><b>Котоно</b><span>Весна</span></div>${Object.entries(locations).filter(([id]) => accessible(id)).map(([id, place]) => `<button class="pin ${id === 'yui' && !complete('yui') ? 'locked' : ''}" style="--x:${place.position[0]}%;--y:${place.position[1]}%" data-location="${id}"><span aria-hidden="true">${id === 'yui' && !complete('yui') ? '🔒' : place.icon}</span>${place.name}</button>`).join('')}</div>${questCard()}</main>`;
 }
 function locationScreen() {
   const place = locations[location];
-  if (location === 'shop' || location === 'park') {
-    const shop = location === 'shop';
+  if (location === 'grocery' || location === 'park') {
+    const market = location === 'grocery';
     return `<main class="content-shell"><div class="location-heading"><button class="back" data-nav="map">← Карта</button><h1>${place.name}</h1></div>
       <div class="location-grid"><div class="scene interior"><img src="./assets/${place.art}" alt="${place.name}"></div>
-      <section class="panel location-panel"><div class="eyebrow">Глава 03</div>
-      <h2>${shop ? 'Открытки у окна' : 'У пруда'}</h2>
-      <p>${shop ? 'На витрине видна знакомая скамейка. На какой открытке спрятался зонт?' : 'На воде качаются утки, а у скамейки стоит красный зонт.'}</p>
-      ${complete('umbrella') ? `<p>${shop ? 'かさ · ка-са — зонт' : 'いし · и-си — камень'}</p><button class="primary" data-lesson="sa">Повторить ряд са →</button>` : '<button class="primary" data-play>К истории →</button>'}
+      <section class="panel location-panel"><div class="eyebrow">Глава ${market ? '05' : '03'}</div>
+      <h2>${market ? 'Под полосатым навесом' : 'У пруда'}</h2>
+      <p>${market ? 'Здесь Кото и Юи выбирают продукты к ужину.' : 'На воде качаются утки, а у скамейки стоит красный зонт.'}</p>
+      ${complete(market ? 'groceries' : 'umbrella') ? `<p>${market ? 'きのこ · ки-но-ко — гриб' : 'いし · и-си — камень'}</p><button class="primary" data-lesson="${market ? 'na' : 'sa'}">Повторить ряд ${market ? 'на' : 'са'} →</button>` : '<button class="primary" data-play>К истории →</button>'}
       </section></div></main>`;
   }
   const actions = {
@@ -122,7 +123,7 @@ function locationScreen() {
     yui: [['visit','Поговорить с Юи','27%', '52%']],
     boutique: [['wardrobe','Покупки','50%', '51%']],
   }[location];
-  return `<main class="content-shell"><div class="location-heading"><button class="back" data-nav="map">← Карта</button><div><h1>${place.name}</h1></div><span class="location-clock">${location === 'home' ? '08:00' : location === 'school' ? '09:00' : '16:00'}</span></div><div class="location-grid"><div class="scene interior"><img src="./assets/${place.art}" alt="${place.name}, пиксельная локация">${actions.map(([action, label, x, y]) => `<button class="pin object" style="--x:${x};--y:${y}" data-action="${action}">${label}</button>`).join('')}</div><section class="panel location-panel">${location === 'school' ? schoolPanel() : location === 'yui' ? `<div class="eyebrow">В гостях</div><h2>Юи</h2><p lang="ja" class="japanese">Юи</p><p>Добро пожаловать! Рада, что ты пришла, Кото.</p><button class="primary wide" data-action="visit">Поговорить</button>` : location === 'home' ? `<div class="eyebrow">Твоя комната</div><h2>С возвращением, Кото!</h2><p>До школы ещё неделя. Можно повторить знаки.</p><button class="primary wide" data-nav="wardrobe">Открыть гардероб</button><button class="secondary wide" data-nav="journal">Открыть дневник</button>` : `<div class="eyebrow">Магазин</div><h2>Новый образ</h2><p>За уроки и задания ты получаешь игровые йены. Их можно потратить на предметы.</p><button class="primary wide" data-nav="wardrobe">Посмотреть одежду</button>`}</section></div></main>`;
+  return `<main class="content-shell"><div class="location-heading"><button class="back" data-nav="map">← Карта</button><div><h1>${place.name}</h1></div><span class="location-clock">${location === 'home' ? '08:00' : location === 'school' ? '09:00' : '16:00'}</span></div><div class="location-grid"><div class="scene interior"><img src="./assets/${place.art}" alt="${place.name}, пиксельная локация">${actions.map(([action, label, x, y]) => `<button class="pin object" style="--x:${x};--y:${y}" data-action="${action}">${label}</button>`).join('')}</div><section class="panel location-panel">${location === 'school' ? schoolPanel() : location === 'yui' ? `<div class="eyebrow">В гостях</div><h2>Юи</h2><p lang="ja" class="japanese">Юи</p><p>Добро пожаловать! Рада, что ты пришла, Кото.</p><button class="primary wide" data-action="visit">Поговорить</button>` : location === 'home' ? `<div class="eyebrow">Твоя комната</div><h2>С возвращением, Кото!</h2><p>До школы ещё ${complete('grocery') ? 'четыре дня' : complete('walk') ? 'пять дней' : 'шесть дней'}. Можно повторить знаки.</p><button class="primary wide" data-nav="wardrobe">Открыть гардероб</button><button class="secondary wide" data-nav="journal">Открыть дневник</button>` : `<div class="eyebrow">Магазин</div><h2>Новый образ</h2><p>За уроки и задания ты получаешь игровые йены. Их можно потратить на предметы.</p><button class="primary wide" data-nav="wardrobe">Посмотреть одежду</button>`}</section></div></main>`;
 }
 function schoolPanel() {
   if (dialogue) return `<h2>Юи</h2><p>Помнишь цвет моего альбома?</p>
@@ -194,7 +195,7 @@ app.addEventListener('click', event => {
     return;
   }
   if ('play' in data) {
-    if (complete('umbrella')) return navigate('map');
+    if (activeChapter(progress) < 0) return navigate('map');
     window.scrollTo(0, 0);
     closeChapter = chapter(app, progress, () => navigate('map'), showMenu);
     return;
@@ -209,7 +210,14 @@ app.addEventListener('click', event => {
   } else if (data.item) {
     const item = items.find(entry => entry.id === data.item);
     if (item && buyOrEquip(progress, item)) { notify(`${item.name} — выбрано`); commit(); }
-  } else if (data.answer && exercise?.stage === 'quiz') exercise.answer = data.answer;
+  } else if (data.answer && exercise?.stage === 'quiz') {
+    const lesson = lessons.find(l => l.id === exercise.id);
+    if (exercise.answer === null) {
+      grade(progress, 'k:' + lesson.kana[exercise.question], data.answer === lesson.readings[exercise.question]);
+      saveProgress(progress);
+    }
+    exercise.answer = data.answer;
+  }
   else if (data.action) {
     switch (data.action) {
       case 'dialogue': dialogue = true; break;
