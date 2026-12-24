@@ -1,3 +1,4 @@
+import { menu, gallery } from './menu.js';
 import { chapter, notebook } from './chapter.js';
 import { locations, lessons, items, quests } from './data.js';
 import { loadProgress, saveProgress, finishQuest, finishLesson, buyOrEquip } from './state.js';
@@ -60,7 +61,7 @@ function setQuestion() {
 }
 function header() {
   const level = Math.floor(progress.xp / 100) + 1;
-  return `<header class="topbar"><button class="brand" data-nav="map" aria-label="KOTONO Town — карта"><span class="brand-flower">✿</span><span>KOTONO<em>Town</em></span></button>
+  return `<header class="topbar"><button class="brand" data-menu aria-label="KOTONO Town — меню"><span class="brand-flower">✿</span><span>KOTONO<em>Меню</em></span></button>
     <nav class="desktop-nav" aria-label="Основные разделы">${navigation()}</nav>
     <div class="stats"><span class="day">☀ <b>День 1</b></span><div class="xp"><span>Ур. ${level} <b>${progress.xp} XP</b></span><progress max="100" value="${progress.xp % 100}" aria-label="Опыт до следующего уровня"></progress></div><span class="yen" aria-label="Игровые йены">¥ ${progress.yen}</span></div></header>`;
 }
@@ -123,8 +124,20 @@ function render() {
 }
 app.addEventListener('click', event => {
   const button = event.target.closest('button');
-  if (!progress.storyDone || !button || button.disabled) return;
+  if (!button || button.disabled) return;
   const data = button.dataset;
+  if ('menu' in data) return showMenu();
+  if ('cast' in data) {
+    app.innerHTML = gallery();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if ('play' in data) {
+    if (progress.storyDone) return navigate('map');
+    window.scrollTo(0, 0);
+    return chapter(app, progress, () => navigate('map'), showMenu);
+  }
+  if (!progress.storyDone) return;
   if (data.nav) return navigate(data.nav);
   if (data.location) return openLocation(data.location);
   if (data.lesson) return startLesson(data.lesson);
@@ -152,5 +165,10 @@ app.addEventListener('click', event => {
   }
   render();
 });
-if (progress.storyDone) render();
-else chapter(app, progress, render);
+function showMenu() {
+  clearTimeout(noticeTimer);
+  notice = '';
+  app.innerHTML = menu(progress);
+  window.scrollTo(0, 0);
+}
+showMenu();

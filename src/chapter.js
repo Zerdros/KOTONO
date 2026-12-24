@@ -55,6 +55,8 @@ ask('Кото', '«А теперь я сама прочту うえ!»', ['и-э'
 ask('Последняя карточка', 'Как подписать рисунок в рамке?', ['いえ', 'え', 'あお'], 1, 'Для «рисунка» нужен один знак — «э».');
 page('Снова дома', 'Вечером Кото выключила свет. Над кроватью одна за другой проступили зелёные звёздочки. Мама заглянула в комнату. «Ну как?» — «Теперь я точно знаю, где проснусь завтра».', 'Закончить день');
 page('Первый день дома', 'Коробки разобраны, рисунок висит над столом. Ты выучила пять знаков и прочитала четыре слова. Они останутся в дневнике.', 'Открыть город');
+export const chapterLength = pages.length;
+
 export function notebook(index) {
   return pages.slice(0, index + 1).map(p => {
     if (p.kana) return p.kana + ' — ' + p.sound;
@@ -63,7 +65,7 @@ export function notebook(index) {
   }).filter(Boolean).join('<br>');
 }
 
-export function chapter(app, progress, onFinish) {
+export function chapter(app, progress, onFinish, onMenu) {
   let index = Math.min(progress.page, pages.length - 1);
   let feedback = '';
   let solved = false;
@@ -76,7 +78,7 @@ export function chapter(app, progress, onFinish) {
       ? choices.map((answer, i) => `<button class="answer" data-pick="${i}">${answer}</button>`).join('')
       : `<button class="primary" data-forward>${p.next} →</button>`;
     app.innerHTML = `<main class="story content-shell">
-      <div class="location-heading"><b>✿ KOTONO</b><span>Глава 1 · Первое утро дома</span></div>
+      <div class="location-heading"><button class="back" data-pause>← Меню</button><span>Глава 1 · Первое утро дома</span></div>
       <progress value="${index + 1}" max="${pages.length}" aria-label="Прогресс главы"></progress>
       <div class="location-grid">
         <div class="scene interior ${p.scene}"><img src="./assets/${image}.webp" alt="${time}"></div>
@@ -92,6 +94,11 @@ export function chapter(app, progress, onFinish) {
   function handle(event) {
     const button = event.target.closest('button');
     if (!button) return;
+    if (button.hasAttribute('data-pause')) {
+      app.removeEventListener('click', handle);
+      onMenu();
+      return;
+    }
     const p = pages[index];
     if (p.answers && !solved) {
       solved = Number(button.dataset.pick) === p.correct;
