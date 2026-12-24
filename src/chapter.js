@@ -1,3 +1,4 @@
+import { picture, petals } from './art.js';
 import { finishQuest, finishLesson, saveProgress } from './state.js';
 
 const scenes = {
@@ -102,11 +103,16 @@ page('До завтра, Кото!', 'Юи подрисовала у скаме�
 page('Новая подруга', 'В тетради теперь весь ряд か・き・く・け・こ. Дом Юи открыт на карте. Там можно заглянуть к ней в гости.', 'Открыть город');
 export const walkLength = pages.length - chapterLength;
 
+export function seenPages(progress) {
+  const end = progress.storyDone ? chapterLength + progress.walkPage : progress.page;
+  return pages.slice(0, Math.max(end, progress.furthest) + 1);
+}
+
 export function notebook(index, walkPage = -1) {
   if (walkPage >= 0) index = chapterLength + walkPage;
   return pages.slice(0, index + 1).map(p => {
     if (p.kana) return p.kana + ' — ' + p.sound;
-    if (p.word) return p.word + ' · ' + p.reading + ' — ' + p.title.toLowerCase();
+    if (p.word) return picture(p.word) + p.word + ' · ' + p.reading + ' — ' + p.title.toLowerCase();
     return '';
   }).filter(Boolean).join('<br>');
 }
@@ -135,10 +141,10 @@ export function chapter(app, progress, onFinish, onMenu) {
         <button class="back" data-back ${index === start ? 'disabled' : ''}>← Назад</button></div>
       <progress value="${index - start + 1}" max="${length}" aria-label="Прогресс главы"></progress>
       <div class="location-grid">
-        <div class="scene interior ${p.scene} ${changed ? 'arrival' : ''}"><img src="./assets/${image}.webp" alt="${time}">${walk && p.scene !== 'morning' ? '<i class="petals" aria-hidden="true"></i>' : ''}</div>
+        <div class="scene interior ${p.scene} ${changed ? 'arrival' : ''}"><img src="./assets/${image}.webp" alt="${time}">${walk && p.scene !== 'morning' ? petals() : ''}</div>
         <section class="panel location-panel">
           <div class="eyebrow">${time}</div><h2>${p.title}</h2>
-          ${p.kana || p.word ? `<div class="flash"><strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}</div>` : ''}
+          ${p.kana || p.word ? `<div class="flash">${picture(p.word)}<strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}</div>` : ''}
           <p>${p.text}</p>
           <div role="status">${feedback}</div>${buttons}
           ${notes ? `<details><summary>Моя тетрадь</summary><p>${notes}</p></details>` : ''}
@@ -183,6 +189,7 @@ export function chapter(app, progress, onFinish, onMenu) {
       : 'В рамке теперь синее море. «Прямо как вид из нашего нового окна!»';
     index++;
     progress[key] = index - start;
+    progress.furthest = Math.max(progress.furthest, index);
     feedback = p.choice ? reply : '';
     solved = false;
     if (index === start + length - 1) {

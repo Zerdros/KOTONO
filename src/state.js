@@ -1,12 +1,12 @@
 const saveKey = 'kotono-town:v1';
-const defaults = () => ({ story: "home", page: 0, walkPage: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], unlocked: ['uniform', 'bob'], equipped: { clothing: 'uniform', hair: 'bob' } });
+const defaults = () => ({ story: "home", page: 0, walkPage: 0, furthest: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], unlocked: ['uniform', 'bob'], equipped: { clothing: 'uniform', hair: 'bob' } });
 
 export function loadProgress(storage) {
   const initial = defaults();
   try {
     const saved = JSON.parse((storage ?? globalThis.localStorage).getItem(saveKey) || 'null');
     if (!saved || typeof saved !== 'object') return initial;
-    for (const key of ['xp', 'yen', 'page', 'walkPage']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
+    for (const key of ['xp', 'yen', 'page', 'walkPage', 'furthest']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
     for (const key of ['completed', 'quests', 'unlocked']) if (Array.isArray(saved[key])) initial[key] = [...new Set([...initial[key], ...saved[key].filter(value => typeof value === 'string')])];
     if (saved.story === 'home') {
       initial.storyDone = saved.storyDone === true;

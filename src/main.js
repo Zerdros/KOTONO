@@ -1,3 +1,6 @@
+import { picture, petals } from './art.js';
+import { review, decks } from './review.js';
+let reviewAction;
 import { menu, gallery } from './menu.js';
 import { chapter, notebook } from './chapter.js';
 import { locations, lessons, items, quests } from './data.js';
@@ -87,7 +90,7 @@ function questCard() {
     <button class="primary" data-nav="journal">Открыть дневник →</button></aside>`;
 }
 function mapScreen() {
-  return `<main class="map-page"><div class="map-scene scene"><img src="./assets/town.webp" alt="Яркий японский город у моря в пиксельной графике"><div class="map-caption"><b>Котоно</b><span>Весна</span></div>${Object.entries(locations).map(([id, place]) => `<button class="pin ${id === 'yui' && !complete('yui') ? 'locked' : ''}" style="--x:${place.position[0]}%;--y:${place.position[1]}%" data-location="${id}"><span aria-hidden="true">${id === 'yui' && !complete('yui') ? '🔒' : place.icon}</span>${place.name}</button>`).join('')}</div>${questCard()}</main>`;
+  return `<main class="map-page"><div class="map-scene scene"><img src="./assets/town.webp" alt="Яркий японский город у моря в пиксельной графике">${petals()}<div class="map-caption"><b>Котоно</b><span>Весна</span></div>${Object.entries(locations).map(([id, place]) => `<button class="pin ${id === 'yui' && !complete('yui') ? 'locked' : ''}" style="--x:${place.position[0]}%;--y:${place.position[1]}%" data-location="${id}"><span aria-hidden="true">${id === 'yui' && !complete('yui') ? '🔒' : place.icon}</span>${place.name}</button>`).join('')}</div>${questCard()}</main>`;
 }
 function locationScreen() {
   const place = locations[location];
@@ -113,7 +116,7 @@ function lessonsScreen() {
 function exerciseScreen() {
   const lesson = lessons.find(entry => entry.id === exercise.id);
   let content;
-  if (exercise.stage === 'study') content = `<h2>Запомни пять символов</h2><div class="kana-grid">${lesson.kana.map((kana, i) => `<div class="kana"><strong lang="ja">${kana}</strong><span>${lesson.readings[i]}</span></div>`).join('')}</div><h3>Первые слова</h3>${lesson.words.map(([word, reading, meaning]) => `<p class="word"><strong lang="ja">${word}</strong><span>${reading}</span><span>${meaning}</span></p>`).join('')}<button class="primary wide" data-action="quiz">Проверить себя →</button>`;
+  if (exercise.stage === 'study') content = `<h2>Запомни пять символов</h2><div class="kana-grid">${lesson.kana.map((kana, i) => `<div class="kana"><strong lang="ja">${kana}</strong><span>${lesson.readings[i]}</span></div>`).join('')}</div><h3>Первые слова</h3>${lesson.words.map(([word, reading, meaning]) => `<p class="word">${picture(word)}<strong lang="ja">${word}</strong><span>${reading}</span><span>${meaning}</span></p>`).join('')}<button class="primary wide" data-action="quiz">Проверить себя →</button>`;
   else if (exercise.stage === 'done') content = `<div class="success-mark">✿</div><h2>Урок завершён!</h2><p>${exercise.rewarded ? 'Ты получила 50 XP и 30 ¥.' : 'Ты повторила все пять знаков.'}</p><button class="primary wide" data-nav="lessons">К урокам →</button>`;
   else {
     const correct = lesson.readings[exercise.question];
@@ -135,6 +138,27 @@ app.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.disabled) return;
   const data = button.dataset;
+  if ('notes' in data) {
+    const { words, kana } = decks(progress);
+    app.innerHTML = `<main class="content-shell exercise-shell">
+      <button class="back" data-menu>← Меню</button>
+      <section class="panel exercise-panel">
+        <h2>Моя тетрадь</h2>
+        ${kana.length ? `<div class="kana-grid">${kana.map(([sign, sound]) =>
+          `<div class="kana"><strong lang="ja">${sign}</strong>${sound}</div>`).join('')}</div>`
+          : '<p>Здесь появятся первые знаки из истории Кото.</p>'}
+        ${words.map(([word, reading, meaning]) =>
+          `<p class="word">${picture(word)}<strong lang="ja">${word}</strong><span>${reading}</span><span>${meaning}</span></p>`).join('')}
+        <button class="primary" data-practice>Повторение →</button>
+      </section></main>`;
+    window.scrollTo(0,0);
+    return;
+  }
+  if ('practice' in data) {
+    reviewAction = review(app, progress);
+    return;
+  }
+  if (data.review) return reviewAction(data.review);
   if ('menu' in data) return showMenu();
   if ('cast' in data) {
     app.innerHTML = gallery();

@@ -1,3 +1,5 @@
+import { petals } from './art.js';
+import { decks } from './review.js';
 import { lessons } from './data.js';
 import { chapterLength, walkLength } from './chapter.js';
 
@@ -22,17 +24,26 @@ export function gallery() {
 }
 
 export function menu(progress) {
+  const learned = decks(progress);
   const studied = lessons.filter(l => progress.completed.includes(l.id));
-  const count = list => list.reduce((sum, lesson) => sum + lesson.kana.length, 0);
   const percent = progress.storyDone ? 100 : Math.min(100, Math.floor(100 * progress.page / (chapterLength - 1)));
   const done = progress.quests.includes('walk');
   const second = done ? 100 : Math.min(100, Math.floor(100 * progress.walkPage / (walkLength - 1)));
   const action = done ? 'Вернуться в город' : progress.storyDone ? (progress.walkPage ? 'Продолжить главу 2' : 'Начать главу 2') : progress.page ? 'Продолжить главу' : 'Начать историю';
-  return `<main class="start">
+  return `<main class="start">${petals()}
     <section class="panel start-panel">
       <h1>KOTONO <i>Town</i></h1>
       <button class="primary" data-play>▶　${action}</button>
-      ${progress.storyDone && !done ? '<button class="secondary" data-nav="map">Карта города</button>' : ''}
+      <div class="shortcuts">
+        <button class="secondary practice" data-practice>Повторение</button>
+        <button class="secondary" data-notes>Тетрадь</button>
+      </div>
+      ${progress.storyDone ? `<div class="shortcuts">
+        ${!done ? '<button class="secondary" data-nav="map">Карта</button>' : ''}
+        <button class="secondary" data-nav="lessons">Уроки</button>
+        <button class="secondary" data-nav="journal">Дневник</button>
+        <button class="secondary" data-nav="wardrobe">Гардероб</button>
+      </div>` : ''}
       <button class="secondary" data-cast><span class="faces" aria-hidden="true"></span>Персонажи</button>
       <h2>Мой прогресс</h2>
       <div>Первое утро дома <b>${percent}%</b></div>
@@ -40,7 +51,7 @@ export function menu(progress) {
       <div>Альбом у моря <b>${second}%</b></div>
       <progress value="${second}" max="100" aria-label="Глава 2"></progress>
       <div>Уроки <b>${studied.length} / ${lessons.length}</b></div>
-      <div>Хирагана в уроках <b>${count(studied)} / ${count(lessons)}</b></div>
+      <div>Знаки · Слова <b>${learned.kana.length} · ${learned.words.length}</b></div>
       <footer>Ур. ${1 + Math.floor(progress.xp / 100)}　★ ${progress.xp} XP <b>¥ ${progress.yen}</b></footer>
     </section>
   </main>`;
