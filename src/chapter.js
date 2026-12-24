@@ -1,6 +1,11 @@
 import { finishQuest, finishLesson, saveProgress } from './state.js';
 
 const scenes = {
+  morning: ['home','День 2 · Утро'],
+  town: ['town','У трамвайной остановки'],
+  meeting: ['meeting','Под сакурой'],
+  hill: ['town','Дорога к школе'],
+  return: ['meeting','Снова у моря'],
   home: ['home', '08:10 · Комната Кото'],
   desk: ['home', '10:20 · У письменного стола'],
   evening: ['home', '17:40 · Комната Кото'],
@@ -57,7 +62,48 @@ page('Снова дома', 'Вечером Кото выключила свет
 page('Первый день дома', 'Коробки разобраны, рисунок висит над столом. Ты выучила пять знаков и прочитала четыре слова. Они останутся в дневнике.', 'Открыть город');
 export const chapterLength = pages.length;
 
-export function notebook(index) {
+scene = 'morning';
+page('Шесть дней до школы', 'За окном звякнул трамвай. Кото сунула вчерашние карточки в карман. «Мам, я до набережной! Хочу хоть раз увидеть, куда он уезжает».', 'Спуститься к морю');
+scene = 'town';
+page('На пустой скамейке', 'Трамвай уже скрылся за поворотом. На скамейке остался маленький альбом с наклейкой в виде рыбки. Ветер перелистывал страницы.', 'Поднять альбом');
+ask('Знакомый цвет', 'Обложка цвета неба. Вспомни, как подписать синий цвет.', ['いえ','あお','うえ'], 1, 'Произнеси «а-о». Найди сначала あ, потом お.');
+page('Кто-то ищет альбом', 'За углом послышалось: «Где же я его оставила?» Кото обернулась. Две дорожки вели от остановки. На открытой странице — рисунок дерева и красной скамейки.', 'Прочитать подписи');
+sign('か','ка · ka','К знакомому «а» добавился звук «к». Вместе — «ка». В хирагане для этого сочетания нужен всего один знак.');
+ask('Первый слог', 'Как прочитать か?', ['а','ко','ка'], 2, 'Произнеси «к» и сразу «а».');
+word('あか','а-ка · aka','Красный цвет','На полях две подписи. У синей полоски — あお, у красной — あか. Они начинаются одинаково. Сравни последние знаки.');
+ask('Выбери дорожку', 'Какая подпись у красной скамейки на рисунке?', ['あか','あお'], 0, 'Оба слова начинаются с あ. Для красного нужен слог «ка».');
+sign('き','ки · ki','Теперь соедини «к» и «и». Получится «ки». У знака две короткие поперечные черты.');
+word('き','ки · ki','Дерево','Под цветущей сакурой всего один знак. Как и вчерашнее え — «рисунок», он сам может быть целым словом.');
+ask('Рядом со скамейкой', 'Что искать рядом с красной скамейкой, если подпись — き?', ['Дом','Дерево','Рисунок'], 1, 'Ки — дерево. Посмотри, откуда летят лепестки.');
+page('Под сакурой', 'Девочка с розовой лентой заглядывала под скамейку. Кото окликнула её: «Ты что-то потеряла?» — «Альбом! Синий, с красной рыбкой в уголке!»', 'Вернуть альбом');
+scene = 'meeting';
+page('Юи', '«Спасибо! Я Юи. Если бы ты знала, сколько остановок я уже обежала!» — «А я Кото. Мы только переехали. Ты рисуешь все скамейки в городе?»', 'Заглянуть в альбом');
+page('Секретный путеводитель', '«Только те, где удобно есть булочки! А вообще я рисую дорогу до старшей школы. Боюсь заблудиться в первый день». Кото рассмеялась: «И я! Покажешь?»', 'Пойти вместе');
+scene = 'hill';
+sign('く','ку · ku','Дорожка делает резкий поворот. Юи обводит его на карте. Похож на く! Произнеси «ку», слегка расслабив губы.');
+ask('У поворота','Какой знак читается «ку»?', ['き','か','く'], 2, 'Ищи знак в форме уголка.');
+word('いく','и-ку · iku','Идти','Юи добавляет стрелку к школе. Под ней いく. Первый знак уже знаком по слову いえ — «дом».');
+ask('Стрелка на карте','Прочитай いく.', ['и-ку','ки-ку','и-ка'], 0, 'Сначала гласная い, затем уголок く.');
+sign('け','кэ · ke','Соедини «к» и «э». Получается «кэ». Слева у け отдельная длинная черта, справа две пересекаются.');
+ask('Четвёртый слог','Как читается け?', ['ку','кэ','ки'], 1, 'Вспомни гласную え и добавь перед ней «к».');
+word('いけ','и-кэ · ike','Пруд','За поворотом блестит вода. «Здесь я всегда останавливаюсь посмотреть на рыбок». Сравни いく — идти и いけ — пруд.');
+ask('Рыбка на обложке','Юи срисовала её в этом пруду. Найди подпись «пруд».', ['いく','いえ','いけ'], 2, 'Последний слог — «кэ», け.');
+scene = 'return';
+sign('こ','ко · ko','Две короткие линии. «Ко» — первый слог имени Кото! Теперь у каждой из пяти гласных есть пара со звуком «к».');
+ask('Имя Кото','С какого знака начинается имя Кото?', ['こ','か','き'], 0, 'Произнеси «ко». Ищи две линии одна над другой.');
+word('こえ','ко-э · koe','Голос','У остановки Юи вспоминает: «Если бы я не услышала твой голос, до сих пор искала бы альбом». Сначала こ, затем знакомое え.');
+ask('Услышать голос','Как прочитать こえ?', ['ка-э','ко-э','ко-и'], 1, 'Первый слог как в имени Кото, второй звучит как «э».');
+page('Вторая страница', 'Юи отрывает чистый лист. «Давай я нарисую тебе дорогу, а ты подпишешь места. Проверим, сможем ли мы дойти без подсказок!»', 'Взять карандаш');
+ask('Начало пути','С чего началась прогулка? Найди слово «дом».', ['いえ','いけ','いく'], 0, 'И-э. Здесь обе буквы обозначают гласные.');
+ask('У остановки','Подпиши дерево рядом с красной скамейкой.', ['け','こ','き'], 2, 'Дерево — «ки».');
+ask('За поворотом','Что нарисовать рядом со словом いけ?', ['Стрелку','Пруд','Дом'], 1, 'И-кэ. Здесь Юи рисовала рыбку.');
+ask('Последний штрих','Какая подпись означает «идти»?', ['いく','こえ','あか'], 0, 'В конце знак в форме поворота дороги.');
+page('До завтра, Кото!', 'Юи подрисовала у скамейки две крошечные фигурки. «Завтра в десять здесь же? Принесу булочки». Кото сложила карту в карман. Теперь в городе было кому сказать «до завтра».', 'Сохранить карту');
+page('Новая подруга', 'В тетради теперь весь ряд か・き・く・け・こ. Дом Юи открыт на карте. Там можно заглянуть к ней в гости.', 'Открыть город');
+export const walkLength = pages.length - chapterLength;
+
+export function notebook(index, walkPage = -1) {
+  if (walkPage >= 0) index = chapterLength + walkPage;
   return pages.slice(0, index + 1).map(p => {
     if (p.kana) return p.kana + ' — ' + p.sound;
     if (p.word) return p.word + ' · ' + p.reading + ' — ' + p.title.toLowerCase();
@@ -66,22 +112,30 @@ export function notebook(index) {
 }
 
 export function chapter(app, progress, onFinish, onMenu) {
-  let index = Math.min(progress.page, pages.length - 1);
+  const walk = progress.storyDone;
+  const start = walk ? chapterLength : 0;
+  const length = walk ? walkLength : chapterLength;
+  const key = walk ? 'walkPage' : 'page';
+  let index = start + Math.min(progress[key], length - 1);
+  let previousScene;
   let feedback = '';
   let solved = false;
   function show() {
     const p = pages[index];
     const [image, time] = scenes[p.scene];
     const notes = notebook(index);
+    const changed = previousScene !== p.scene;
+    previousScene = p.scene;
     const choices = p.answers || p.choice;
     const buttons = choices && !solved
       ? choices.map((answer, i) => `<button class="answer" data-pick="${i}">${answer}</button>`).join('')
       : `<button class="primary" data-forward>${p.next} →</button>`;
     app.innerHTML = `<main class="story content-shell">
-      <div class="location-heading"><button class="back" data-pause>← Меню</button><span>Глава 1 · Первое утро дома</span></div>
-      <progress value="${index + 1}" max="${pages.length}" aria-label="Прогресс главы"></progress>
+      <div class="location-heading"><button class="back" data-pause>← Меню</button><span>${walk ? 'Глава 2 · Альбом у моря' : 'Глава 1 · Первое утро дома'}</span>
+        <button class="back" data-back ${index === start ? 'disabled' : ''}>← Назад</button></div>
+      <progress value="${index - start + 1}" max="${length}" aria-label="Прогресс главы"></progress>
       <div class="location-grid">
-        <div class="scene interior ${p.scene}"><img src="./assets/${image}.webp" alt="${time}"></div>
+        <div class="scene interior ${p.scene} ${changed ? 'arrival' : ''}"><img src="./assets/${image}.webp" alt="${time}">${walk && p.scene !== 'morning' ? '<i class="petals" aria-hidden="true"></i>' : ''}</div>
         <section class="panel location-panel">
           <div class="eyebrow">${time}</div><h2>${p.title}</h2>
           ${p.kana || p.word ? `<div class="flash"><strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}</div>` : ''}
@@ -99,6 +153,16 @@ export function chapter(app, progress, onFinish, onMenu) {
       onMenu();
       return;
     }
+    if (button.hasAttribute('data-back')) {
+      if (index === start) return;
+      index--;
+      progress[key] = index - start;
+      solved = false;
+      feedback = saveProgress(progress) ? '' : 'Сохранение недоступно.';
+      show();
+      window.scrollTo(0, 0);
+      return;
+    }
     const p = pages[index];
     if (p.answers && !solved) {
       solved = Number(button.dataset.pick) === p.correct;
@@ -106,9 +170,9 @@ export function chapter(app, progress, onFinish, onMenu) {
       show();
       return;
     }
-    if (index === pages.length - 1) {
+    if (index === start + length - 1) {
       app.removeEventListener('click', handle);
-      progress.storyDone = true;
+      if (!walk) progress.storyDone = true;
       saveProgress(progress);
       onFinish();
       return;
@@ -118,15 +182,22 @@ export function chapter(app, progress, onFinish, onMenu) {
       ? 'В рамке теперь старый дом. «Из этого окна я махала тебе по утрам!»'
       : 'В рамке теперь синее море. «Прямо как вид из нашего нового окна!»';
     index++;
-    progress.page = index;
+    progress[key] = index - start;
     feedback = p.choice ? reply : '';
     solved = false;
-    if (index === pages.length - 1) {
+    if (index === start + length - 1) {
       const before = [progress.xp, progress.yen];
-      finishQuest(progress, 'boxes');
-      finishQuest(progress, 'picture', 30, 25);
-      finishLesson(progress, 'a');
-      finishQuest(progress, 'chapter', 100, 50);
+      if (walk) {
+        finishQuest(progress, 'yui', 30, 25);
+        finishLesson(progress, 'ka');
+        finishQuest(progress, 'walk', 100, 50);
+      } else {
+        finishQuest(progress, 'boxes');
+        finishQuest(progress, 'picture', 30, 25);
+        finishLesson(progress, 'a');
+        finishQuest(progress, 'chapter', 100, 50);
+      }
+      if (progress.xp !== before[0])
       feedback = `+${progress.xp - before[0]} XP · +${progress.yen - before[1]} ¥`;
     }
     if (!saveProgress(progress)) feedback += ' Сохранение недоступно.';

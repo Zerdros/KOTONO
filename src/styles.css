@@ -1096,3 +1096,32 @@ progress::-moz-progress-bar {
     align-items: start;
   }
 }
+
+.story .location-heading .back { white-space: nowrap; }
+.story .hill img { transform: scale(1.6); transform-origin: 50% 12%; }
+@media (prefers-reduced-motion: no-preference) {
+  .arrival img, .start-panel { animation: appear .45s ease-out; }
+  .story .flash, .story [role=status] { animation: reveal .25s ease-out; }
+  .petals::before, .petals::after {
+    content: "";
+    position: absolute;
+    top: -18%;
+    left: 12%;
+    width: 10px;
+    height: 6px;
+    background: #ffbadd;
+    border-radius: 90% 0;
+    box-shadow: 12vw -5vh #ffdfed, 25vw 6vh #ffaccb, 35vw -4vh #fff0fb, 49vw 3vh #ffaacc;
+    animation: drift 7s linear infinite;
+    pointer-events: none;
+  }
+  .petals::after { left: 21%; animation-delay: -4s; animation-duration: 9s; }
+  @keyframes drift {
+    0% { top: -18%; transform: translateX(0); }
+    35% { transform: translateX(-6vw); }
+    70% { transform: translateX(2vw); }
+    100% { top: 120%; transform: translateX(-4vw); }
+  }
+  @keyframes appear { from { opacity: .4; } }
+  @keyframes reveal { from { transform: translateY(5px); opacity: .2; } }
+}
