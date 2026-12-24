@@ -12,7 +12,7 @@ const friends = [
 
 export function gallery() {
   return `<main class="content-shell">
-    <button class="back" data-menu>← Меню</button>
+    <button class="back" data-menu>← Назад в меню</button>
     <h1 class="cast-title">Одноклассники Кото</h1>
     <div class="cast">${friends.map(([name, bio], i) => `
       <article class="panel">

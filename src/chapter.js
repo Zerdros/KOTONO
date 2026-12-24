@@ -1,15 +1,16 @@
+import { stage } from './actors.js';
 import { picture, petals } from './art.js';
 import { finishQuest, finishLesson, saveProgress } from './state.js';
 
 const scenes = {
-  morning: ['home','День 2 · Утро'],
-  town: ['town','У трамвайной остановки'],
-  meeting: ['meeting','Под сакурой'],
-  hill: ['town','Дорога к школе'],
-  return: ['meeting','Снова у моря'],
-  home: ['home', '08:10 · Комната Кото'],
-  desk: ['home', '10:20 · У письменного стола'],
-  evening: ['home', '17:40 · Комната Кото'],
+  morning: 'День 2 · Утро',
+  town: 'У трамвайной остановки',
+  meeting: 'Под сакурой',
+  hill: 'Дорога к школе',
+  return: 'Снова у моря',
+  home: '08:10 · Комната Кото',
+  desk: '10:20 · У письменного стола',
+  evening: '17:40 · Комната Кото',
 };
 const pages = [];
 let scene = 'home';
@@ -128,7 +129,7 @@ export function chapter(app, progress, onFinish, onMenu) {
   let solved = false;
   function show() {
     const p = pages[index];
-    const [image, time] = scenes[p.scene];
+    const time = scenes[p.scene];
     const notes = notebook(index);
     const changed = previousScene !== p.scene;
     previousScene = p.scene;
@@ -141,7 +142,7 @@ export function chapter(app, progress, onFinish, onMenu) {
         <button class="back" data-back ${index === start ? 'disabled' : ''}>← Назад</button></div>
       <progress value="${index - start + 1}" max="${length}" aria-label="Прогресс главы"></progress>
       <div class="location-grid">
-        <div class="scene interior ${p.scene} ${changed ? 'arrival' : ''}"><img src="./assets/${image}.webp" alt="${time}">${walk && p.scene !== 'morning' ? petals() : ''}</div>
+        <div class="scene interior ${p.scene} ${changed ? 'arrival' : ''}">${stage(p, solved, feedback)}${walk && p.scene !== 'morning' ? petals() : ''}</div>
         <section class="panel location-panel">
           <div class="eyebrow">${time}</div><h2>${p.title}</h2>
           ${p.kana || p.word ? `<div class="flash">${picture(p.word)}<strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}</div>` : ''}
@@ -213,4 +214,5 @@ export function chapter(app, progress, onFinish, onMenu) {
   }
   app.addEventListener('click', handle);
   show();
+  return () => app.removeEventListener('click', handle);
 }

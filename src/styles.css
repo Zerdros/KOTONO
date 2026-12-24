@@ -1180,3 +1180,36 @@ progress::-moz-progress-bar {
   .start { background-position: left center; }
   .start [data-motion] { object-position: left center; }
 }
+
+.stage {
+  position: absolute;
+  inset: 0;
+  background: url(../assets/scenes.webp) no-repeat;
+  background-size: 200% 200%;
+}
+.actor {
+  position: absolute;
+  bottom: -3%;
+  left: 3%;
+  height: 97%;
+  max-width: 82%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+}
+.duo .actor { max-width: 55%; left: -3%; }
+.duo .actor[data-row="1"] { left: auto; right: -3%; }
+@media (prefers-reduced-motion: no-preference) {
+  .arrival .stage { animation: appear .35s ease-out; }
+  .stage:not(.outside)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(118deg, transparent 36%, #fff4bf3b 52%, transparent 66%);
+    animation: daylight 6s ease-in-out infinite alternate;
+  }
+  @keyframes daylight {
+    from { opacity: .14; }
+    to { opacity: 1; }
+  }
+}

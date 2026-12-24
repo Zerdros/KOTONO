@@ -1,7 +1,7 @@
 import { syncMotion } from './motion.js';
 import { picture, petals } from './art.js';
 import { review, decks } from './review.js';
-let reviewAction;
+let reviewAction, closeChapter;
 import { menu, gallery } from './menu.js';
 import { chapter, notebook } from './chapter.js';
 import { locations, lessons, items, quests } from './data.js';
@@ -138,6 +138,7 @@ function render() {
 app.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.disabled) return;
+  if (button.closest('.story')) return;
   const data = button.dataset;
   if ('notes' in data) {
     const { words, kana } = decks(progress);
@@ -160,8 +161,13 @@ app.addEventListener('click', event => {
     return;
   }
   if (data.review) return reviewAction(data.review);
-  if ('menu' in data) return showMenu();
+  if ('menu' in data) {
+    if (history.state?.gallery) history.back();
+    else showMenu();
+    return;
+  }
   if ('cast' in data) {
+    history.pushState({gallery: true}, '', '#characters');
     app.innerHTML = gallery();
     window.scrollTo(0, 0);
     return;
@@ -169,7 +175,8 @@ app.addEventListener('click', event => {
   if ('play' in data) {
     if (complete('walk')) return navigate('map');
     window.scrollTo(0, 0);
-    return chapter(app, progress, () => navigate('map'), showMenu);
+    closeChapter = chapter(app, progress, () => navigate('map'), showMenu);
+    return;
   }
   if (!progress.storyDone) return;
   if (data.nav) return navigate(data.nav);
@@ -205,7 +212,17 @@ function showMenu() {
   app.innerHTML = menu(progress);
   window.scrollTo(0, 0);
 }
-showMenu();
+function restoreMenuRoute() {
+  closeChapter?.();
+  if (history.state?.gallery) app.innerHTML = gallery();
+  else showMenu();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('popstate', restoreMenuRoute);
+window.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && history.state?.gallery) history.back();
+});
+restoreMenuRoute();
 
 // The app replaces its screen on navigation. Keep a single animation clock.
 new MutationObserver(syncMotion).observe(app, { childList: true });

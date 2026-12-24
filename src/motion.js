@@ -1,3 +1,4 @@
+import { drawActor, paintStill } from './actors.js';
 // Eyelid masks use the original illustration's pixel coordinates.
 // Each pair shares one blink cycle, independent of the other characters.
 const faces = {
@@ -49,35 +50,46 @@ function eyelid(ctx, points, skin, amount) {
   x.forEach((v,i) => ctx.lineTo(v, y[i]));
   ctx.closePath();
   ctx.clip();
+  const mid = (left + right) / 2;
+  const edge = top + height * (.08 + .58 * amount);
+  const bend = height * (amount * .65 - .4);
+  // Upper and lower lids meet on one curve; keep the lashes on the moving edge.
   ctx.fillStyle = skin;
-  ctx.fillRect(left, top, right - left, height * amount);
-  const edge = top + height * amount * .64;
-  ctx.strokeStyle = '#2c1831';
-  ctx.lineWidth = Math.max(3, height * .12);
   ctx.beginPath();
-  ctx.moveTo(left, edge - height * .08);
-  ctx.quadraticCurveTo((left + right) / 2, edge + height * .22, right, edge - height * .08);
+  ctx.moveTo(left, top);
+  ctx.lineTo(right, top);
+  ctx.lineTo(right, edge);
+  ctx.quadraticCurveTo(mid, edge + bend, left, edge);
+  ctx.fill();
+  const bottom = top + height * (1 - .34 * amount);
+  ctx.beginPath();
+  ctx.moveTo(left, bottom - 1);
+  ctx.quadraticCurveTo(mid, bottom + bend - 1, right, bottom - 1);
+  ctx.lineTo(right, top + height);
+  ctx.lineTo(left, top + height);
+  ctx.fill();
+  ctx.strokeStyle = '#29182e';
+  ctx.lineWidth = Math.max(2, height * .13);
+  ctx.beginPath();
+  ctx.moveTo(left, edge);
+  ctx.quadraticCurveTo(mid, edge + bend, right, edge);
   ctx.stroke();
   ctx.restore();
+}
+
+function blink(time, offset) {
+  const cycle = (time + 1.57 * offset + 2.2) % (3.85 + offset * .39);
+  if (cycle >= .24) return 0;
+  const fraction = Math.min(1, cycle / .075, (.24 - cycle) / .12);
+  return fraction * fraction * (3 - 2 * fraction);
 }
 
 function drawFace(ctx, key, time) {
   faces[key]?.forEach(([skin, ...eyes], i) => {
     const offset = key.startsWith('friend') ? Number(key.at(-1)) : i;
-    const period = 3.8 + offset * .47;
-    const phase = (time + offset * 1.65 + 2.5) % period;
-    const elapsed = phase > .32 && Math.floor(time / period) % 3 === 1 ? phase - .36 : phase;
-    if (elapsed < 0 || elapsed > .26) return;
-    const amount = Math.min(1, elapsed / .075, (.26 - elapsed) / .095);
-    for (const eye of eyes) eyelid(ctx, eye, skin, amount);
+    const amount = blink(time, offset);
+    if (amount) for (const eye of eyes) eyelid(ctx, eye, skin, amount);
   });
-  // Haru is already smiling with his eyes closed.
-  if (key === 'friend2') {
-    ctx.fillStyle = '#ff8794';
-    ctx.globalAlpha = .25 + .22 * Math.sin(time * 3);
-    for (const x of [248,412]) ctx.fillRect(x,853,38,10);
-    ctx.globalAlpha = 1;
-  }
 }
 
 function shimmer(ctx, time, x, y, width, height) {
@@ -138,6 +150,10 @@ function indoors(ctx, time, key) {
 }
 
 function paint(canvas, time) {
+  if (canvas.hasAttribute('data-pose')) {
+    drawActor(canvas, time, blink, eyelid);
+    return;
+  }
   const key = canvas.dataset.motion;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -187,7 +203,10 @@ function animate(now) {
 
 export function syncMotion() {
   cancelAnimationFrame(frame);
-  layers = [];
+  layers = [...document.querySelectorAll('.actor')];
+  // Background tabs may defer the first animation frame indefinitely.
+  layers.forEach(canvas => paintStill(canvas, layer =>
+    paint(layer, reduced.matches ? 0 : performance.now() / 1000)));
   if (reduced.matches) return;
   document.querySelectorAll('.scene > img, .start, .cast .portrait').forEach((el,i) => {
     const portrait = el.classList.contains('portrait');
