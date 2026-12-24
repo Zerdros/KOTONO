@@ -1,5 +1,5 @@
 const saveKey = 'kotono-town:v1';
-const defaults = () => ({ page: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], unlocked: ['uniform', 'bob'], equipped: { clothing: 'uniform', hair: 'bob' } });
+const defaults = () => ({ story: "home", page: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], unlocked: ['uniform', 'bob'], equipped: { clothing: 'uniform', hair: 'bob' } });
 
 export function loadProgress(storage) {
   const initial = defaults();
@@ -8,7 +8,12 @@ export function loadProgress(storage) {
     if (!saved || typeof saved !== 'object') return initial;
     for (const key of ['xp', 'yen', 'page']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
     for (const key of ['completed', 'quests', 'unlocked']) if (Array.isArray(saved[key])) initial[key] = [...new Set([...initial[key], ...saved[key].filter(value => typeof value === 'string')])];
-    initial.storyDone = saved.storyDone === true;
+    if (saved.story === 'home') {
+      initial.storyDone = saved.storyDone === true;
+      initial.picture = saved.picture;
+    } else {
+      initial.page = 0;
+    }
     for (const slot of ['clothing', 'hair']) if (initial.unlocked.includes(saved.equipped?.[slot])) initial.equipped[slot] = saved.equipped[slot];
   } catch { /* An unavailable or malformed save starts a new game. */ }
   return initial;

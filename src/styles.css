@@ -1025,3 +1025,11 @@ progress::-moz-progress-bar {
     font-size: 13px;
   }
 }
+
+.story .desk img {
+  transform: scale(1.7);
+  transform-origin: 12% 54%;
+}
+.story .evening img {
+  filter: brightness(.68) sepia(.25) saturate(1.45);
+}
