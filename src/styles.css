@@ -974,3 +974,54 @@ progress::-moz-progress-bar {
     transition: none!important;
   }
 }
+
+.story > progress {
+  margin-bottom: 22px;
+}
+.story .location-heading {
+  justify-content: space-between;
+}
+.story b {
+  color: #b93069;
+  white-space: nowrap;
+}
+.story .location-grid {
+  grid-template-columns: 1.5fr 1fr;
+}
+.story .flash {
+  display: grid;
+  text-align: center;
+  background: #ffe4ef;
+  padding: 12px;
+  border-radius: 12px;
+}
+.flash strong {
+  font-size: 58px;
+}
+.story summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 750;
+}
+.story [role=status] {
+  color: #933162;
+  font-weight: 650;
+}
+.story [role=status]:empty {
+  display: none;
+}
+@media (max-width: 850px) {
+  .story .location-grid {
+    grid-template-columns: 1fr;
+  }
+  .story .interior {
+    max-height: 30dvh;
+    width: 100%;
+  }
+  .story .location-panel {
+    gap: 10px;
+  }
+  .story .location-heading span {
+    font-size: 13px;
+  }
+}

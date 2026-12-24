@@ -22,7 +22,7 @@ export const items = [
 ];
 
 export const quests = [
-  { id: 'school', text: 'Отправиться в школу', reward: [0, 0] },
+  { id: 'school', text: 'Найти дорогу к школе', reward: [0, 0] },
   { id: 'yui', text: 'Познакомиться с Юи', reward: [30, 25] },
-  { id: 'lesson', text: 'Пройти первый урок хираганы', reward: [0, 0] },
+  { id: 'lesson', text: 'Прочитать подписи на карте', reward: [0, 0] },
 ];

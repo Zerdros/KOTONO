@@ -1,20 +1,21 @@
 const saveKey = 'kotono-town:v1';
-const defaults = () => ({ xp: 0, yen: 120, completed: [], quests: [], unlocked: ['uniform', 'bob'], equipped: { clothing: 'uniform', hair: 'bob' } });
+const defaults = () => ({ page: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], unlocked: ['uniform', 'bob'], equipped: { clothing: 'uniform', hair: 'bob' } });
 
-export function loadProgress(storage = globalThis.localStorage) {
+export function loadProgress(storage) {
   const initial = defaults();
   try {
-    const saved = JSON.parse(storage.getItem(saveKey) || 'null');
+    const saved = JSON.parse((storage ?? globalThis.localStorage).getItem(saveKey) || 'null');
     if (!saved || typeof saved !== 'object') return initial;
-    for (const key of ['xp', 'yen']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
+    for (const key of ['xp', 'yen', 'page']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
     for (const key of ['completed', 'quests', 'unlocked']) if (Array.isArray(saved[key])) initial[key] = [...new Set([...initial[key], ...saved[key].filter(value => typeof value === 'string')])];
+    initial.storyDone = saved.storyDone === true;
     for (const slot of ['clothing', 'hair']) if (initial.unlocked.includes(saved.equipped?.[slot])) initial.equipped[slot] = saved.equipped[slot];
   } catch { /* An unavailable or malformed save starts a new game. */ }
   return initial;
 }
 
-export function saveProgress(progress, storage = globalThis.localStorage) {
-  try { storage.setItem(saveKey, JSON.stringify(progress)); return true; } catch { return false; }
+export function saveProgress(progress, storage) {
+  try { (storage ?? globalThis.localStorage).setItem(saveKey, JSON.stringify(progress)); return true; } catch { return false; }
 }
 
 export function finishQuest(progress, id, xp = 0, yen = 0) {
