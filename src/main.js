@@ -1,3 +1,4 @@
+import { syncMotion } from './motion.js';
 import { picture, petals } from './art.js';
 import { review, decks } from './review.js';
 let reviewAction;
@@ -205,3 +206,7 @@ function showMenu() {
   window.scrollTo(0, 0);
 }
 showMenu();
+
+// The app replaces its screen on navigation. Keep a single animation clock.
+new MutationObserver(syncMotion).observe(app, { childList: true });
+syncMotion();

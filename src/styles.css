@@ -1158,3 +1158,25 @@ progress::-moz-progress-bar {
 
 .word span { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .bloom { display: none; } }
+
+[data-motion] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.portrait { position: relative; }
+.map-scene [data-motion] { object-fit: fill; }
+.interior [data-motion], .outfit-preview [data-motion] { filter: saturate(1.2) brightness(1.05); }
+.story .desk [data-motion] { transform: scale(1.7); transform-origin: 12% 54%; }
+.story .hill [data-motion] { transform: scale(1.6); transform-origin: 50% 12%; }
+.story .evening [data-motion] { filter: brightness(.68) sepia(.25) saturate(1.45); }
+@media(max-width:650px) {
+  .start [data-motion] { height: 66.6667vw; object-fit: fill; }
+}
+@media(min-width:651px) {
+  .start { background-position: left center; }
+  .start [data-motion] { object-position: left center; }
+}

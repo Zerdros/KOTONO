@@ -1,12 +1,12 @@
 {
   "name": "kotono-town",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "check": "node --check src/review.js && node --check src/art.js && node --check src/menu.js && node --check src/chapter.js && node --check src/main.js && node --check src/data.js && node --check src/state.js && node --check server.js"
+    "check": "node --check src/motion.js && node --check src/review.js && node --check src/art.js && node --check src/menu.js && node --check src/chapter.js && node --check src/main.js && node --check src/data.js && node --check src/state.js && node --check server.js"
   },
   "engines": { "node": ">=18" }
 }
