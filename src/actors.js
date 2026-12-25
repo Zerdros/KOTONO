@@ -24,6 +24,9 @@ const reactions = {
   'Ответ пришёл сразу': happy,
   'До завтра': happy,
   'Четыре дня до школы': surprised,
+  'Конверт без клея': surprised,
+  'Первый читательский билет': happy,
+  'Атлас у окна': happy,
   'Первый чек': happy,
   'Пакет для мамы': happy,
   'Чистый лист': happy,
@@ -32,11 +35,11 @@ const reactions = {
 };
 
 export function stage(page, solved, feedback) {
-  const duo = ['meeting','hill','return','grocery','park'].includes(page.scene);
-  const outdoor = (duo && page.scene !== 'grocery') || page.scene === 'town';
+  const duo = ['meeting','hill','return','grocery','park','library'].includes(page.scene);
+  const outdoor = (duo && !['grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (page.scene === 'hill' ? 2 : 3) : Number(night);
-  const backdrop = ['park','kitchen','phone','grocery','checkout'].includes(page.scene)
+  const backdrop = ['park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
     ? `background:url(./assets/${page.scene}.webp) center / cover`
     : `background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%`;
   let koto = reactions[page.title] ?? book;
@@ -53,7 +56,7 @@ export function stage(page, solved, feedback) {
     data-pose="${pose}" data-row="${row}" aria-label="${row ? 'Юи' : 'Кото'}"></canvas>`;
   return `<div class="stage ${outdoor ? 'outside' : ''} ${duo ? 'duo' : ''}"
     style="${backdrop}">
-    ${page.scene === 'phone' && page.chat ? '' : actor(0,koto)}${duo ? actor(1,yui) : ''}</div>`;
+    ${(page.scene === 'phone' && page.chat) || page.scene === 'atlas' ? '' : actor(0,koto)}${duo ? actor(1,yui) : ''}</div>`;
 }
 
 const atlas = new Image();

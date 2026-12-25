@@ -1,7 +1,7 @@
 import { dueCards, grade, cardId } from './memory.js';
 import { saveProgress } from './state.js';
 import { lessons } from './data.js';
-import { seenPages } from './chapter.js';
+import { seenPages, chapters } from './chapter.js';
 import { picture } from './art.js';
 
 export function decks(progress) {
@@ -74,7 +74,10 @@ export function review(app, progress) {
       index++;
       open = false;
     } else {
-      cards = action === 'due' ? due().slice(0,5) : action === 'retry' ? retry : [...(lists[action] || [])];
+      if (action === 'library') {
+        const words = chapters.find(c => c.quest === 'atlas').pages.map(p => p.word).filter(Boolean);
+        cards = lists.words.filter(([w]) => words.includes(w));
+      } else cards = action === 'due' ? due().slice(0,5) : action === 'retry' ? retry : [...(lists[action] || [])];
       if (action !== 'due') for (let i = cards.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [cards[i], cards[j]] = [cards[j], cards[i]];

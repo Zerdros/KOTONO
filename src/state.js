@@ -1,17 +1,23 @@
 import { restoreMemory } from './memory.js';
 const saveKey = 'kotono-town:v1';
-const defaults = () => ({ story: "home", page: 0, walkPage: 0, umbrellaPage: 0, eveningPage: 0, groceryPage: 0, memory: {}, furthest: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], unlocked: ['uniform', 'bob'], equipped: { clothing: 'uniform', hair: 'bob' } });
+const defaults = () => ({ story: "home", page: 0, walkPage: 0, umbrellaPage: 0, eveningPage: 0, groceryPage: 0, examPage: 0, libraryPage: 0, memory: {}, furthest: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], unlocked: ['uniform', 'bob'], equipped: { clothing: 'uniform', hair: 'bob' } });
 
 export function loadProgress(storage) {
   const initial = defaults();
   try {
     const saved = JSON.parse((storage ?? globalThis.localStorage).getItem(saveKey) || 'null');
     if (!saved || typeof saved !== 'object') return initial;
-    for (const key of ['xp', 'yen', 'page', 'walkPage', 'umbrellaPage', 'eveningPage', 'groceryPage', 'furthest']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
+    for (const key of ['xp', 'yen', 'page', 'walkPage', 'umbrellaPage', 'eveningPage', 'groceryPage', 'libraryPage', 'furthest']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
     for (const key of ['completed', 'quests', 'unlocked']) if (Array.isArray(saved[key])) initial[key] = [...new Set([...initial[key], ...saved[key].filter(value => typeof value === 'string')])];
     if (saved.story === 'home') {
       initial.storyDone = saved.storyDone === true;
       initial.memory = restoreMemory(saved.memory);
+      if (Number.isSafeInteger(saved.exam?.seed) && Array.isArray(saved.exam.picks) &&
+          saved.exam.picks.every(pick => Number.isInteger(pick) && pick >= 0 && pick < 4)) {
+        initial.exam = { seed: saved.exam.seed, picks: saved.exam.picks.slice(0,20) };
+        if (Number.isSafeInteger(saved.examPage) && saved.examPage >= 0)
+          initial.examPage = Math.min(saved.examPage, initial.exam.picks.length + 1);
+      }
       // The old paths had identical page numbers. Keep the bookmark and rewards.
       if ((initial.umbrellaPage >= 2 || initial.quests.includes('umbrella')) && !initial.quests.includes('park')) initial.quests.push('park');
       if (initial.groceryPage > 0 && !initial.quests.includes('grocery')) initial.quests.push('grocery');

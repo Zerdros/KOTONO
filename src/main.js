@@ -1,10 +1,11 @@
+import { openAdmin } from './admin.js';
 import { syncMotion } from './motion.js';
 import { picture, petals } from './art.js';
 import { review, decks } from './review.js';
 let reviewAction, closeChapter;
 import { menu, gallery } from './menu.js';
 import { grade, introduce } from './memory.js';
-import { chapter, notebook, activeChapter, chapters } from './chapter.js';
+import { chapter, notebook, activeChapter, chapters, topic } from './chapter.js';
 import { locations, lessons, items, quests } from './data.js';
 import { loadProgress, saveProgress, finishQuest, finishLesson, buyOrEquip } from './state.js';
 
@@ -37,7 +38,7 @@ function navigate(next) {
   render();
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
-const accessible = id => !['park','grocery'].includes(id) || complete(id);
+const accessible = id => !['park','grocery','library'].includes(id) || complete(id);
 function openLocation(id) {
   if (!accessible(id)) return;
   if (id === 'yui' && !complete('yui')) { notify('Познакомься с Юи на прогулке во второй главе.'); render(); return; }
@@ -78,7 +79,7 @@ function header() {
   const level = Math.floor(progress.xp / 100) + 1;
   return `<header class="topbar"><button class="brand" data-menu aria-label="KOTONO Town — меню"><span class="brand-flower">✿</span><span>KOTONO<em>Меню</em></span></button>
     <nav class="desktop-nav" aria-label="Основные разделы">${navigation()}</nav>
-    <div class="stats"><span class="day">☀ <b>День ${complete('grocery') ? 4 : complete('walk') ? 3 : 2}</b></span><div class="xp"><span>Ур. ${level} <b>${progress.xp} XP</b></span><progress max="100" value="${progress.xp % 100}" aria-label="Опыт до следующего уровня"></progress></div><span class="yen" aria-label="Игровые йены">¥ ${progress.yen}</span></div></header>`;
+    <div class="stats"><span class="day">☀ <b>День ${complete('library') ? 5 : complete('grocery') ? 4 : complete('walk') ? 3 : 2}</b></span><div class="xp"><span>Ур. ${level} <b>${progress.xp} XP</b></span><progress max="100" value="${progress.xp % 100}" aria-label="Опыт до следующего уровня"></progress></div><span class="yen" aria-label="Игровые йены">¥ ${progress.yen}</span></div></header>`;
 }
 function navigation() {
   const active = screen === 'location' ? 'map' : screen === 'exercise' ? 'lessons' : screen;
@@ -93,12 +94,12 @@ function questCard() {
     <p>Пора узнать, куда уходит зелёный трамвай.</p>
     <button class="primary" data-play>${progress.walkPage ? 'Продолжить прогулку' : 'Выйти из дома'} →</button></aside>`;
   const current = activeChapter(progress);
-  if (current < 0) return `<aside class="quest-card panel"><div class="eyebrow">Пять глав пройдены</div>
-    <h2>Список покупок</h2><p>Загляни в тетрадь или вспомни слова из истории.</p>
+  if (current < 0) return `<aside class="quest-card panel"><div class="eyebrow">Все главы пройдены</div>
+    <h2>Атлас у окна</h2><p>Загляни в тетрадь или вспомни слова из истории.</p>
     <button class="primary" data-practice>Повторить →</button></aside>`;
-  const prompts = ['','','Юи зовёт в парк нарисовать открытку для мамы.', 'На кухне пахнет ужином. Маме нужна помощь.', 'Юи ждёт у продуктового магазина. Не забудь список!'];
+  const prompts = ['','','Юи зовёт в парк нарисовать открытку для мамы.', 'На кухне пахнет ужином. Маме нужна помощь.', 'Юи ждёт у продуктового магазина. Не забудь список!', 'Вспомни 10 знаков и 10 слов из первых пяти глав.', 'Юи ждёт у окна в городской библиотеке.'];
   const { title, key } = chapters[current];
-  return `<aside class="quest-card panel"><div class="eyebrow">Глава 0${current+1} · ${lessons[current].title}</div>
+  return `<aside class="quest-card panel"><div class="eyebrow">Глава 0${current+1} · ${topic(chapters[current])}</div>
     <h2>${title}</h2><p>${prompts[current]}</p>
     <button class="primary" data-play>${progress[key] ? 'Продолжить' : 'Начать главу'} →</button></aside>`;
 }
@@ -107,6 +108,13 @@ function mapScreen() {
 }
 function locationScreen() {
   const place = locations[location];
+  if (location === 'library') {
+    return `<main class="content-shell"><div class="location-heading"><button class="back" data-nav="map">← Карта</button><h1>Библиотека</h1></div>
+      <div class="location-grid"><div class="scene interior"><img src="./assets/library.webp" alt="Читальный зал у моря"></div>
+      <section class="panel location-panel"><div class="eyebrow">Глава 07</div><h2>Атлас у окна</h2>
+      ${complete('atlas') ? '<p>Загляни в атлас и вспомни названия морских обитателей.</p><button class="primary" data-library-review>Повторить шесть слов</button>' : '<button class="primary" data-play>К истории →</button>'}
+      </section></div></main>`;
+  }
   if (location === 'grocery' || location === 'park') {
     const market = location === 'grocery';
     return `<main class="content-shell"><div class="location-heading"><button class="back" data-nav="map">← Карта</button><h1>${place.name}</h1></div>
@@ -123,7 +131,7 @@ function locationScreen() {
     yui: [['visit','Поговорить с Юи','27%', '52%']],
     boutique: [['wardrobe','Покупки','50%', '51%']],
   }[location];
-  return `<main class="content-shell"><div class="location-heading"><button class="back" data-nav="map">← Карта</button><div><h1>${place.name}</h1></div><span class="location-clock">${location === 'home' ? '08:00' : location === 'school' ? '09:00' : '16:00'}</span></div><div class="location-grid"><div class="scene interior"><img src="./assets/${place.art}" alt="${place.name}, пиксельная локация">${actions.map(([action, label, x, y]) => `<button class="pin object" style="--x:${x};--y:${y}" data-action="${action}">${label}</button>`).join('')}</div><section class="panel location-panel">${location === 'school' ? schoolPanel() : location === 'yui' ? `<div class="eyebrow">В гостях</div><h2>Юи</h2><p lang="ja" class="japanese">Юи</p><p>Добро пожаловать! Рада, что ты пришла, Кото.</p><button class="primary wide" data-action="visit">Поговорить</button>` : location === 'home' ? `<div class="eyebrow">Твоя комната</div><h2>С возвращением, Кото!</h2><p>До школы ещё ${complete('grocery') ? 'четыре дня' : complete('walk') ? 'пять дней' : 'шесть дней'}. Можно повторить знаки.</p><button class="primary wide" data-nav="wardrobe">Открыть гардероб</button><button class="secondary wide" data-nav="journal">Открыть дневник</button>` : `<div class="eyebrow">Магазин</div><h2>Новый образ</h2><p>За уроки и задания ты получаешь игровые йены. Их можно потратить на предметы.</p><button class="primary wide" data-nav="wardrobe">Посмотреть одежду</button>`}</section></div></main>`;
+  return `<main class="content-shell"><div class="location-heading"><button class="back" data-nav="map">← Карта</button><div><h1>${place.name}</h1></div><span class="location-clock">${location === 'home' ? '08:00' : location === 'school' ? '09:00' : '16:00'}</span></div><div class="location-grid"><div class="scene interior"><img src="./assets/${place.art}" alt="${place.name}, пиксельная локация">${actions.map(([action, label, x, y]) => `<button class="pin object" style="--x:${x};--y:${y}" data-action="${action}">${label}</button>`).join('')}</div><section class="panel location-panel">${location === 'school' ? schoolPanel() : location === 'yui' ? `<div class="eyebrow">В гостях</div><h2>Юи</h2><p lang="ja" class="japanese">Юи</p><p>Добро пожаловать! Рада, что ты пришла, Кото.</p><button class="primary wide" data-action="visit">Поговорить</button>` : location === 'home' ? `<div class="eyebrow">Твоя комната</div><h2>С возвращением, Кото!</h2><p>До школы ещё ${complete('library') ? 'три дня' : complete('grocery') ? 'четыре дня' : complete('walk') ? 'пять дней' : 'шесть дней'}. Можно повторить знаки.</p><button class="primary wide" data-nav="wardrobe">Открыть гардероб</button><button class="secondary wide" data-nav="journal">Открыть дневник</button>` : `<div class="eyebrow">Магазин</div><h2>Новый образ</h2><p>За уроки и задания ты получаешь игровые йены. Их можно потратить на предметы.</p><button class="primary wide" data-nav="wardrobe">Посмотреть одежду</button>`}</section></div></main>`;
 }
 function schoolPanel() {
   if (dialogue) return `<h2>Юи</h2><p>Помнишь цвет моего альбома?</p>
@@ -160,7 +168,16 @@ function render() {
 app.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.disabled) return;
-  if (button.closest('.story')) return;
+  if (button.closest('.story, .qa')) return;
+  if (button.hasAttribute('data-admin')) {
+    closeChapter = openAdmin(app, showMenu);
+    return;
+  }
+  if (button.hasAttribute('data-library-review')) {
+    reviewAction = review(app, progress);
+    reviewAction('library');
+    return;
+  }
   const data = button.dataset;
   if ('notes' in data) {
     const { words, kana } = decks(progress);

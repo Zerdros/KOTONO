@@ -7,6 +7,9 @@ globalThis.Image = class {};
 globalThis.window = { scrollTo() {} };
 const { chapter, activeChapter, chapters } = await import('../src/chapter.js');
 const { decks, review } = await import('../src/review.js');
+const { previewProgress, checkCode } = await import('../src/admin.js');
+const { examPages } = await import('../src/exam.js');
+const studied = chapters.slice(0,5).flatMap(c => c.pages);
 const { menu } = await import('../src/menu.js');
 
 function storage(initial) {
@@ -37,8 +40,10 @@ test('Весь сюжет с нуля, все чтения введены, ош�
     let finished = false;
     const start = () => chapter(app, progress, () => { finished = true; }, () => {});
     start();
-    assert.equal(progress.quests.includes('grocery'), i === 4);
-    for (const [j, page] of section.pages.entries()) {
+    assert.equal(progress.quests.includes('grocery'), i >= 4);
+    const exam = section.quest === 'exam';
+    const pages = exam ? examPages(studied,progress.exam.seed) : section.pages;
+    for (const [j, page] of pages.entries()) {
       assert.equal(progress[section.key], j);
       assert.ok(app.innerHTML.includes(page.title));
       if (page.kana) {
@@ -65,15 +70,20 @@ test('Весь сюжет с нуля, все чтения введены, ош�
       if (page.answers) {
         assert.ok(cards.has(page.card), page.title);
         app.click('pick', (page.correct + 1) % page.answers.length);
-        assert.ok(app.innerHTML.includes(page.hint));
-        app.click('pick', page.correct);
+        if (exam) {
+          assert.ok(app.innerHTML.includes('Правильный ответ'));
+          assert.ok(!app.innerHTML.includes('data-pick'));
+        } else {
+          assert.ok(app.innerHTML.includes(page.hint));
+          app.click('pick', page.correct);
+        }
         assert.ok(progress.memory[page.card].hard);
         if (page.buy) assert.ok(app.innerHTML.includes('Корзина'));
       }
       if (j === section.pages.length - 1) {
         const xp = progress.xp;
         app.click('back');
-        if (section.pages[j-1].answers) app.click('pick',section.pages[j-1].correct);
+        if (!exam && section.pages[j-1].answers) app.click('pick',section.pages[j-1].correct);
         app.click();
         assert.equal(progress.xp, xp);
       }
@@ -82,11 +92,11 @@ test('Весь сюжет с нуля, все чтения введены, ош�
     }
     assert.ok(finished);
     progress = loadProgress();
-    assert.equal(decks(progress).kana.length, 5 * (i+1));
+    assert.equal(decks(progress).kana.length, Math.min(25,5 * (i+1)));
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 5);
-  assert.equal(decks(progress).words.length, 31);
+  assert.equal(decks(progress).words.length, 37);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -142,4 +152,64 @@ test('Короткий круг, повтор ошибок и обратная �
   grade(single, 'w:いえ', true);
   review(app, single)('words');
   assert.match(app.innerHTML,/Вспомни слово/);
+});
+
+test('Контрольная использует десять разных знаков и десять слов без нового материала', () => {
+  const pages = examPages(studied, 129);
+  assert.deepEqual(pages,examPages(studied,129));
+  assert.notDeepEqual(pages,examPages(studied,130));
+  const questions = pages.filter(q => q.prompt);
+  assert.equal(questions.length,20);
+  assert.equal(new Set(questions.map(q => q.card)).size,20);
+  assert.equal(questions.filter(q => q.card.startsWith('k:')).length,10);
+  for (const q of questions) {
+    assert.equal(new Set(q.answers).size,4);
+    assert.ok(q.answers[q.correct]);
+    assert.ok(studied.some(p => (p.kana || p.word) === q.prompt));
+  }
+});
+
+test('После перезапуска и возврата первый ответ не меняется', () => {
+  const progress = storage(previewProgress(5));
+  const app = screen();
+  chapter(app,progress,()=>{},()=>{});
+  app.click();
+  const question = app.innerHTML;
+  assert.ok(!question.includes('Моя тетрадь'));
+  app.click('pick',2);
+  const answered = app.innerHTML;
+  app.click('pause');
+  const next = loadProgress();
+  chapter(app,next,()=>{},()=>{});
+  assert.equal(app.innerHTML.replace('arrival',''),answered.replace('arrival',''));
+  app.click();
+  app.click('back');
+  assert.deepEqual(next.exam.picks,[2]);
+  assert.ok(!app.innerHTML.includes('data-pick'));
+});
+
+test('Тестовый запуск любой главы не меняет основную партию', async () => {
+  const original = storage({story:'home',page:12,xp:99});
+  const app = screen();
+  assert.equal(await checkCode('wrong'),false);
+  for (const [n,c] of chapters.entries()) {
+    const progress = previewProgress(n, c.pages.length-2);
+    assert.equal(activeChapter(progress), n);
+    const stop = chapter(app,progress,()=>{},()=>{},true);
+    if (app.innerHTML.includes('data-pick')) app.click('pick',0);
+    app.click();
+    assert.ok(progress.quests.includes(c.quest));
+    stop();
+    assert.deepEqual(loadProgress(),original);
+  }
+});
+
+test('Библиотека открывается после контрольной и добавляет только шесть слов', () => {
+  const progress = storage(previewProgress(6));
+  const section = chapters[6];
+  assert.ok(!section.pages.some(p => p.kana));
+  assert.equal(section.pages.filter(p => p.word).length,6);
+  assert.equal(decks(progress).words.length,31);
+  chapter(screen(),progress);
+  assert.ok(loadProgress().quests.includes('library'));
 });

@@ -1256,3 +1256,20 @@ progress::-moz-progress-bar {
 }
 .chapter-meter progress { margin: 0; }
 .pic.symbol { background: #d7f0ff; padding: 3px; }
+.cover-5 { background: url(../assets/phone.webp) 31% bottom / auto 142%; }
+.cover-6 { background: url(../assets/library.webp) 76% center / cover; }
+.qa-link { grid-column: 1/-1; justify-self: center; padding: 10px 15px; color: #594971; background: transparent; border: 0; text-decoration: underline; }
+.qa-login { width: min(100%,440px); margin: 8vh auto; }
+.qa-login h1 { font-size: 24px; }
+.qa-login [role=alert] { color: #a93255; }
+.qa-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit,minmax(min(295px,100%),1fr)); }
+.qa input, .qa select { width: 100%; min-width: 0; padding: 10px; font: inherit; border: 2px solid var(--ink); color: var(--ink); background: white; border-radius: 9px; }
+.qa-grid .panel { grid-template-columns: minmax(0,1fr); align-content: end; }
+.qa-status { font-weight: 700; font-size: 14px; padding: 8px; text-align: center; border-radius: 8px; background: #ffe2a2; margin-bottom: 12px; }
+.exam-result { display: grid; gap: 6px; padding: 14px; background: #e6f4fd; border-radius: 10px; }
+.story .atlas .stage::before { display: none; }
+@media (max-width: 600px) {
+  .map-scene [data-location="library"] { --y: 88% !important; }
+  .map-scene [data-location="grocery"] { --y: 72% !important; }
+  .story .location-heading { font-size: 12px; }
+}

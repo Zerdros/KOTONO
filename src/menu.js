@@ -1,7 +1,7 @@
 import { decks } from './review.js';
 import { lessons } from './data.js';
 import { dueCards } from './memory.js';
-import { chapters, activeChapter } from './chapter.js';
+import { chapters, activeChapter, topic } from './chapter.js';
 
 const friends = [
   ['Юи', 'Умеет разговорить кого угодно. Собирает обёртки от конфет и знает, в какой пекарне после трёх продают тёплые булочки.'],
@@ -40,7 +40,7 @@ export function menu(progress) {
       <section class="panel journey">
         <div class="cover cover-${active}" aria-hidden="true"></div>
         <div class="chapter-info">
-          <div class="eyebrow">Глава 0${active+1} · ${current === -1 ? 'Пройдена' : lessons[active].title}</div>
+          <div class="eyebrow">Глава 0${active+1} · ${current === -1 ? 'Пройдена' : topic(chapters[active])}</div>
           <h2>${title}</h2>
           <button class="primary" data-play>▶　${action}</button>
         </div>
@@ -65,6 +65,7 @@ export function menu(progress) {
           <button class="secondary" data-nav="journal">Дневник</button>
           <button class="secondary" data-nav="wardrobe">Гардероб</button>` : ''}
       </nav>
+      <button class="qa-link" data-admin>Режим администратора</button>
     </div>
   </main>`;
 }

@@ -1,3 +1,6 @@
+import { examPages, examResult } from './exam.js';
+import { library } from './library.js';
+import { lessons } from './data.js';
 import { evening, groceries } from './days.js';
 import { cardId, dueCards, grade, introduce } from './memory.js';
 import { umbrella } from './umbrella.js';
@@ -6,6 +9,8 @@ import { picture, petals } from './art.js';
 import { finishQuest, finishLesson, saveProgress } from './state.js';
 
 const scenes = {
+  library: 'Городская библиотека · Читальный зал',
+  atlas: 'У окна · Морской атлас',
   park: 'Парк у пруда',
   kitchen: '18:15 · Кухня',
   phone: '20:40 · Комната Кото',
@@ -119,6 +124,12 @@ export const chapters = [
   { title: 'До завтра', key: 'eveningPage', quest: 'evening', lesson: 'ta', pages: evening() },
   { title: 'Список покупок', key: 'groceryPage', quest: 'groceries', lesson: 'na', pages: groceries() },
 ];
+const studied = chapters.flatMap(c => c.pages);
+chapters.push(
+  { title: 'Вперемешку', key:'examPage', quest:'exam', topic:'Контрольная по хирагане', pages: examPages(studied, 1) },
+  { title: 'Атлас у окна', key:'libraryPage', quest:'atlas', topic:'Новые слова', pages: library() },
+);
+export const topic = c => c.topic || lessons.find(l => l.id === c.lesson).title;
 const script = chapters.flatMap(c => c.pages);
 export const activeChapter = progress => chapters.findIndex((c,i) =>
   i === 0 ? !progress.storyDone : !progress.quests.includes(c.quest));
@@ -143,10 +154,17 @@ export function notebook(progress) {
   }).filter(Boolean).join('<br>');
 }
 
-export function chapter(app, progress, onFinish, onMenu) {
+export function chapter(app, progress, onFinish, onMenu, preview = false) {
+  const persist = () => preview || saveProgress(progress);
   const current = activeChapter(progress);
   if (current < 0) return onFinish();
   const { key, title, lesson, quest, pages: section } = chapters[current];
+  const exam = quest === 'exam';
+  if (exam && !progress.exam) {
+    progress.exam = { seed: Math.floor(Math.random() * 4294967296), picks: [] };
+    persist();
+  }
+  const questions = exam ? examPages(studied, progress.exam.seed) : section;
   const start = startOf(current);
   const length = section.length;
   let missed = false;
@@ -164,19 +182,24 @@ export function chapter(app, progress, onFinish, onMenu) {
   let feedback = '';
   let solved = false;
   function show() {
-    const p = script[index];
+    const p = questions[index - start];
     const entry = pageCard(p);
     if (entry && !progress.memory[cardId(entry)]) {
       introduce(progress, cardId(entry));
-      saveProgress(progress);
+      persist();
     }
-    const time = scenes[p.scene];
+    const time = exam ? 'После обеда · Контрольная' : scenes[p.scene];
+    const answer = exam && p.answers ? progress.exam.picks[index-start-1] : undefined;
+    if (exam) {
+      solved = Number.isInteger(answer);
+      feedback = solved ? (answer === p.correct ? 'Верно! ' : 'Правильный ответ — ') + p.answers[p.correct] : '';
+    }
     const reviewCount = p.pause && reviewed !== index ? pending().length : 0;
     const basket = section.slice(0, index - start + Number(solved)).filter(q => q.buy);
     const messages = p.chat ? `<div class="messages">${p.chat.map(([who,msg]) =>
       `<div class="${who === 'Кото' ? 'out' : ''}"><b>${who}</b>${msg}</div>`).join('')}
       ${solved && p.card === 'w:あした' ? '<div class="out"><b>Кото · Отправлено</b>あした — завтра. Пойдём за покупками?</div>' : ''}</div>` : '';
-    const notes = notebook(progress);
+    const notes = exam ? null : notebook(progress);
     const changed = previousScene !== p.scene;
     previousScene = p.scene;
     const choices = p.answers || p.choice;
@@ -184,14 +207,17 @@ export function chapter(app, progress, onFinish, onMenu) {
       ? choices.map((answer, i) => `<button class="answer" data-pick="${i}">${answer}</button>`).join('')
       : `<button class="primary" data-forward>${p.next} →</button>`;
     app.innerHTML = `<main class="story content-shell">
-      <div class="location-heading"><button class="back" data-pause>← Меню</button><span>Глава ${current+1} · ${title}</span>
+      <div class="location-heading"><button class="back" data-pause>← ${preview ? 'Главы' : 'Меню'}</button><span>Глава ${current+1} · ${title}</span>
         <button class="back" data-back ${index === start ? 'disabled' : ''}>← Назад</button></div>
+      ${preview ? `<div class="qa-status">Тест · Сцена ${index-start+1} из ${length} · Без сохранения</div>` : ''}
       <progress value="${index - start + 1}" max="${length}" aria-label="Прогресс главы"></progress>
       <div class="location-grid">
-        <div class="scene interior ${p.scene} ${changed ? 'arrival' : ''}">${stage(p, solved, feedback)}${current === 1 && p.scene !== 'morning' ? petals() : ''}</div>
+        <div class="scene interior ${p.scene} ${changed ? 'arrival' : ''}">${stage(p, solved && (!exam || answer === p.correct), feedback)}${current === 1 && p.scene !== 'morning' ? petals() : ''}</div>
         <section class="panel location-panel">
           <div class="eyebrow">${time}</div><h2>${p.title}</h2>
           ${p.kana || p.word ? `<div class="flash">${picture(p.word)}<strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}</div>` : ''}
+          ${p.prompt ? `<div class="flash"><strong lang="ja">${p.prompt}</strong></div>` : ''}
+          ${exam && index === start + length - 1 ? examResult(questions,progress.exam.picks) : ''}
           ${messages}<p>${p.text}</p>
           ${basket.length && p.scene === 'grocery' ? `<div class="basket">Корзина · ${basket.length}/3 ${basket.map(q=>picture(q.buy)).join('')}</div>` : ''}
           ${reviewCount ? `<small>${p.pause}</small><button class="secondary" data-mini="begin">Повторить · ${reviewCount}</button>` : ''}
@@ -224,7 +250,7 @@ export function chapter(app, progress, onFinish, onMenu) {
       else if (action === 'flip') mini.open = true;
       else if (action === 'known' || action === 'again') {
         grade(progress, cardId(mini.cards[mini.at]), action === 'known');
-        saveProgress(progress);
+        persist();
         mini.open = false;
         mini.at++;
       } else mini = null;
@@ -241,17 +267,18 @@ export function chapter(app, progress, onFinish, onMenu) {
       index--;
       progress[key] = index - start;
       solved = false;
-      feedback = saveProgress(progress) ? '' : 'Сохранение недоступно.';
+      feedback = persist() ? '' : 'Сохранение недоступно.';
       show();
       window.scrollTo(0, 0);
       return;
     }
-    const p = script[index];
+    const p = questions[index - start];
     if (p.answers && !solved) {
       solved = Number(button.dataset.pick) === p.correct;
+      if (exam) progress.exam.picks[index-start-1] = Number(button.dataset.pick);
       if (!missed && p.card) {
         grade(progress, p.card, solved);
-        saveProgress(progress);
+        persist();
       }
       if (!solved) missed = true;
       feedback = solved ? 'Верно! ' + p.answers[p.correct] : p.hint;
@@ -261,7 +288,7 @@ export function chapter(app, progress, onFinish, onMenu) {
     if (index === start + length - 1) {
       app.removeEventListener('click', handle);
       if (current === 0) progress.storyDone = true;
-      saveProgress(progress);
+      persist();
       onFinish();
       return;
     }
@@ -283,16 +310,17 @@ export function chapter(app, progress, onFinish, onMenu) {
         finishQuest(progress, 'picture', 30, 25);
       }
       if (current === 1) finishQuest(progress, 'yui', 30, 25);
-      finishLesson(progress, lesson);
+      if (lesson) finishLesson(progress, lesson);
       finishQuest(progress, quest, 100, 50);
       if (progress.xp !== before[0])
         feedback = `+${progress.xp - before[0]} XP · +${progress.yen - before[1]} ¥`;
     }
-    if (!saveProgress(progress)) feedback += ' Сохранение недоступно.';
+    if (!persist()) feedback += ' Сохранение недоступно.';
     show();
     window.scrollTo(0, 0);
   }
-  if (current === 4 && finishQuest(progress, 'grocery')) saveProgress(progress);
+  if (quest === 'atlas' && finishQuest(progress, 'library')) persist();
+  if (current === 4 && finishQuest(progress, 'grocery')) persist();
   app.addEventListener('click', handle);
   show();
   return () => app.removeEventListener('click', handle);
