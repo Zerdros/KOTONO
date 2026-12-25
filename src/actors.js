@@ -37,14 +37,14 @@ const reactions = {
 export function stage(page, solved, feedback) {
   const duo = ['meeting','hill','return','grocery','park','library'].includes(page.scene);
   const outdoor = (duo && !['grocery','library'].includes(page.scene)) || page.scene === 'town';
-  const night = ['Снова дома','Первый день дома'].includes(page.title);
+  const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (page.scene === 'hill' ? 2 : 3) : Number(night);
   const backdrop = ['park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
     ? `background:url(./assets/${page.scene}.webp) center / cover`
     : `background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%`;
   let koto = reactions[page.title] ?? book;
   let yui = page.title === 'Юи' ? surprised : page.title === 'До завтра, Кото!' ? happy : book;
-  if (page.answers) {
+  if (page.answers || page.rule) {
     koto = solved ? happy : feedback ? surprised : thinking;
     yui = solved ? happy : feedback ? thinking : book;
   } else if (page.kana) {

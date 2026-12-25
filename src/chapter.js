@@ -1,3 +1,4 @@
+import { sentences, mistake, puzzle } from './grammar.js';
 import { examPages, examResult } from './exam.js';
 import { library } from './library.js';
 import { lessons } from './data.js';
@@ -97,7 +98,7 @@ page('Секретный путеводитель', '«Только те, где
 scene = 'hill';
 sign('く','ку · ku','Дорожка делает резкий поворот. Юи обводит его на карте. Похож на く! Произнеси «ку», слегка расслабив губы.');
 ask('k:く', 'У поворота','Какой знак читается «ку»?', ['き','か','く'], 2, 'Ищи знак в форме уголка.');
-word('いく','и-ку · iku','Идти','Юи добавляет стрелку к школе. Под ней いく. Первый знак уже знаком по слову いえ — «дом».');
+word('いく','и-ку · iku','Идти','Юи добавляет стрелку к школе. Под ней いく. «Пойдёшь со мной?» — «いく。 Пойду!» В разговоре с подругой хватит одного глагола. И так понятно, кто пойдёт.');
 ask('w:いく', 'Стрелка на карте','Прочитай いく.', ['и-ку','ки-ку','и-ка'], 0, 'Сначала гласная い, затем уголок く.');
 sign('け','кэ · ke','Соедини «к» и «э». Получается «кэ». Слева у け отдельная длинная черта, справа две пересекаются.');
 ask('k:け', 'Четвёртый слог','Как читается け?', ['ку','кэ','ки'], 1, 'Вспомни гласную え и добавь перед ней «к».');
@@ -128,6 +129,7 @@ const studied = chapters.flatMap(c => c.pages);
 chapters.push(
   { title: 'Вперемешку', key:'examPage', quest:'exam', topic:'Контрольная по хирагане', pages: examPages(studied, 1) },
   { title: 'Атлас у окна', key:'libraryPage', quest:'atlas', topic:'Новые слова', pages: library() },
+  { title: 'Записка для Юи', key:'sentencePage', quest:'sentences', topic:'Первые предложения', pages: sentences },
 );
 export const topic = c => c.topic || lessons.find(l => l.id === c.lesson).title;
 const script = chapters.flatMap(c => c.pages);
@@ -154,9 +156,18 @@ export function notebook(progress) {
   }).filter(Boolean).join('<br>');
 }
 
-export function chapter(app, progress, onFinish, onMenu, preview = false) {
-  const persist = () => preview || saveProgress(progress);
-  const current = activeChapter(progress);
+export function savedExam(progress) {
+  if (!progress.quests.includes('exam') || progress.exam?.picks.length !== 20) return '';
+  return '<section class="panel padded"><h2>Контрольная по хирагане</h2>' +
+    examResult(examPages(studied, progress.exam.seed), progress.exam.picks) + '</section>';
+}
+
+export function chapter(app, progress, onFinish, onMenu, preview = false, replay = false) {
+  let warning = '';
+  function persist() {
+    warning = preview || saveProgress(progress) ? '' : 'Сохранение недоступно. Прогресс останется только до закрытия страницы.';
+  }
+  const current = replay ? chapters.findIndex(c => c.quest === 'sentences') : activeChapter(progress);
   if (current < 0) return onFinish();
   const { key, title, lesson, quest, pages: section } = chapters[current];
   const exam = quest === 'exam';
@@ -178,6 +189,9 @@ export function chapter(app, progress, onFinish, onMenu, preview = false) {
     return [...due, ...extra].slice(0, 3);
   }
   let index = start + Math.min(progress[key], length - 1);
+  const drills = section.filter(p => p.rule);
+  if (replay) index = start + section.indexOf(drills[0]);
+  let selected = [];
   let previousScene;
   let feedback = '';
   let solved = false;
@@ -188,7 +202,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false) {
       introduce(progress, cardId(entry));
       persist();
     }
-    const time = exam ? 'После обеда · Контрольная' : scenes[p.scene];
+    const time = quest === 'sentences' ? (p.scene === 'atlas' ? 'Вечер · Морской атлас' : 'Вечер · Комната Кото') : exam ? 'После обеда · Контрольная' : scenes[p.scene];
     const answer = exam && p.answers ? progress.exam.picks[index-start-1] : undefined;
     if (exam) {
       solved = Number.isInteger(answer);
@@ -196,32 +210,36 @@ export function chapter(app, progress, onFinish, onMenu, preview = false) {
     }
     const reviewCount = p.pause && reviewed !== index ? pending().length : 0;
     const basket = section.slice(0, index - start + Number(solved)).filter(q => q.buy);
-    const messages = p.chat ? `<div class="messages">${p.chat.map(([who,msg]) =>
+    const sent = p.sent ? progress.grammar.time?.phrase.replaceAll(' ', '') : '';
+    const messages = p.chat ? `<div class="messages">${sent ? `<div class="out"><b>Кото</b>${sent}。</div>` : ""}${p.chat.map(([who,msg]) =>
       `<div class="${who === 'Кото' ? 'out' : ''}"><b>${who}</b>${msg}</div>`).join('')}
       ${solved && p.card === 'w:あした' ? '<div class="out"><b>Кото · Отправлено</b>あした — завтра. Пойдём за покупками?</div>' : ''}</div>` : '';
     const notes = exam ? null : notebook(progress);
     const changed = previousScene !== p.scene;
     previousScene = p.scene;
     const choices = p.answers || p.choice;
-    const buttons = choices && !solved
+    const builder = p.rule ? puzzle(p, selected, solved) : '';
+    const buttons = p.rule && !solved ? '' : choices && !solved
       ? choices.map((answer, i) => `<button class="answer" data-pick="${i}">${answer}</button>`).join('')
-      : `<button class="primary" data-forward>${p.next} →</button>`;
+      : `<button class="primary" data-forward>${replay ? (p === drills.at(-1) ? 'В дневник' : 'Следующая фраза') : p.next} →</button>`;
     app.innerHTML = `<main class="story content-shell">
-      <div class="location-heading"><button class="back" data-pause>← ${preview ? 'Главы' : 'Меню'}</button><span>Глава ${current+1} · ${title}</span>
-        <button class="back" data-back ${index === start ? 'disabled' : ''}>← Назад</button></div>
+      <div class="location-heading"><button class="back" data-pause>← ${preview ? 'Главы' : replay ? 'Дневник' : 'Меню'}</button><span>Глава ${current+1} · ${title}</span>
+        <button class="back" data-back ${(replay ? p === drills[0] : index === start) ? 'disabled' : ''}>← Назад</button></div>
       ${preview ? `<div class="qa-status">Тест · Сцена ${index-start+1} из ${length} · Без сохранения</div>` : ''}
-      <progress value="${index - start + 1}" max="${length}" aria-label="Прогресс главы"></progress>
+      <progress value="${replay ? drills.indexOf(p)+1 : index - start + 1}" max="${replay ? drills.length : length}" aria-label="Прогресс главы"></progress>
       <div class="location-grid">
         <div class="scene interior ${p.scene} ${changed ? 'arrival' : ''}">${stage(p, solved && (!exam || answer === p.correct), feedback)}${current === 1 && p.scene !== 'morning' ? petals() : ''}</div>
         <section class="panel location-panel">
           <div class="eyebrow">${time}</div><h2>${p.title}</h2>
-          ${p.kana || p.word ? `<div class="flash">${picture(p.word)}<strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}</div>` : ''}
+          ${p.kana || p.word ? `<div class="flash">${picture(p.word)}<strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}<button class="listen" data-listen="${p.kana || p.word}">▶ Послушать</button></div>` : ''}
           ${p.prompt ? `<div class="flash"><strong lang="ja">${p.prompt}</strong></div>` : ''}
           ${exam && index === start + length - 1 ? examResult(questions,progress.exam.picks) : ''}
           ${messages}<p>${p.text}</p>
+          ${builder}
+          ${p.rule && solved ? `<button class="listen" data-listen="${selected.join('')}">▶ Послушать фразу</button>` : ''}
           ${basket.length && p.scene === 'grocery' ? `<div class="basket">Корзина · ${basket.length}/3 ${basket.map(q=>picture(q.buy)).join('')}</div>` : ''}
           ${reviewCount ? `<small>${p.pause}</small><button class="secondary" data-mini="begin">Повторить · ${reviewCount}</button>` : ''}
-          <div role="status">${feedback}</div>${buttons}
+          <div role="status">${feedback}</div><div role="alert">${warning}</div>${buttons}
           ${notes ? `<details><summary>Моя тетрадь</summary><p>${notes}</p></details>` : ''}
         </section>
       </div></main>`;
@@ -244,6 +262,25 @@ export function chapter(app, progress, onFinish, onMenu, preview = false) {
       onMenu();
       return;
     }
+    if (button.dataset.listen) {
+      const status = app.querySelector('[role=status]');
+      const unavailable = () => { status.textContent = 'Для озвучки нужен японский голос в настройках устройства.'; };
+      const synth = globalThis.speechSynthesis;
+      if (!synth || !globalThis.SpeechSynthesisUtterance) return unavailable();
+      const voices = synth.getVoices();
+      const voice = voices.find(v => /^ja(-|_|$)/i.test(v.lang));
+      if (voices.length && !voice) return unavailable();
+      synth.cancel();
+      const speech = new SpeechSynthesisUtterance(button.dataset.listen);
+      speech.lang = 'ja-JP';
+      if (voice) speech.voice = voice;
+      speech.rate = 0.8;
+      speech.onerror = event => {
+        if (!['interrupted','canceled'].includes(event.error)) unavailable();
+      };
+      synth.speak(speech);
+      return;
+    }
     const action = button.dataset.mini;
     if (action || (mini && button.hasAttribute('data-back'))) {
       if (action === 'begin') mini = { cards: pending(), at: 0, open: false };
@@ -263,16 +300,57 @@ export function chapter(app, progress, onFinish, onMenu, preview = false) {
     }
     if (button.hasAttribute('data-back')) {
       missed = false;
-      if (index === start) return;
-      index--;
-      progress[key] = index - start;
+      if (index === start || (replay && section[index-start] === drills[0])) return;
+      if (replay) index = start + section.indexOf(drills[drills.indexOf(section[index-start])-1]);
+      else {
+        index--;
+        progress[key] = index - start;
+        persist();
+      }
       solved = false;
-      feedback = persist() ? '' : 'Сохранение недоступно.';
+      selected = [];
+      feedback = '';
       show();
       window.scrollTo(0, 0);
       return;
     }
     const p = questions[index - start];
+    if (p.rule && !solved) {
+      const { tile, build } = button.dataset;
+      feedback = '';
+      if (p.tokens.includes(tile)) {
+        if (selected.includes(tile)) selected.splice(selected.indexOf(tile),1);
+        else selected.push(tile);
+      } else if (build === 'reset') selected = [];
+      else if (build === 'hint') {
+        missed = true;
+        feedback = p.hint;
+      } else if (build === 'check' && selected.length === p.tokens.length) {
+        feedback = mistake(p, selected);
+        if (feedback) missed = true;
+        else {
+          solved = true;
+          progress.grammar[p.rule] = { phrase: selected.join(' '), help: missed };
+          persist();
+        }
+      }
+      show();
+      return;
+    }
+    if (replay) {
+      const next = drills[drills.indexOf(p)+1];
+      if (!next) {
+        app.removeEventListener('click', handle);
+        return onFinish(warning);
+      }
+      index = start + section.indexOf(next);
+      selected = [];
+      solved = missed = false;
+      feedback = '';
+      show();
+      window.scrollTo(0,0);
+      return;
+    }
     if (p.answers && !solved) {
       solved = Number(button.dataset.pick) === p.correct;
       if (exam) progress.exam.picks[index-start-1] = Number(button.dataset.pick);
@@ -287,23 +365,6 @@ export function chapter(app, progress, onFinish, onMenu, preview = false) {
     }
     if (index === start + length - 1) {
       app.removeEventListener('click', handle);
-      if (current === 0) progress.storyDone = true;
-      persist();
-      onFinish();
-      return;
-    }
-    if (p.choice) progress.picture = Number(button.dataset.pick);
-    missed = false;
-    const reply = progress.picture === 0
-      ? 'В рамке теперь старый дом. «Из этого окна я махала тебе по утрам!»'
-      : 'В рамке теперь синее море. «Прямо как вид из нашего нового окна!»';
-    index++;
-    progress[key] = index - start;
-    progress.furthest = Math.max(progress.furthest, index);
-    feedback = p.choice ? reply : '';
-    if (script[index].scene === 'park' && finishQuest(progress, 'park')) feedback = 'На карте открыт парк.';
-    solved = false;
-    if (index === start + length - 1) {
       const before = [progress.xp, progress.yen];
       if (current === 0) {
         finishQuest(progress, 'boxes');
@@ -312,10 +373,25 @@ export function chapter(app, progress, onFinish, onMenu, preview = false) {
       if (current === 1) finishQuest(progress, 'yui', 30, 25);
       if (lesson) finishLesson(progress, lesson);
       finishQuest(progress, quest, 100, 50);
-      if (progress.xp !== before[0])
-        feedback = `+${progress.xp - before[0]} XP · +${progress.yen - before[1]} ¥`;
+      if (current === 0) progress.storyDone = true;
+      const reward = progress.xp === before[0] ? '' : `+${progress.xp-before[0]} XP · +${progress.yen-before[1]} ¥`;
+      persist();
+      onFinish([reward, warning].filter(Boolean).join(' · '));
+      return;
     }
-    if (!persist()) feedback += ' Сохранение недоступно.';
+    if (p.choice) progress.picture = Number(button.dataset.pick);
+    missed = false;
+    const reply = progress.picture === 0
+      ? 'В рамке теперь старый дом. «Из этого окна я махала тебе по утрам!»'
+      : 'В рамке теперь синее море. «Прямо как вид из нашего нового окна!»';
+    selected = [];
+    index++;
+    progress[key] = index - start;
+    progress.furthest = Math.max(progress.furthest, index);
+    feedback = p.choice ? reply : '';
+    if (script[index].scene === 'park' && finishQuest(progress, 'park')) feedback = 'На карте открыт парк.';
+    solved = false;
+    persist();
     show();
     window.scrollTo(0, 0);
   }

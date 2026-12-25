@@ -1,3 +1,4 @@
+import { grammarNotes } from './grammar.js';
 import { openAdmin } from './admin.js';
 import { syncMotion } from './motion.js';
 import { picture, petals } from './art.js';
@@ -5,7 +6,7 @@ import { review, decks } from './review.js';
 let reviewAction, closeChapter;
 import { menu, gallery } from './menu.js';
 import { grade, introduce } from './memory.js';
-import { chapter, notebook, activeChapter, chapters, topic } from './chapter.js';
+import { chapter, savedExam, notebook, activeChapter, chapters, topic } from './chapter.js';
 import { locations, lessons, items, quests } from './data.js';
 import { loadProgress, saveProgress, finishQuest, finishLesson, buyOrEquip } from './state.js';
 
@@ -95,9 +96,9 @@ function questCard() {
     <button class="primary" data-play>${progress.walkPage ? 'Продолжить прогулку' : 'Выйти из дома'} →</button></aside>`;
   const current = activeChapter(progress);
   if (current < 0) return `<aside class="quest-card panel"><div class="eyebrow">Все главы пройдены</div>
-    <h2>Атлас у окна</h2><p>Загляни в тетрадь или вспомни слова из истории.</p>
+    <h2>Записка для Юи</h2><p>В дневнике можно заново собрать фразы и посмотреть итоги контрольной.</p><button class="secondary" data-nav="journal">Дневник</button>
     <button class="primary" data-practice>Повторить →</button></aside>`;
-  const prompts = ['','','Юи зовёт в парк нарисовать открытку для мамы.', 'На кухне пахнет ужином. Маме нужна помощь.', 'Юи ждёт у продуктового магазина. Не забудь список!', 'Вспомни 10 знаков и 10 слов из первых пяти глав.', 'Юи ждёт у окна в городской библиотеке.'];
+  const prompts = ['','','Юи зовёт в парк нарисовать открытку для мамы.', 'На кухне пахнет ужином. Маме нужна помощь.', 'Юи ждёт у продуктового магазина. Не забудь список!', 'Вспомни 10 знаков и 10 слов из первых пяти глав.', 'Юи ждёт у окна в городской библиотеке.', 'Кто нарисовал звезду на карте? Подпиши рисунок и ответь Юи.'];
   const { title, key } = chapters[current];
   return `<aside class="quest-card panel"><div class="eyebrow">Глава 0${current+1} · ${topic(chapters[current])}</div>
     <h2>${title}</h2><p>${prompts[current]}</p>
@@ -156,7 +157,7 @@ function exerciseScreen() {
   return `<main class="content-shell exercise-shell"><button class="back" data-nav="lessons">← Уроки</button><section class="panel exercise-panel"><div class="eyebrow">Хирагана · ${lesson.title}</div>${content}</section></main>`;
 }
 function journalScreen() {
-  return `<main class="content-shell"><div class="section-heading"><div class="eyebrow">Мой дневник</div><h1>История Кото</h1></div><div class="journal-grid"><section class="panel padded"><h2>Первое утро дома</h2>${questList()}<p>${chapterDone() ? 'Глава завершена!' : 'Глава в процессе'}</p></section><section class="panel padded"><h2>Знакомства</h2><p class="friend"><span>🌸</span><b>Юи</b><span>${complete('yui') ? 'Подруга · ♥' : 'Ещё не знакомы'}</span></p></section><section class="panel padded vocab"><h2>Слова из истории</h2><p>${notebook(progress)}</p><h2>Изученные символы</h2>${progress.completed.length ? lessons.filter(lesson => progress.completed.includes(lesson.id)).map(lesson => `<div class="kana-grid">${lesson.kana.map((kana, i) => `<div class="kana"><strong lang="ja">${kana}</strong><span>${lesson.readings[i]}</span></div>`).join('')}</div>`).join('') : '<p>Здесь появятся символы после первого урока.</p>'}</section></div></main>`;
+  return `<main class="content-shell"><div class="section-heading"><div class="eyebrow">Мой дневник</div><h1>История Кото</h1></div><div class="journal-grid">${grammarNotes(progress)}${savedExam(progress)}<section class="panel padded"><h2>Первое утро дома</h2>${questList()}<p>${chapterDone() ? 'Глава завершена!' : 'Глава в процессе'}</p></section><section class="panel padded"><h2>Знакомства</h2><p class="friend"><span>🌸</span><b>Юи</b><span>${complete('yui') ? 'Подруга · ♥' : 'Ещё не знакомы'}</span></p></section><section class="panel padded vocab"><h2>Слова из истории</h2><p>${notebook(progress)}</p><h2>Изученные символы</h2>${progress.completed.length ? lessons.filter(lesson => progress.completed.includes(lesson.id)).map(lesson => `<div class="kana-grid">${lesson.kana.map((kana, i) => `<div class="kana"><strong lang="ja">${kana}</strong><span>${lesson.readings[i]}</span></div>`).join('')}</div>`).join('') : '<p>Здесь появятся символы после первого урока.</p>'}</section></div></main>`;
 }
 function wardrobeScreen() {
   return `<main class="content-shell"><div class="section-heading"><div class="eyebrow">Мой образ · ¥ ${progress.yen}</div><h1>Гардероб</h1><p>Выбирай одежду и причёски за игровые йены.</p></div><div class="wardrobe-grid"><div class="scene outfit-preview"><img src="./assets/home.webp" alt="Кото в своей комнате"><div class="outfit-label">${selected('clothing').name} · ${selected('hair').name}</div></div><section class="panel padded"><p class="muted">Смена экипировки сохраняется в профиле. Иллюстрация пока показывает стартовую форму.</p>${['clothing','hair'].map(slot => `<h2>${slot === 'clothing' ? 'Одежда' : 'Причёски'}</h2><div class="item-list">${items.filter(item => item.slot === slot).map(item => { const owned = progress.unlocked.includes(item.id); const equipped = progress.equipped[slot] === item.id; return `<article class="item"><span class="item-icon" style="--item-color:${item.color}">${item.icon}</span><div><b>${item.name}</b><small>${equipped ? 'Надето' : owned ? 'В гардеробе' : `¥ ${item.price}`}</small></div><button class="secondary" data-item="${item.id}" ${equipped || (!owned && progress.yen < item.price) ? 'disabled' : ''}>${equipped ? '✓' : owned ? 'Надеть' : 'Купить'}</button></article>`; }).join('')}</div>`).join('')}</section></div></main>`;
@@ -211,10 +212,19 @@ app.addEventListener('click', event => {
     window.scrollTo(0, 0);
     return;
   }
+  if ('replay' in data && complete('sentences')) {
+    const leave = message => {
+      if (message) notify(message);
+      navigate('journal');
+    };
+    closeChapter = chapter(app, progress, leave, leave, false, true);
+    window.scrollTo(0,0);
+    return;
+  }
   if ('play' in data) {
     if (activeChapter(progress) < 0) return navigate('map');
     window.scrollTo(0, 0);
-    closeChapter = chapter(app, progress, () => navigate('map'), showMenu);
+    closeChapter = chapter(app, progress, message => { if (message) notify(message); navigate('map'); }, showMenu);
     return;
   }
   if (!progress.storyDone) return;
@@ -238,7 +248,7 @@ app.addEventListener('click', event => {
   else if (data.action) {
     switch (data.action) {
       case 'dialogue': dialogue = true; break;
-      case 'school-lesson': return startLesson('a');
+      case 'school-lesson': return navigate('lessons');
       case 'wardrobe': return navigate('wardrobe');
       case 'journal': return navigate('journal');
       case 'visit': notify('Юи зовёт тебя завтра на прогулку.'); break;

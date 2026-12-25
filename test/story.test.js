@@ -5,7 +5,7 @@ import { cardId, dueCards, introduce, grade } from '../src/memory.js';
 
 globalThis.Image = class {};
 globalThis.window = { scrollTo() {} };
-const { chapter, activeChapter, chapters } = await import('../src/chapter.js');
+const { chapter, activeChapter, chapters, savedExam } = await import('../src/chapter.js');
 const { decks, review } = await import('../src/review.js');
 const { previewProgress, checkCode } = await import('../src/admin.js');
 const { examPages } = await import('../src/exam.js');
@@ -51,6 +51,12 @@ test('Весь сюжет с нуля, все чтения введены, ош�
         cards.add('k:' + page.kana);
       }
       if (page.word) cards.add('w:' + page.word);
+      if (page.rule) {
+        for (const token of page.tokens) assert.ok(cards.has("w:"+token) || cards.has("k:"+token));
+        for (const token of page.answersInOrder[0].split(" ")) app.click("tile", token);
+        app.click("build","check");
+        assert.ok(app.innerHTML.includes(page.success));
+      }
       for (const sign of JSON.stringify(page).match(/[ぁ-ゖ]/gu) || []) assert.ok(signs.has(sign), page.title + ' ' + sign);
       if (i === 2) {
         assert.ok(!page.choice);
@@ -198,6 +204,8 @@ test('Тестовый запуск любой главы не меняет ос
     const stop = chapter(app,progress,()=>{},()=>{},true);
     if (app.innerHTML.includes('data-pick')) app.click('pick',0);
     app.click();
+    assert.equal(activeChapter(progress), n);
+    app.click();
     assert.ok(progress.quests.includes(c.quest));
     stop();
     assert.deepEqual(loadProgress(),original);
@@ -212,4 +220,79 @@ test('Библиотека открывается после контрольн�
   assert.equal(decks(progress).words.length,31);
   chapter(screen(),progress);
   assert.ok(loadProgress().quests.includes('library'));
+});
+
+test('Закладка на итогах, назад и выход не завершают главу раньше времени', () => {
+  const app = screen();
+  for (const [i,c] of chapters.entries()) {
+    const last = previewProgress(i,c.pages.length-1);
+    if (c.quest === "exam") last.exam = { seed: 1, picks: Array(20).fill(0) };
+    const progress = storage(last);
+    chapter(app,progress,()=>{},()=>{});
+    app.click('back');
+    app.click('pause');
+    const resumed = loadProgress();
+    assert.equal(activeChapter(resumed), i);
+    assert.equal(resumed[c.key], c.pages.length-2);
+    assert.equal(resumed.xp,0);
+  }
+});
+
+test('Контрольная видна в дневнике только после завершения и сохраняет ошибки', () => {
+  const progress = previewProgress(5,21);
+  const picks = examPages(studied,42).filter(p=>p.answers).map(p=>p.correct);
+  picks[0] = (picks[0]+1)%4;
+  progress.exam = { seed:42,picks };
+  storage(progress);
+  const app = screen();
+  chapter(app,progress,()=>{});
+  assert.equal(savedExam(progress),'');
+  app.click();
+  assert.match(savedExam(loadProgress()), /19 из 20/);
+  assert.match(savedExam(loadProgress()), /Стоит повторить/);
+});
+
+test('Сбой записи на контрольной не скрывается обратной связью', () => {
+  const progress = previewProgress(5,0);
+  globalThis.localStorage = { setItem(){ throw Error('quota'); } };
+  const app = screen();
+  chapter(app,progress,()=>{});
+  app.click();
+  app.click('pick',0);
+  assert.match(app.innerHTML,/Сохранение недоступно/);
+  assert.match(app.innerHTML,/Верно!|Правильный ответ/);
+});
+
+test('Сборка, удаление, подсказка, второй порядок слов и повтор без награды', () => {
+  const app = screen();
+  const progress = storage({...previewProgress(7,12),quests:[...previewProgress(7).quests,'sentences'],xp:800});
+  let finished = false;
+  chapter(app,progress,()=>{finished = true;},()=>{},false,true);
+  const collect = phrase => {
+    for (const token of phrase.split(' ')) app.click('tile',token);
+    app.click('build','check');
+  };
+  collect('え の かに');
+  assert.match(app.innerHTML,/Сейчас в конце/);
+  app.click('build','reset');
+  app.click('tile','え');
+  app.click('tile','え');
+  collect('かに の え');
+  app.click();
+  app.click('build','hint');
+  collect('いけ に いく');
+  app.click();
+  app.click('back');
+  app.click('build','hint');
+  collect('いけ に いく');
+  app.click();
+  collect('いけ に あした いく');
+  app.click();
+  assert.ok(finished);
+  const saved = loadProgress();
+  assert.equal(saved.grammar.no.help,true);
+  assert.equal(saved.grammar.ni.help,true);
+  assert.deepEqual(saved.grammar.time,{phrase:'いけ に あした いく',help:false});
+  assert.equal(saved.sentencePage,12);
+  assert.equal(saved.xp,800);
 });
