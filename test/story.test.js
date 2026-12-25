@@ -101,8 +101,8 @@ test('Весь сюжет с нуля, все чтения введены, ош�
     assert.equal(decks(progress).kana.length, 5 * chapters.slice(0,i+1).filter(c=>c.lesson).length);
   }
   assert.equal(activeChapter(progress), -1);
-  assert.equal(progress.completed.length, 6);
-  assert.equal(decks(progress).words.length, 43);
+  assert.equal(progress.completed.length, 7);
+  assert.equal(decks(progress).words.length, 49);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -358,4 +358,75 @@ test('Две главы сохраняют отдельные сборки, у �
   const action = review(app,saved);
   action('pond');
   assert.match(app.innerHTML,/Карточка 1 из 6/);
+});
+
+test('Десятая глава открывает мост, знакомит с Мио один раз и сохраняет закладку', () => {
+  const old = previewProgress(9);
+  delete old.bridgePage;
+  const progress = storage(old);
+  const app = screen();
+  assert.equal(activeChapter(progress),9);
+  assert.match(menu(progress),/Глава 10 · Ряд ма/);
+  assert.equal(progress.bridgePage,0);
+  assert.equal(decks(progress).words.length,43);
+  progress.bridgePage = chapters[9].pages.findIndex(p=>p.meet)-1;
+  chapter(app,progress,()=>{},()=>{});
+  assert.ok(progress.quests.includes('bridge'));
+  assert.ok(!progress.quests.includes('mio'));
+  assert.match(app.innerHTML,/aria-label="Мио"/);
+  app.click();
+  const xp = progress.xp;
+  assert.ok(xp>0);
+  assert.ok(loadProgress().quests.includes('mio'));
+  app.click('back');
+  app.click();
+  app.click('pause');
+  assert.equal(loadProgress().xp,xp);
+  assert.equal(loadProgress().bridgePage,progress.bridgePage);
+});
+
+test('Выбор と вместо の заменяет частицу на месте и сохраняет результат', () => {
+  const pages = chapters[9].pages;
+  const progress = storage(previewProgress(9,pages.findIndex(p=>p.rule==='bridgeChoice')));
+  const app = screen();
+  chapter(app,progress,()=>{});
+  for (const token of ['ねこ','の','くも']) app.click('tile',token);
+  app.click('build','check');
+  assert.match(app.innerHTML,/Нужно перечислить/);
+  assert.ok(!progress.grammar.bridgeChoice);
+  app.click('tile','と');
+  app.click('build','check');
+  assert.match(app.innerHTML,/ねことくも/);
+  assert.deepEqual(loadProgress().grammar.bridgeChoice,{phrase:'ねこ と くも',help:true});
+});
+
+test('У моста есть все пять знаков ма, шесть иллюстраций и отдельная тренировка', async () => {
+  const { picture } = await import('../src/art.js');
+  const pages = chapters[9].pages;
+  assert.deepEqual(pages.filter(p=>p.kana).map(p=>p.sound.split(' · ')[1]),['ma','mi','mu','me','mo']);
+  for (const k of 'まみむめも') assert.ok(pages.some(p=>p.card==='k:'+k));
+  assert.deepEqual(pages.filter(p=>p.word).map(p=>p.word),['まち','うみ','みみ','むし','め','くも']);
+  for (const {word} of pages.filter(p=>p.word)) {
+    assert.ok(picture(word));
+    assert.ok(pages.some(p=>p.card==='w:'+word));
+  }
+  const progress = storage(previewProgress(9,pages.length-1));
+  const app = screen();
+  chapter(app,progress,()=>{});
+  app.click();
+  const action = review(app,progress);
+  action('bridge');
+  assert.match(app.innerHTML,/Карточка 1 из 6/);
+  const xp = progress.xp;
+  let completed = false;
+  chapter(app,progress,()=>{completed=true;},()=>{},false,'bridgeTrip');
+  for (const p of pages.filter(p=>p.rule)) {
+    assert.ok(!app.innerHTML.includes('undefined'));
+    for (const token of p.answersInOrder[0].split(' ')) app.click('tile',token);
+    app.click('build','check');
+    app.click();
+  }
+  assert.ok(completed);
+  assert.equal(loadProgress().xp,xp);
+  assert.equal(loadProgress().grammar.bridgePair.phrase,'まち と うみ');
 });

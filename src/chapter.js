@@ -1,5 +1,6 @@
+import { bridge } from './bridge.js';
 import { pond, clues } from './pond.js';
-import { sentences, mistake, puzzle } from './grammar.js';
+import { sentences, mistake, puzzle, tileCount, alternative } from './grammar.js';
 import { examPages, examResult } from './exam.js';
 import { library } from './library.js';
 import { lessons } from './data.js';
@@ -132,6 +133,7 @@ chapters.push(
   { title: 'Атлас у окна', key:'libraryPage', quest:'atlas', topic:'Новые слова', pages: library() },
   { title: 'Записка для Юи', key:'sentencePage', quest:'sentences', topic:'Первые предложения', pages: sentences },
   { title: 'Звезда под скамейкой', key:'pondPage', quest:'pond', lesson:'ha', pages: pond },
+  { title: 'Кошка над мостом', key:'bridgePage', quest:'bridgeTrip', lesson:'ma', pages: bridge },
 );
 export const topic = c => c.topic || lessons.find(l => l.id === c.lesson).title;
 const script = chapters.flatMap(c => c.pages);
@@ -201,6 +203,10 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   let solved = false;
   function show() {
     const p = questions[index - start];
+    if (!replay && p.meet && finishQuest(progress, 'mio', 30, 25)) {
+      feedback = 'Новое знакомство · Мио · +30 XP · +25 ¥';
+      persist();
+    }
     const entry = pageCard(p);
     if (entry && !progress.memory[cardId(entry)]) {
       introduce(progress, cardId(entry));
@@ -324,13 +330,15 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       const { tile, build } = button.dataset;
       feedback = '';
       if (p.tokens.includes(tile)) {
+        const swap = alternative(p,tile,selected);
         if (selected.includes(tile)) selected.splice(selected.indexOf(tile),1);
-        else selected.push(tile);
+        else if (swap >= 0) selected[swap] = tile;
+        else if (selected.length < tileCount(p)) selected.push(tile);
       } else if (build === 'reset') selected = [];
       else if (build === 'hint') {
         missed = true;
         feedback = p.hint;
-      } else if (build === 'check' && selected.length === p.tokens.length) {
+      } else if (build === 'check' && selected.length === tileCount(p)) {
         feedback = mistake(p, selected);
         if (feedback) missed = true;
         else {
@@ -400,6 +408,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     show();
     window.scrollTo(0, 0);
   }
+  if (quest === 'bridgeTrip' && finishQuest(progress, 'bridge')) persist();
   if (quest === 'atlas' && finishQuest(progress, 'library')) persist();
   if (current === 4 && finishQuest(progress, 'grocery')) persist();
   app.addEventListener('click', handle);

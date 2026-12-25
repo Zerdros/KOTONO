@@ -1,4 +1,5 @@
 export const locations = {
+  bridge: { name: 'Мост', icon: '⌒', position: [80, 21], art: 'bridge.webp' },
   school: { name: 'Школа', japanese: 'がっこう', icon: '▦', art: 'school.webp', position: [51, 24], description: 'Первый урок и новые друзья.' },
   home: { name: 'Дом Кото', japanese: 'いえ', icon: '⌂', art: 'home.webp', position: [35, 54], description: 'Гардероб и тетрадь для учёбы.' },
   yui: { name: 'Дом Юи', japanese: 'ゆいのいえ', icon: '⌂', art: 'yui.webp', position: [69, 51], description: 'В гостях у новой подруги.' },
@@ -15,6 +16,7 @@ export const lessons = [
   { id: 'ta', title: 'Ряд та', kana: ['た', 'ち', 'つ', 'て', 'と'], readings: ['ta', 'chi', 'tsu', 'te', 'to'], words: [['ちかてつ', 'chikatetsu', 'метро'], ['て', 'te', 'рука']] },
   { id: 'na', title: 'Ряд на', kana: ['な', 'に', 'ぬ', 'ね', 'の'], readings: ['na', 'ni', 'nu', 'ne', 'no'], words: [['ねこ', 'neko', 'кошка'], ['いぬ', 'inu', 'собака']] },
   { id: 'ha', title: 'Ряд ха', kana: ['は','ひ','ふ','へ','ほ'], readings: ['ha','hi','fu','he','ho'], words: [['はな','hana','цветок'], ['ほし','hoshi','звезда']] },
+  { id: 'ma', title: 'Ряд ма', kana: ['ま','み','む','め','も'], readings: ['ma','mi','mu','me','mo'], words: [['まち','machi','городок'], ['うみ','umi','море']] },
 ];
 
 export const items = [

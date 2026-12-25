@@ -40,7 +40,7 @@ export function menu(progress) {
       <section class="panel journey">
         <div class="cover cover-${active}" aria-hidden="true"></div>
         <div class="chapter-info">
-          <div class="eyebrow">Глава 0${active+1} · ${current === -1 ? 'Пройдена' : topic(chapters[active])}</div>
+          <div class="eyebrow">Глава ${String(active+1).padStart(2,'0')} · ${current === -1 ? 'Пройдена' : topic(chapters[active])}</div>
           <h2>${title}</h2>
           <button class="primary" data-play>▶　${action}</button>
         </div>

@@ -1328,3 +1328,14 @@ progress::-moz-progress-bar {
 @media (prefers-reduced-motion: no-preference) {
   .folds > span:has(svg):not(:has(+ span svg)) svg { animation: reveal .32s ease-out; }
 }
+
+.cover-9 { background: url(../assets/bridge.webp) center / cover; }
+.trio .actor { width: 43%; height: auto; left: -4%; bottom: -3%; }
+.trio .actor[data-row="1"] { left: auto; right: -4%; }
+.trio .actor[data-row="2"] { left: 30%; width: 40%; }
+@media (max-width: 370px) {
+  .map-scene [data-location="bridge"] { --y: 28% !important; --x: 82% !important; }
+}
+@media (min-width: 1001px) {
+  .map-scene [data-location="bridge"] { --x: 34% !important; --y: 17% !important; }
+}

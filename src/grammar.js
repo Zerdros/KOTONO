@@ -1,3 +1,4 @@
+import { bridge } from './bridge.js';
 import { pond } from './pond.js';
 
 // Each exercise uses only words taught before the borrowed atlas.
@@ -25,27 +26,39 @@ export const sentences = [
   { scene:'evening', title:'Записка для Юи', text:'Кото переписала три подсказки в свою тетрадь. の связывает слова, に указывает цель движения, а いく завершает фразу. В дневнике можно посмотреть свои ответы и ещё раз собрать предложения.', next:'Открыть карту' },
 ];
 
-const gloss = { 'ふね':'лодка', 'かに':'краб', 'の':'связь', 'え':'рисунок', 'いけ':'пруд', 'に':'куда?', 'いく':'идти' };
+const gloss = { 'まち':'городок','うみ':'море','くも':'облако','と':'и', 'ふね':'лодка', 'かに':'краб', 'の':'связь', 'え':'рисунок', 'いけ':'пруд', 'に':'куда?', 'いく':'идти' };
+export function alternative(p, word, selected) {
+  if (!p.pair) return -1;
+  return selected.findIndex(w => (w === 'の' && word === 'と') || (w === 'と' && word === 'の'));
+}
+export const tileCount = p => p.answersInOrder[0].split(' ').length;
 export const practiceSets = [
   { quest:'sentences', title:'Записка для Юи', drills:sentences.filter(p => p.rule) },
   { quest:'pond', title:'Звезда под скамейкой', drills:pond.filter(p => p.rule) },
+  { quest:'bridgeTrip', title:'Кошка над мостом', drills:bridge.filter(p => p.rule) },
 ];
 export function mistake(p, tokens) {
   if (p.answersInOrder.includes(tokens.join(' '))) return '';
+  if (p.pair) {
+    if (tokens.includes('の')) return 'Нужно перечислить два предмета. Нажми на と («и»), чтобы заменить の. Поставь と между названиями.';
+    if (tokens[1] !== 'と') return 'Поставь と между двумя названиями.';
+    return 'Так тоже можно сказать, но в подписи нужен другой порядок. Начни с ' + p.answersInOrder[0].split(' ')[0] + '.';
+  }
   if (p.label) return tokens[1] !== 'の' ? 'Поставь の между двумя словами.' : 'Сейчас в конце стоит название того, что нарисовали. Поставь え (рисунок) в конец.';
   if (tokens.at(-1) !== 'いく') return 'Какая карточка обозначает действие? Перенеси её в конец.';
   return 'Поставь に сразу после места, к которому идёт Кото.';
 }
 
 export function puzzle(p, selected, solved, drills) {
-  const tile = (word, remove) => `<button class="tile" data-tile="${word}" aria-label="${remove ? 'Убрать' : 'Добавить'} ${word}"><span lang="ja">${word}</span>${remove || p.hideGloss ? '' : '<small>'+gloss[word]+'</small>'}</button>`;
+  const size = tileCount(p);
+  const tile = (word, remove) => `<button class="tile" data-tile="${word}" ${!remove && selected.length === size && alternative(p, word, selected) < 0 ? 'disabled' : ''} aria-label="${remove ? 'Убрать' : alternative(p, word, selected) >= 0 ? 'Заменить частицу на' : 'Добавить'} ${word}"><span lang="ja">${word}</span>${remove || p.hideGloss ? '' : '<small>'+gloss[word]+'</small>'}</button>`;
   return `<div class="puzzle"><small>Сборка · ${drills.indexOf(p)+1} из ${drills.length}</small>
     ${solved ? `<div class="assembled" lang="ja">${selected.join('')}${p.label ? '' : '。'}</div><p>${p.success}</p>` :
-    `<div class="slots">${selected.map(w=>tile(w,true)).join('')}${'<span>·</span>'.repeat(p.tokens.length-selected.length)}</div>
+    `<div class="slots">${selected.map(w=>tile(w,true)).join('')}${'<span>·</span>'.repeat(size-selected.length)}</div>
      <div class="bank">${p.tokens.filter(w=>!selected.includes(w)).map(w=>tile(w,false)).join('')}</div>
      <small>Нажми на карточку, чтобы добавить или убрать её.</small>
      <div class="tools"><button class="secondary" data-build="reset">Заново</button><button class="secondary" data-build="hint">Подсказка</button></div>
-     <button class="primary" data-build="check" ${selected.length === p.tokens.length ? '' : 'disabled'}>Проверить</button>`}</div>`;
+     <button class="primary" data-build="check" ${selected.length === size ? '' : 'disabled'}>Проверить</button>`}</div>`;
 }
 
 export function grammarNotes(progress) {

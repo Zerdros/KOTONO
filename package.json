@@ -1,13 +1,13 @@
 {
   "name": "kotono-town",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
     "test": "node test/story.test.js",
-    "check": "node --check src/pond.js && node --check src/grammar.js && node --check src/admin.js && node --check src/exam.js && node --check src/library.js && node --check src/days.js && node --check src/memory.js && node --check src/umbrella.js && node --check src/actors.js && node --check src/motion.js && node --check src/review.js && node --check src/art.js && node --check src/menu.js && node --check src/chapter.js && node --check src/main.js && node --check src/data.js && node --check src/state.js && node --check server.js"
+    "check": "node --check src/bridge.js && node --check src/pond.js && node --check src/grammar.js && node --check src/admin.js && node --check src/exam.js && node --check src/library.js && node --check src/days.js && node --check src/memory.js && node --check src/umbrella.js && node --check src/actors.js && node --check src/motion.js && node --check src/review.js && node --check src/art.js && node --check src/menu.js && node --check src/chapter.js && node --check src/main.js && node --check src/data.js && node --check src/state.js && node --check server.js"
   },
   "engines": { "node": ">=18" }
 }

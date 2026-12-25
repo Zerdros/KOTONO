@@ -1,6 +1,13 @@
 // The atlas contains four poses per actor. Coordinates below are local to a cell.
 const book = 0, thinking = 1, happy = 2, surprised = 3;
 const reactions = {
+  'Чужая страница': surprised,
+  'Девочка в очках': surprised,
+  'Мио': happy,
+  'Два знакомых знака': happy,
+  'Третья звезда': happy,
+  'Кадр на память': surprised,
+  'Кошка над мостом': happy,
   'Два дня до школы': surprised,
   'Синяя звёздочка': happy,
   'Секрет Юи': surprised,
@@ -41,13 +48,14 @@ const reactions = {
 };
 
 export function stage(page, solved, feedback) {
-  const duo = ['meeting','hill','return','grocery','park','library'].includes(page.scene);
+  const duo = ['bridge','meeting','hill','return','grocery','park','library'].includes(page.scene);
   const outdoor = (duo && !['grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (page.scene === 'hill' ? 2 : 3) : Number(night);
-  const backdrop = ['park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
+  const backdrop = ['bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
     ? `background:url(./assets/${page.scene}.webp) center / cover`
     : `background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%`;
+  if (page.panorama) return `<div class="stage outside" style="${backdrop}"></div>`;
   let koto = reactions[page.title] ?? book;
   let yui = page.title === 'Юи' ? surprised : page.title === 'До завтра, Кото!' ? happy : book;
   if (page.answers || page.rule) {
@@ -58,16 +66,54 @@ export function stage(page, solved, feedback) {
   } else if (['Секретный путеводитель','Два ластика','Звезда под скамейкой'].includes(page.title)) {
     yui = happy;
   }
+  const mioPose = solved ? happy : feedback && page.answers ? surprised :
+    {book, thinking, happy, surprised}[page.mio];
   const actor = (row, pose) => `<canvas class="actor" width="444" height="444"
-    data-pose="${pose}" data-row="${row}" aria-label="${row ? 'Юи' : 'Кото'}"></canvas>`;
-  return `<div class="stage ${outdoor ? 'outside' : ''} ${duo ? 'duo' : ''}"
+    data-pose="${pose}" data-row="${row}" aria-label="${['Кото','Юи','Мио'][row]}"></canvas>`;
+  return `<div class="stage ${outdoor ? 'outside' : ''} ${page.mio ? 'trio' : duo ? 'duo' : ''}"
     style="${backdrop}">
-    ${(page.scene === 'phone' && page.chat) || page.scene === 'atlas' ? '' : actor(0,koto)}${duo ? actor(1,yui) : ''}</div>`;
+    ${(page.scene === 'phone' && page.chat) || page.scene === 'atlas' ? '' : actor(0,koto)}${duo ? actor(1,yui) : ''}${page.mio ? actor(2,mioPose) : ''}</div>`;
 }
 
 const atlas = new Image();
 atlas.src = './assets/actors.webp';
 const cache = new Map();
+const mio = new Image();
+function sprite(row) {
+  if (row !== 2) return atlas;
+  if (!mio.src) mio.src = './assets/mio.webp';
+  return mio;
+}
+
+// Eye rectangles in each 627px cell stay inside the glasses.
+const mioEyes = [
+  [[276,214,318,262],[382,195,410,242]],
+  [[292,242,331,280],[378,245,404,281]],
+  [],
+  [[278,201,323,252],[379,185,407,233]],
+];
+function drawMio(canvas, pose, time, blink, eyelid) {
+  const x = pose % 2 * 627, y = Math.floor(pose/2) * 627;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,444,444);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  const lift = 4 * Math.sin(time*1.65 + 1);
+  ctx.translate(0,444);
+  ctx.scale(444/627, (438 + lift)/610);
+  ctx.translate(0,-610);
+  ctx.drawImage(mio,x,y,627,370,0,0,627,370);
+  ctx.save();
+  ctx.translate(0,370);
+  ctx.transform(1,0,0.016*Math.sin(time*2.7),1,0,0);
+  ctx.drawImage(mio,x,y+370,627,240,0,0,627,240);
+  ctx.restore();
+  const amount = blink(time,2);
+  if (amount) for (const [l,t,r,b] of mioEyes[pose]) {
+    eyelid(ctx,[l,t+10,l+8,t,r-5,t,r,t+8,r-2,b,l+4,b], '#ffdbbf', amount);
+  }
+  ctx.restore();
+}
 
 function surface() {
   const canvas = document.createElement('canvas');
@@ -156,9 +202,10 @@ const eyes = [
 ];
 
 export function drawActor(canvas, time, blink, eyelid) {
-  if (!atlas.naturalWidth) return;
   const row = Number(canvas.dataset.row);
+  if (!sprite(row).naturalWidth) return;
   const pose = Number(canvas.dataset.pose);
+  if (row === 2) return drawMio(canvas, pose, time, blink, eyelid);
   const {body,lock} = parts(row,pose);
   const ctx = canvas.getContext('2d');
   const t = time + row * 1.7;
@@ -200,7 +247,7 @@ export function drawActor(canvas, time, blink, eyelid) {
 }
 
 export function paintStill(canvas, paint) {
-  atlas.decode().then(() => {
+  sprite(Number(canvas.dataset.row)).decode().then(() => {
     if (canvas.isConnected) paint(canvas);
   });
 }
