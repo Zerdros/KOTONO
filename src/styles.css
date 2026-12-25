@@ -1304,3 +1304,27 @@ progress::-moz-progress-bar {
   .map-scene [data-location="home"] { --y: 53% !important; }
   .map-scene [data-location="park"] { --y: 26% !important; --x: 18% !important; }
 }
+
+.cover-8 { background: url(../assets/park.webp) 40% center / cover; }
+.folds {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+  color: #947a73;
+  box-shadow: 0 3px var(--ink);
+}
+.folds > span {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  background: #fff5d9;
+  border-right: 1px dashed #bda587;
+}
+.folds > span:nth-child(even) { background: #ffe6bc; }
+.folds > span:last-child { border-right: 0; }
+.folds .pic.symbol { margin: 0; width: min(100%, 42px); background: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .folds > span:has(svg):not(:has(+ span svg)) svg { animation: reveal .32s ease-out; }
+}

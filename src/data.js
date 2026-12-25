@@ -14,6 +14,7 @@ export const lessons = [
   { id: 'sa', title: 'Ряд са', kana: ['さ', 'し', 'す', 'せ', 'そ'], readings: ['sa', 'shi', 'su', 'se', 'so'], words: [['すし', 'sushi', 'суши'], ['せかい', 'sekai', 'мир']] },
   { id: 'ta', title: 'Ряд та', kana: ['た', 'ち', 'つ', 'て', 'と'], readings: ['ta', 'chi', 'tsu', 'te', 'to'], words: [['ちかてつ', 'chikatetsu', 'метро'], ['て', 'te', 'рука']] },
   { id: 'na', title: 'Ряд на', kana: ['な', 'に', 'ぬ', 'ね', 'の'], readings: ['na', 'ni', 'nu', 'ne', 'no'], words: [['ねこ', 'neko', 'кошка'], ['いぬ', 'inu', 'собака']] },
+  { id: 'ha', title: 'Ряд ха', kana: ['は','ひ','ふ','へ','ほ'], readings: ['ha','hi','fu','he','ho'], words: [['はな','hana','цветок'], ['ほし','hoshi','звезда']] },
 ];
 
 export const items = [

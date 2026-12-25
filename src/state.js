@@ -1,19 +1,19 @@
-import { sentences } from './grammar.js';
+import { practiceSets } from './grammar.js';
 import { restoreMemory } from './memory.js';
 const saveKey = 'kotono-town:v1';
-const defaults = () => ({ story: "home", page: 0, walkPage: 0, umbrellaPage: 0, eveningPage: 0, groceryPage: 0, examPage: 0, libraryPage: 0, sentencePage: 0, grammar: {}, memory: {}, furthest: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], unlocked: ['uniform', 'bob'], equipped: { clothing: 'uniform', hair: 'bob' } });
+const defaults = () => ({ story: "home", page: 0, walkPage: 0, umbrellaPage: 0, eveningPage: 0, groceryPage: 0, examPage: 0, libraryPage: 0, sentencePage: 0, pondPage: 0, grammar: {}, memory: {}, furthest: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], unlocked: ['uniform', 'bob'], equipped: { clothing: 'uniform', hair: 'bob' } });
 
 export function loadProgress(storage) {
   const initial = defaults();
   try {
     const saved = JSON.parse((storage ?? globalThis.localStorage).getItem(saveKey) || 'null');
     if (!saved || typeof saved !== 'object') return initial;
-    for (const key of ['xp', 'yen', 'page', 'walkPage', 'umbrellaPage', 'eveningPage', 'groceryPage', 'libraryPage', 'sentencePage', 'furthest']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
+    for (const key of ['xp', 'yen', 'page', 'walkPage', 'umbrellaPage', 'eveningPage', 'groceryPage', 'libraryPage', 'sentencePage', 'pondPage', 'furthest']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
     for (const key of ['completed', 'quests', 'unlocked']) if (Array.isArray(saved[key])) initial[key] = [...new Set([...initial[key], ...saved[key].filter(value => typeof value === 'string')])];
     if (saved.story === 'home') {
       initial.storyDone = saved.storyDone === true;
       initial.memory = restoreMemory(saved.memory);
-      for (const p of sentences.filter(p => p.rule)) {
+      for (const p of practiceSets.flatMap(set => set.drills)) {
         const record = saved.grammar?.[p.rule];
         if (p.answersInOrder.includes(record?.phrase)) initial.grammar[p.rule] = { phrase: record.phrase, help: !!record.help };
       }

@@ -1,9 +1,11 @@
+import { pond } from './pond.js';
+
 // Each exercise uses only words taught before the borrowed atlas.
 export const sentences = [
   { scene:'evening', title:'Звезда на полях', text:'Кото приложила голубую закладку к карте бухты. Из-под неё выглянул нарисованный краб. Вместо одной клешни у него была звезда. «Юи точно видела его раньше!»', next:'Достать карандаши' },
   { scene:'atlas', title:'Краб со звездой', text:'Кото срисовала краба на обороте чека, рядом с булочками в кедах. Как подписать рисунок по-японски? В магазине Юи уже показывала такой фокус с кошкой.', next:'Вспомнить подпись', pause:'Можно освежить в памяти три карточки.' },
   { scene:'atlas', title:'Рисунок краба', text:'Вспомни ねこのえ — рисунок кошки. Частица の (но) связывает два слова. Сначала укажи, кого нарисовали, а в конце назови сам предмет.',
-    rule:'no', tokens:['え','かに','の'], answersInOrder:['かに の え'], hint:'Начни с かに (краб). Между ним и え (рисунок) поставь の.',
+    rule:'no', label:true, tokens:['え','かに','の'], answersInOrder:['かに の え'], hint:'Начни с かに (краб). Между ним и え (рисунок) поставь の.',
     success:'Получилась подпись к рисунку. В обычной записи пробелы между словами исчезают.', next:'Показать маме' },
   { scene:'evening', title:'Ещё один рисунок', text:'Мама узнала краба сразу. «А где рыбки, про которых ты мне рассказывала?» Кото перелистала альбом. Точно! В парке они с Юи так увлеклись зонтом, что забыли нарисовать рыбок.', next:'Найти пруд на карте' },
   { scene:'evening', title:'Одного слова мало', text:'«Завтра пойдёшь рисовать?» — «いく。 Пойду!» Мама улыбнулась. «А куда?» Кото нашла на своей первой карте маленькое синее пятно. Пруд — いけ. А как сказать «к пруду»?', next:'Узнать про に' },
@@ -16,26 +18,29 @@ export const sentences = [
   { scene:'phone', title:'Какой день?', text:'Какое слово из первой переписки с Юи означает «завтра»?', card:'w:あした', answers:['した','あした','つき'], correct:1, hint:'Начни с あ. Без него получится «внизу».', next:'Добавить время' },
   { scene:'phone', title:'Когда и куда', text:'あした (завтра) можно поставить в начале фразы. После «завтра» частица не нужна. Оставь に рядом с местом, куда пойдёт Кото.', next:'Ответить Юи' },
   { scene:'phone', title:'Завтра пойду к пруду', chat:[['Юи','Какие планы на завтра?']], text:'Собери сообщение без переводов на карточках. Если запутаешься, открой подсказку.',
-    rule:'time', tokens:['に','いく','あした','いけ'], answersInOrder:['あした いけ に いく','いけ に あした いく'], hint:'Начни с あした (завтра). Затем собери «к пруду» и добавь いく.',
+    rule:'time', hideGloss:true, tokens:['に','いく','あした','いけ'], answersInOrder:['あした いけ に いく','いけ に あした いく'], hint:'Начни с あした (завтра). Затем собери «к пруду» и добавь いく.',
     success:'Юи поняла, когда и куда ты пойдёшь.', next:'Прочитать ответ' },
   { scene:'phone', sent:true, title:'Два карандаша', chat:[['Юи','Я тоже приду! Захвачу карандаши.'],['Юи','И поищи завтра звезду под скамейкой. Только не подглядывай в атлас!']],
     text:'Кото положила в сумку альбом. Потом подумала и добавила два ластика. В прошлый раз Юи стёрла свой почти целиком, пока рисовала одну булочку.', next:'Закрыть альбом' },
   { scene:'evening', title:'Записка для Юи', text:'Кото переписала три подсказки в свою тетрадь. の связывает слова, に указывает цель движения, а いく завершает фразу. В дневнике можно посмотреть свои ответы и ещё раз собрать предложения.', next:'Открыть карту' },
 ];
 
-const gloss = { 'かに':'краб', 'の':'связь', 'え':'рисунок', 'いけ':'пруд', 'に':'куда?', 'いく':'идти' };
-const drills = sentences.filter(p => p.rule);
+const gloss = { 'ふね':'лодка', 'かに':'краб', 'の':'связь', 'え':'рисунок', 'いけ':'пруд', 'に':'куда?', 'いく':'идти' };
+export const practiceSets = [
+  { quest:'sentences', title:'Записка для Юи', drills:sentences.filter(p => p.rule) },
+  { quest:'pond', title:'Звезда под скамейкой', drills:pond.filter(p => p.rule) },
+];
 export function mistake(p, tokens) {
   if (p.answersInOrder.includes(tokens.join(' '))) return '';
-  if (p.rule === 'no') return tokens[1] !== 'の' ? 'Поставь の между двумя словами.' : 'Сейчас в конце стоит краб. Нам нужен рисунок, поставь え в конец.';
+  if (p.label) return tokens[1] !== 'の' ? 'Поставь の между двумя словами.' : 'Сейчас в конце стоит название того, что нарисовали. Поставь え (рисунок) в конец.';
   if (tokens.at(-1) !== 'いく') return 'Какая карточка обозначает действие? Перенеси её в конец.';
   return 'Поставь に сразу после места, к которому идёт Кото.';
 }
 
-export function puzzle(p, selected, solved) {
-  const tile = (word, remove) => `<button class="tile" data-tile="${word}" aria-label="${remove ? 'Убрать' : 'Добавить'} ${word}"><span lang="ja">${word}</span>${remove || p.rule === 'time' ? '' : '<small>'+gloss[word]+'</small>'}</button>`;
+export function puzzle(p, selected, solved, drills) {
+  const tile = (word, remove) => `<button class="tile" data-tile="${word}" aria-label="${remove ? 'Убрать' : 'Добавить'} ${word}"><span lang="ja">${word}</span>${remove || p.hideGloss ? '' : '<small>'+gloss[word]+'</small>'}</button>`;
   return `<div class="puzzle"><small>Сборка · ${drills.indexOf(p)+1} из ${drills.length}</small>
-    ${solved ? `<div class="assembled" lang="ja">${selected.join('')}${p.rule === 'no' ? '' : '。'}</div><p>${p.success}</p>` :
+    ${solved ? `<div class="assembled" lang="ja">${selected.join('')}${p.label ? '' : '。'}</div><p>${p.success}</p>` :
     `<div class="slots">${selected.map(w=>tile(w,true)).join('')}${'<span>·</span>'.repeat(p.tokens.length-selected.length)}</div>
      <div class="bank">${p.tokens.filter(w=>!selected.includes(w)).map(w=>tile(w,false)).join('')}</div>
      <small>Нажми на карточку, чтобы добавить или убрать её.</small>
@@ -44,10 +49,12 @@ export function puzzle(p, selected, solved) {
 }
 
 export function grammarNotes(progress) {
-  const entries = drills.filter(p => progress.grammar[p.rule]);
-  if (!entries.length) return '';
-  return `<section class="panel padded"><h2>Мои первые фразы</h2>${entries.map(p=>
-    `<div><strong lang="ja">${progress.grammar[p.rule].phrase.replaceAll(' ','')}${p.rule==='no'?'':'。'}</strong> — ${p.title}
-    <br><small>${progress.grammar[p.rule].help ? 'С помощью · стоит повторить' : 'Самостоятельно'}</small></div>`).join('')}
-    ${progress.quests.includes('sentences') ? '<button class="secondary" data-replay>Собрать фразы ещё раз</button>' : ''}</section>`;
+  return practiceSets.map(({quest,title,drills}) => {
+    const entries = drills.filter(p => progress.grammar[p.rule]);
+    if (!entries.length) return '';
+    return `<section class="panel padded"><h2>Фразы · ${title}</h2>${entries.map(p=>
+      `<div><strong lang="ja">${progress.grammar[p.rule].phrase.replaceAll(' ','')}${p.label?'':'。'}</strong> — ${p.title}
+      <br><small>${progress.grammar[p.rule].help ? 'С помощью · стоит повторить' : 'Самостоятельно'}</small></div>`).join('')}
+      ${progress.quests.includes(quest) ? `<button class="secondary" data-replay="${quest}">Собрать фразы ещё раз</button>` : ''}</section>`;
+  }).join('');
 }

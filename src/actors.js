@@ -1,6 +1,12 @@
 // The atlas contains four poses per actor. Coordinates below are local to a cell.
 const book = 0, thinking = 1, happy = 2, surprised = 3;
 const reactions = {
+  'Два дня до школы': surprised,
+  'Синяя звёздочка': happy,
+  'Секрет Юи': surprised,
+  'Дорога на одном листе': thinking,
+  'Два ластика': happy,
+  'Звезда под скамейкой': happy,
   'Чужой потолок': surprised,
   'За неделю до школы': thinking,
   'Маленькая Кото': happy,
@@ -49,7 +55,7 @@ export function stage(page, solved, feedback) {
     yui = solved ? happy : feedback ? thinking : book;
   } else if (page.kana) {
     koto = thinking;
-  } else if (page.title === 'Секретный путеводитель') {
+  } else if (['Секретный путеводитель','Два ластика','Звезда под скамейкой'].includes(page.title)) {
     yui = happy;
   }
   const actor = (row, pose) => `<canvas class="actor" width="444" height="444"

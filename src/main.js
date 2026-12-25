@@ -1,4 +1,4 @@
-import { grammarNotes } from './grammar.js';
+import { grammarNotes, practiceSets } from './grammar.js';
 import { openAdmin } from './admin.js';
 import { syncMotion } from './motion.js';
 import { picture, petals } from './art.js';
@@ -96,9 +96,9 @@ function questCard() {
     <button class="primary" data-play>${progress.walkPage ? 'Продолжить прогулку' : 'Выйти из дома'} →</button></aside>`;
   const current = activeChapter(progress);
   if (current < 0) return `<aside class="quest-card panel"><div class="eyebrow">Все главы пройдены</div>
-    <h2>Записка для Юи</h2><p>В дневнике можно заново собрать фразы и посмотреть итоги контрольной.</p><button class="secondary" data-nav="journal">Дневник</button>
+    <h2>Звезда под скамейкой</h2><p>В дневнике можно заново собрать фразы и посмотреть итоги контрольной.</p><button class="secondary" data-nav="journal">Дневник</button>
     <button class="primary" data-practice>Повторить →</button></aside>`;
-  const prompts = ['','','Юи зовёт в парк нарисовать открытку для мамы.', 'На кухне пахнет ужином. Маме нужна помощь.', 'Юи ждёт у продуктового магазина. Не забудь список!', 'Вспомни 10 знаков и 10 слов из первых пяти глав.', 'Юи ждёт у окна в городской библиотеке.', 'Кто нарисовал звезду на карте? Подпиши рисунок и ответь Юи.'];
+  const prompts = ['','','Юи зовёт в парк нарисовать открытку для мамы.', 'На кухне пахнет ужином. Маме нужна помощь.', 'Юи ждёт у продуктового магазина. Не забудь список!', 'Вспомни 10 знаков и 10 слов из первых пяти глав.', 'Юи ждёт у окна в городской библиотеке.', 'Кто нарисовал звезду на карте? Подпиши рисунок и ответь Юи.', 'Юи ждёт у пруда. Загляни под скамейку и найди синюю звезду.'];
   const { title, key } = chapters[current];
   return `<aside class="quest-card panel"><div class="eyebrow">Глава 0${current+1} · ${topic(chapters[current])}</div>
     <h2>${title}</h2><p>${prompts[current]}</p>
@@ -118,11 +118,13 @@ function locationScreen() {
   }
   if (location === 'grocery' || location === 'park') {
     const market = location === 'grocery';
+    const pondVisit = !market && complete('sentences');
     return `<main class="content-shell"><div class="location-heading"><button class="back" data-nav="map">← Карта</button><h1>${place.name}</h1></div>
       <div class="location-grid"><div class="scene interior"><img src="./assets/${place.art}" alt="${place.name}"></div>
-      <section class="panel location-panel"><div class="eyebrow">Глава ${market ? '05' : '03'}</div>
+      <section class="panel location-panel"><div class="eyebrow">Глава ${market ? '05' : pondVisit ? '09' : '03'}</div>
       <h2>${market ? 'Под полосатым навесом' : 'У пруда'}</h2>
-      <p>${market ? 'Здесь Кото и Юи выбирают продукты к ужину.' : 'На воде качаются утки, а у скамейки стоит красный зонт.'}</p>
+      <p>${market ? 'Здесь Кото и Юи выбирают продукты к ужину.' : pondVisit ? (complete('pond') ? 'Здесь Кото и Юи начали рисовать общий путеводитель.' : 'Юи оставила для Кото подсказку под скамейкой.') : 'На воде качаются утки, а у скамейки стоит красный зонт.'}</p>
+      ${pondVisit ? (complete('pond') ? '<button class="primary" data-lesson="ha">Повторить ряд ха →</button><button class="secondary" data-pond-review>Шесть слов у пруда</button><button class="secondary" data-replay="pond">Собрать фразы</button>' : '<button class="primary" data-play>К звезде под скамейкой →</button>') : ''}
       ${complete(market ? 'groceries' : 'umbrella') ? `<p>${market ? 'きのこ · ки-но-ко — гриб' : 'いし · и-си — камень'}</p><button class="primary" data-lesson="${market ? 'na' : 'sa'}">Повторить ряд ${market ? 'на' : 'са'} →</button>` : '<button class="primary" data-play>К истории →</button>'}
       </section></div></main>`;
   }
@@ -132,7 +134,7 @@ function locationScreen() {
     yui: [['visit','Поговорить с Юи','27%', '52%']],
     boutique: [['wardrobe','Покупки','50%', '51%']],
   }[location];
-  return `<main class="content-shell"><div class="location-heading"><button class="back" data-nav="map">← Карта</button><div><h1>${place.name}</h1></div><span class="location-clock">${location === 'home' ? '08:00' : location === 'school' ? '09:00' : '16:00'}</span></div><div class="location-grid"><div class="scene interior"><img src="./assets/${place.art}" alt="${place.name}, пиксельная локация">${actions.map(([action, label, x, y]) => `<button class="pin object" style="--x:${x};--y:${y}" data-action="${action}">${label}</button>`).join('')}</div><section class="panel location-panel">${location === 'school' ? schoolPanel() : location === 'yui' ? `<div class="eyebrow">В гостях</div><h2>Юи</h2><p lang="ja" class="japanese">Юи</p><p>Добро пожаловать! Рада, что ты пришла, Кото.</p><button class="primary wide" data-action="visit">Поговорить</button>` : location === 'home' ? `<div class="eyebrow">Твоя комната</div><h2>С возвращением, Кото!</h2><p>До школы ещё ${complete('library') ? 'три дня' : complete('grocery') ? 'четыре дня' : complete('walk') ? 'пять дней' : 'шесть дней'}. Можно повторить знаки.</p><button class="primary wide" data-nav="wardrobe">Открыть гардероб</button><button class="secondary wide" data-nav="journal">Открыть дневник</button>` : `<div class="eyebrow">Магазин</div><h2>Новый образ</h2><p>За уроки и задания ты получаешь игровые йены. Их можно потратить на предметы.</p><button class="primary wide" data-nav="wardrobe">Посмотреть одежду</button>`}</section></div></main>`;
+  return `<main class="content-shell"><div class="location-heading"><button class="back" data-nav="map">← Карта</button><div><h1>${place.name}</h1></div><span class="location-clock">${location === 'home' ? '08:00' : location === 'school' ? '09:00' : '16:00'}</span></div><div class="location-grid"><div class="scene interior"><img src="./assets/${place.art}" alt="${place.name}, пиксельная локация">${actions.map(([action, label, x, y]) => `<button class="pin object" style="--x:${x};--y:${y}" data-action="${action}">${label}</button>`).join('')}</div><section class="panel location-panel">${location === 'school' ? schoolPanel() : location === 'yui' ? `<div class="eyebrow">В гостях</div><h2>Юи</h2><p lang="ja" class="japanese">Юи</p><p>Добро пожаловать! Рада, что ты пришла, Кото.</p><button class="primary wide" data-action="visit">Поговорить</button>` : location === 'home' ? `<div class="eyebrow">Твоя комната</div><h2>С возвращением, Кото!</h2><p>До школы ещё ${complete('sentences') ? 'два дня' : complete('library') ? 'три дня' : complete('grocery') ? 'четыре дня' : complete('walk') ? 'пять дней' : 'шесть дней'}. Можно повторить знаки.</p><button class="primary wide" data-nav="wardrobe">Открыть гардероб</button><button class="secondary wide" data-nav="journal">Открыть дневник</button>` : `<div class="eyebrow">Магазин</div><h2>Новый образ</h2><p>За уроки и задания ты получаешь игровые йены. Их можно потратить на предметы.</p><button class="primary wide" data-nav="wardrobe">Посмотреть одежду</button>`}</section></div></main>`;
 }
 function schoolPanel() {
   if (dialogue) return `<h2>Юи</h2><p>Помнишь цвет моего альбома?</p>
@@ -174,9 +176,9 @@ app.addEventListener('click', event => {
     closeChapter = openAdmin(app, showMenu);
     return;
   }
-  if (button.hasAttribute('data-library-review')) {
+  if (button.hasAttribute('data-library-review') || button.hasAttribute('data-pond-review')) {
     reviewAction = review(app, progress);
-    reviewAction('library');
+    reviewAction(button.hasAttribute('data-pond-review') ? 'pond' : 'library');
     return;
   }
   const data = button.dataset;
@@ -212,12 +214,12 @@ app.addEventListener('click', event => {
     window.scrollTo(0, 0);
     return;
   }
-  if ('replay' in data && complete('sentences')) {
+  if (practiceSets.some(set => set.quest === data.replay) && complete(data.replay)) {
     const leave = message => {
       if (message) notify(message);
       navigate('journal');
     };
-    closeChapter = chapter(app, progress, leave, leave, false, true);
+    closeChapter = chapter(app, progress, leave, leave, false, data.replay);
     window.scrollTo(0,0);
     return;
   }

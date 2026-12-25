@@ -1,3 +1,4 @@
+import { pond, clues } from './pond.js';
 import { sentences, mistake, puzzle } from './grammar.js';
 import { examPages, examResult } from './exam.js';
 import { library } from './library.js';
@@ -130,6 +131,7 @@ chapters.push(
   { title: 'Вперемешку', key:'examPage', quest:'exam', topic:'Контрольная по хирагане', pages: examPages(studied, 1) },
   { title: 'Атлас у окна', key:'libraryPage', quest:'atlas', topic:'Новые слова', pages: library() },
   { title: 'Записка для Юи', key:'sentencePage', quest:'sentences', topic:'Первые предложения', pages: sentences },
+  { title: 'Звезда под скамейкой', key:'pondPage', quest:'pond', lesson:'ha', pages: pond },
 );
 export const topic = c => c.topic || lessons.find(l => l.id === c.lesson).title;
 const script = chapters.flatMap(c => c.pages);
@@ -162,12 +164,12 @@ export function savedExam(progress) {
     examResult(examPages(studied, progress.exam.seed), progress.exam.picks) + '</section>';
 }
 
-export function chapter(app, progress, onFinish, onMenu, preview = false, replay = false) {
+export function chapter(app, progress, onFinish, onMenu, preview = false, replay = null) {
   let warning = '';
   function persist() {
     warning = preview || saveProgress(progress) ? '' : 'Сохранение недоступно. Прогресс останется только до закрытия страницы.';
   }
-  const current = replay ? chapters.findIndex(c => c.quest === 'sentences') : activeChapter(progress);
+  const current = replay ? chapters.findIndex(c => c.quest === replay) : activeChapter(progress);
   if (current < 0) return onFinish();
   const { key, title, lesson, quest, pages: section } = chapters[current];
   const exam = quest === 'exam';
@@ -183,6 +185,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   let reviewed = -1;
   function pending() {
     const entries = seenPages(progress).map(pageCard).filter(Boolean);
+    const recall = questions[index-start].recall;
+    if (recall) return entries.filter(([word]) => recall.includes(word));
     const due = dueCards(progress, entries);
     // Keep a short optional recall break even during a single long sitting.
     const extra = entries.filter(c => !due.includes(c)).reverse();
@@ -202,7 +206,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       introduce(progress, cardId(entry));
       persist();
     }
-    const time = quest === 'sentences' ? (p.scene === 'atlas' ? 'Вечер · Морской атлас' : 'Вечер · Комната Кото') : exam ? 'После обеда · Контрольная' : scenes[p.scene];
+    const time = p.time || (quest === 'sentences' ? (p.scene === 'atlas' ? 'Вечер · Морской атлас' : 'Вечер · Комната Кото') : exam ? 'После обеда · Контрольная' : scenes[p.scene]);
     const answer = exam && p.answers ? progress.exam.picks[index-start-1] : undefined;
     if (exam) {
       solved = Number.isInteger(answer);
@@ -218,7 +222,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     const changed = previousScene !== p.scene;
     previousScene = p.scene;
     const choices = p.answers || p.choice;
-    const builder = p.rule ? puzzle(p, selected, solved) : '';
+    const builder = p.rule ? puzzle(p, selected, solved, drills) : '';
     const buttons = p.rule && !solved ? '' : choices && !solved
       ? choices.map((answer, i) => `<button class="answer" data-pick="${i}">${answer}</button>`).join('')
       : `<button class="primary" data-forward>${replay ? (p === drills.at(-1) ? 'В дневник' : 'Следующая фраза') : p.next} →</button>`;
@@ -234,6 +238,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.kana || p.word ? `<div class="flash">${picture(p.word)}<strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}<button class="listen" data-listen="${p.kana || p.word}">▶ Послушать</button></div>` : ''}
           ${p.prompt ? `<div class="flash"><strong lang="ja">${p.prompt}</strong></div>` : ''}
           ${exam && index === start + length - 1 ? examResult(questions,progress.exam.picks) : ''}
+          ${p.found && !replay ? `<div class="folds" aria-label="Рисунок · ${p.found} из 5">${clues.map((word,i) => `<span>${i<p.found ? picture(word) : '·'}</span>`).join('')}</div>` : ''}
           ${messages}<p>${p.text}</p>
           ${builder}
           ${p.rule && solved ? `<button class="listen" data-listen="${selected.join('')}">▶ Послушать фразу</button>` : ''}

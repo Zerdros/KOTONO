@@ -98,11 +98,11 @@ test('Весь сюжет с нуля, все чтения введены, ош�
     }
     assert.ok(finished);
     progress = loadProgress();
-    assert.equal(decks(progress).kana.length, Math.min(25,5 * (i+1)));
+    assert.equal(decks(progress).kana.length, 5 * chapters.slice(0,i+1).filter(c=>c.lesson).length);
   }
   assert.equal(activeChapter(progress), -1);
-  assert.equal(progress.completed.length, 5);
-  assert.equal(decks(progress).words.length, 37);
+  assert.equal(progress.completed.length, 6);
+  assert.equal(decks(progress).words.length, 43);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -267,7 +267,7 @@ test('Сборка, удаление, подсказка, второй поря�
   const app = screen();
   const progress = storage({...previewProgress(7,12),quests:[...previewProgress(7).quests,'sentences'],xp:800});
   let finished = false;
-  chapter(app,progress,()=>{finished = true;},()=>{},false,true);
+  chapter(app,progress,()=>{finished = true;},()=>{},false,'sentences');
   const collect = phrase => {
     for (const token of phrase.split(' ')) app.click('tile',token);
     app.click('build','check');
@@ -295,4 +295,67 @@ test('Сборка, удаление, подсказка, второй поря�
   assert.deepEqual(saved.grammar.time,{phrase:'いけ に あした いく',help:false});
   assert.equal(saved.sentencePage,12);
   assert.equal(saved.xp,800);
+});
+
+test('Пруд открывается на сохранении 0.2.0, вводит весь ряд ха и шесть иллюстрированных слов', async () => {
+  const { picture } = await import('../src/art.js');
+  const { lessons } = await import('../src/data.js');
+  const old = previewProgress(8);
+  delete old.pondPage;
+  old.grammar.time = {phrase:'あした いけ に いく',help:false};
+  const progress = storage(old);
+  assert.equal(activeChapter(progress),8);
+  assert.equal(progress.pondPage,0);
+  assert.equal(decks(progress).words.length,37);
+  const pages = chapters[8].pages;
+  const lesson = lessons.find(l=>l.id==='ha');
+  assert.deepEqual(pages.filter(p=>p.kana).map(p=>p.kana),lesson.kana);
+  assert.deepEqual(pages.filter(p=>p.kana).map(p=>p.sound.split(' · ')[1]),lesson.readings);
+  for (const sign of lesson.kana) assert.ok(pages.some(p=>p.card==='k:'+sign));
+  const vocabulary = pages.filter(p=>p.word);
+  assert.deepEqual(vocabulary.map(p=>p.word),['はな','ひと','ふね','へい','ほし','はし']);
+  for (const {word} of vocabulary) {
+    assert.ok(picture(word));
+    assert.ok(pages.some(p=>p.card==='w:'+word));
+  }
+  const app = screen();
+  progress.pondPage = pages.findIndex(p=>p.pause);
+  chapter(app,progress,()=>{},()=>{});
+  app.click('mini','begin');
+  for (const word of ['はな','ひと','ふね']) {
+    assert.ok(app.panel.innerHTML.includes(word));
+    app.click('mini','flip');
+    app.click('mini','known');
+  }
+  app.click();
+  const saved = loadProgress();
+  assert.equal(saved.pondPage,progress.pondPage);
+  assert.equal(saved.grammar.time.phrase,old.grammar.time.phrase);
+});
+
+test('Две главы сохраняют отдельные сборки, у пруда можно повторить ровно шесть слов', async () => {
+  const { grammarNotes } = await import('../src/grammar.js');
+  const old = previewProgress(8,chapters[8].pages.length-1);
+  old.grammar.no = { phrase:'かに の え', help:false };
+  const progress = storage(old);
+  const app = screen();
+  chapter(app,progress,()=>{});
+  app.click();
+  const xp = progress.xp;
+  let done = false;
+  chapter(app,progress,()=>{done=true;},()=>{},false,'pond');
+  for (const phrase of ['いけ に いく','ふね の え','はし に あした いく']) {
+    for (const token of phrase.split(' ')) app.click('tile',token);
+    app.click('build','check');
+    app.click();
+  }
+  assert.ok(done);
+  const saved = loadProgress();
+  assert.equal(saved.xp,xp);
+  const notes = grammarNotes(saved);
+  for (const phrase of ['かにのえ','ふねのえ','はしにあしたいく。','data-replay="pond"','data-replay="sentences"']) assert.ok(notes.includes(phrase));
+  assert.ok(!notes.includes('ふねのえ。'));
+  const action = review(app,saved);
+  action('pond');
+  assert.match(app.innerHTML,/Карточка 1 из 6/);
 });
