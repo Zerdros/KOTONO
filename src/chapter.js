@@ -1,3 +1,5 @@
+import { firstDay, introduction } from './firstDay.js';
+import { guests } from './people.js';
 import { bridge } from './bridge.js';
 import { pond, clues } from './pond.js';
 import { sentences, mistake, puzzle, tileCount, alternative } from './grammar.js';
@@ -134,6 +136,7 @@ chapters.push(
   { title: 'Записка для Юи', key:'sentencePage', quest:'sentences', topic:'Первые предложения', pages: sentences },
   { title: 'Звезда под скамейкой', key:'pondPage', quest:'pond', lesson:'ha', pages: pond },
   { title: 'Кошка над мостом', key:'bridgePage', quest:'bridgeTrip', lesson:'ma', pages: bridge },
+  { title:'Один класс на троих', key:'firstDayPage', quest:'firstDay', lesson:'ya', pages:firstDay },
 );
 export const topic = c => c.topic || lessons.find(l => l.id === c.lesson).title;
 const script = chapters.flatMap(c => c.pages);
@@ -207,6 +210,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       feedback = 'Новое знакомство · Мио · +30 XP · +25 ¥';
       persist();
     }
+    if (!replay && p.meetTeacher && finishQuest(progress, 'teacher')) persist();
     const entry = pageCard(p);
     if (entry && !progress.memory[cardId(entry)]) {
       introduce(progress, cardId(entry));
@@ -245,6 +249,9 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.prompt ? `<div class="flash"><strong lang="ja">${p.prompt}</strong></div>` : ''}
           ${exam && index === start + length - 1 ? examResult(questions,progress.exam.picks) : ''}
           ${p.found && !replay ? `<div class="folds" aria-label="Рисунок · ${p.found} из 5">${clues.map((word,i) => `<span>${i<p.found ? picture(word) : '·'}</span>`).join('')}</div>` : ''}
+          ${p.guests ? guests(p.guests) : ''}
+          ${p.roster ? `<div class="roster"><b>1-Б</b><span lang="ja">こと</span><span lang="ja">ゆい</span><span lang="ja">${p.together || solved ? 'みお' : '···'}</span></div>` : ''}
+          ${p.intro ? introduction(progress, p.rehearse) : ''}
           ${messages}<p>${p.text}</p>
           ${builder}
           ${p.rule && solved ? `<button class="listen" data-listen="${selected.join('')}">▶ Послушать фразу</button>` : ''}
@@ -392,7 +399,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       onFinish([reward, warning].filter(Boolean).join(' · '));
       return;
     }
-    if (p.choice) progress.picture = Number(button.dataset.pick);
+    if (p.favoriteChoice) progress.favorite = Number(button.dataset.pick);
+    else if (p.choice) progress.picture = Number(button.dataset.pick);
     missed = false;
     const reply = progress.picture === 0
       ? 'В рамке теперь старый дом. «Из этого окна я махала тебе по утрам!»'
@@ -401,7 +409,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     index++;
     progress[key] = index - start;
     progress.furthest = Math.max(progress.furthest, index);
-    feedback = p.choice ? reply : '';
+    feedback = p.choice && !p.favoriteChoice ? reply : '';
     if (script[index].scene === 'park' && finishQuest(progress, 'park')) feedback = 'На карте открыт парк.';
     solved = false;
     persist();

@@ -74,7 +74,7 @@ export function review(app, progress) {
       index++;
       open = false;
     } else {
-      const chapterSet = { library:'atlas', pond:'pond', bridge:'bridgeTrip' }[action];
+      const chapterSet = { library:'atlas', pond:'pond', bridge:'bridgeTrip', classroom:'firstDay' }[action];
       if (chapterSet) {
         const words = chapters.find(c => c.quest === chapterSet).pages.map(p => p.word).filter(Boolean);
         cards = lists.words.filter(([w]) => words.includes(w));

@@ -1,6 +1,12 @@
 const icons = ['あお','いえ','かお','こえ','すし','せかい','ちかてつ','て','ねこ','いぬ','え','うえ','あか','き','いく','いけ'];
 
 const symbols = new Map([
+  ['やま','<path fill="#59aa82" d="M1 21 12 3l11 18Z"/><path fill="#fffdf3" d="M7 11l5-8 5 8-3-1-2 3-2-3Z"/>'],
+  ['ゆめ','<path fill="#c59def" d="M5 16l-3-3v-3l3-3h2l2-4h6l3 4h2l2 3v3l-3 3Z"/><path fill="#ffed89" d="M12 5l1 3h4l-3 2 1 4-3-2-3 2 1-4-3-2h4Z"/><circle fill="#fff" cx="7" cy="19" r="2"/><circle cx="3" cy="22" r="1"/>'],
+  ['ゆき','<path fill="none" stroke="#396caa" stroke-width="2" d="M12 1v22M2 6l20 12M2 18 22 6M8 3l4 4 4-4M8 21l4-4 4 4M3 11l4-2-1-5M21 13l-4 2 1 5M3 13l4 2-1 5M21 11l-4-2 1-5"/>'],
+  ['よこ','<path fill="#ffb05d" d="M14 4h8v16h-8Z"/><path fill="#ea5273" d="M2 10h5V7l5 5-5 5v-3H2Z"/>'],
+  ['なまえ','<path fill="#fffaf4" d="M2 5h20v15H2Z"/><path fill="#f983ad" d="M2 5h20v4H2Z"/><circle fill="#99c3f1" cx="7" cy="14" r="3"/><path stroke-width="2" d="M12 13h7m-7 3h5"/>'],
+  ['やすみ','<path fill="#ffc758" d="M4 17h16l-2-5V8l-3-4H9L6 8v4Zm5 1h6v2l-3 2-3-2Z"/><path d="M2 5l2-3m18 3-2-3M1 10V7m22 3V7" stroke-width="2"/>'],
   ['まち','<path fill="#ffe5ae" d="M2 9h10v12H2zm11-4h8v16h-8Z"/><path fill="#fe7960" d="M1 9l5-6h2l5 6Zm11-4V2h10v3Z"/><path fill="#71cbe6" d="M5 12h4v3H5zm10-4h4v3h-4zm0 6h4v3h-4z"/><path fill="#965474" d="M6 17h3v4H6Z"/>'],
   ['うみ','<circle fill="#ffd45b" cx="16" cy="7" r="4"/><path fill="#42a6f7" d="M1 11l5-2 6 3 6-2 5 2v9H1Z"/><path stroke="white" fill="none" stroke-width="2" d="M2 15l4-1 6 2 6-2 4 2M5 19h4m4 0h6"/>'],
   ['みみ','<path fill="#ffb38b" d="M6 11V6l4-4h6l4 4v6l-5 5-1 4-5 1-3-4Z"/><path fill="none" stroke-width="2" d="M9 10V8l2-2h4l2 3-5 5v3h-2"/>'],

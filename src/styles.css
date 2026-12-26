@@ -1339,3 +1339,23 @@ progress::-moz-progress-bar {
 @media (min-width: 1001px) {
   .map-scene [data-location="bridge"] { --x: 34% !important; --y: 17% !important; }
 }
+
+.cover-10 { background: url(../assets/classroom.webp) 22% center / cover; }
+.teacher .actor { left: auto; right: 7%; }
+.portrait.people { background-image: url(../assets/people.webp); background-size: 300% 200%; }
+.portrait.mentor { background: url(../assets/uniforms.webp) left bottom / 200% 200% no-repeat, #ffe2af; }
+.additions { grid-template-columns: repeat(auto-fill,minmax(min(245px,100%),1fr)); }
+.additions h3 { margin: 15px 18px 3px; }
+.additions small { display: block; margin: 0 18px 10px; font-weight: bold; color: #983b61; }
+.guests { display: grid; gap: 8px; }
+.guests > div { background: #fae7ec; border-radius: 12px; display: flex; gap: 10px; align-items: center; padding-right: 6px; }
+.guests .portrait { width: 68px; flex: none; border: 2px solid var(--ink); border-radius: 12px; }
+.guests small { display: block; }
+.story .guests b { white-space: normal; }
+.roster,.intro-card { padding: 14px; border: 2px solid var(--ink); border-radius: 12px; background: #fff7db; box-shadow: 0 3px var(--ink); }
+.roster { display: flex; justify-content: space-around; gap: 5px; font-size: 19px; }
+.roster span:last-child { background: #b6efd8; min-width: 2em; text-align: center; }
+.intro-card { display: grid; gap: 12px; align-content: start; background: repeating-linear-gradient(#fffdf1 0 25px,#e6effc 25px 26px); }
+.intro-card b { display: block; color: #80375a; font-size: 23px; }
+.intro-card strong { color: #443361; }
+.kana-grid:has(> :nth-child(3):last-child), .options:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3,minmax(0,1fr)); }

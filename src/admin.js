@@ -17,6 +17,7 @@ export function previewProgress(number, page = 0) {
     progress[previous.key] = previous.pages.length - 1;
   }
   progress[chapters[number].key] = page;
+  if (chapters[number].pages[page]?.intro) progress.favorite = 0;
   return progress;
 }
 

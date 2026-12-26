@@ -48,14 +48,16 @@ const reactions = {
 };
 
 export function stage(page, solved, feedback) {
-  const duo = ['bridge','meeting','hill','return','grocery','park','library'].includes(page.scene);
-  const outdoor = (duo && !['grocery','library'].includes(page.scene)) || page.scene === 'town';
+  const duo = ['classroom','bridge','meeting','hill','return','grocery','park','library'].includes(page.scene);
+  const outdoor = (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (page.scene === 'hill' ? 2 : 3) : Number(night);
-  const backdrop = ['bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
+  const backdrop = ['classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
     ? `background:url(./assets/${page.scene}.webp) center / cover`
     : `background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%`;
   if (page.panorama) return `<div class="stage outside" style="${backdrop}"></div>`;
+  if (page.teacher) return `<div class="stage teacher" style="${backdrop}">
+    <canvas class="actor" width="444" height="444" data-row="3" data-uniform="${page.teacher === 'laugh' || solved ? 3 : 2}" data-pose="0" aria-label="Кэй Акияма"></canvas></div>`;
   let koto = reactions[page.title] ?? book;
   let yui = page.title === 'Юи' ? surprised : page.title === 'До завтра, Кото!' ? happy : book;
   if (page.answers || page.rule) {
@@ -69,7 +71,7 @@ export function stage(page, solved, feedback) {
   const mioPose = solved ? happy : feedback && page.answers ? surprised :
     {book, thinking, happy, surprised}[page.mio];
   const actor = (row, pose) => `<canvas class="actor" width="444" height="444"
-    data-pose="${pose}" data-row="${row}" aria-label="${['Кото','Юи','Мио'][row]}"></canvas>`;
+    ${page.uniform && row !== 2 ? `data-uniform="${row}"` : ''} data-pose="${pose}" data-row="${row}" aria-label="${['Кото','Юи','Мио'][row]}"></canvas>`;
   return `<div class="stage ${outdoor ? 'outside' : ''} ${page.mio ? 'trio' : duo ? 'duo' : ''}"
     style="${backdrop}">
     ${(page.scene === 'phone' && page.chat) || page.scene === 'atlas' ? '' : actor(0,koto)}${duo ? actor(1,yui) : ''}${page.mio ? actor(2,mioPose) : ''}</div>`;
@@ -79,7 +81,13 @@ const atlas = new Image();
 atlas.src = './assets/actors.webp';
 const cache = new Map();
 const mio = new Image();
-function sprite(row) {
+const uniforms = new Image();
+function sprite(canvas) {
+  if (canvas.dataset.uniform != null) {
+    if (!uniforms.src) uniforms.src = './assets/uniforms.webp';
+    return uniforms;
+  }
+  const row = Number(canvas.dataset.row);
   if (row !== 2) return atlas;
   if (!mio.src) mio.src = './assets/mio.webp';
   return mio;
@@ -92,24 +100,31 @@ const mioEyes = [
   [],
   [[278,201,323,252],[379,185,407,233]],
 ];
-function drawMio(canvas, pose, time, blink, eyelid) {
+const uniformEyes = [
+  [[265,177,308,220],[370,176,405,217]],
+  [[209,193,248,237],[298,169,342,214]],
+  [[241,141,276,167],[314,128,352,153]],
+  [],
+];
+function drawSheet(canvas, sheet, pose, eyes, time, blink, eyelid) {
+  const offset = Number(canvas.dataset.row);
   const x = pose % 2 * 627, y = Math.floor(pose/2) * 627;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0,0,444,444);
   ctx.save();
   ctx.imageSmoothingEnabled = false;
-  const lift = 4 * Math.sin(time*1.65 + 1);
+  const lift = 4 * Math.sin(time*1.65 + offset);
   ctx.translate(0,444);
   ctx.scale(444/627, (438 + lift)/610);
   ctx.translate(0,-610);
-  ctx.drawImage(mio,x,y,627,370,0,0,627,370);
+  ctx.drawImage(sheet,x,y,627,370,0,0,627,370);
   ctx.save();
   ctx.translate(0,370);
   ctx.transform(1,0,0.016*Math.sin(time*2.7),1,0,0);
-  ctx.drawImage(mio,x,y+370,627,240,0,0,627,240);
+  ctx.drawImage(sheet,x,y+370,627,240,0,0,627,240);
   ctx.restore();
-  const amount = blink(time,2);
-  if (amount) for (const [l,t,r,b] of mioEyes[pose]) {
+  const amount = blink(time,offset);
+  if (amount) for (const [l,t,r,b] of eyes[pose]) {
     eyelid(ctx,[l,t+10,l+8,t,r-5,t,r,t+8,r-2,b,l+4,b], '#ffdbbf', amount);
   }
   ctx.restore();
@@ -203,9 +218,10 @@ const eyes = [
 
 export function drawActor(canvas, time, blink, eyelid) {
   const row = Number(canvas.dataset.row);
-  if (!sprite(row).naturalWidth) return;
+  if (!sprite(canvas).naturalWidth) return;
   const pose = Number(canvas.dataset.pose);
-  if (row === 2) return drawMio(canvas, pose, time, blink, eyelid);
+  if (canvas.dataset.uniform != null) return drawSheet(canvas,uniforms,Number(canvas.dataset.uniform),uniformEyes,time,blink,eyelid);
+  if (row === 2) return drawSheet(canvas,mio,pose,mioEyes,time,blink,eyelid);
   const {body,lock} = parts(row,pose);
   const ctx = canvas.getContext('2d');
   const t = time + row * 1.7;
@@ -247,7 +263,7 @@ export function drawActor(canvas, time, blink, eyelid) {
 }
 
 export function paintStill(canvas, paint) {
-  sprite(Number(canvas.dataset.row)).decode().then(() => {
+  sprite(canvas).decode().then(() => {
     if (canvas.isConnected) paint(canvas);
   });
 }

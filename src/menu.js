@@ -1,3 +1,4 @@
+import { castGroup } from './people.js';
 import { decks } from './review.js';
 import { lessons } from './data.js';
 import { dueCards } from './memory.js';
@@ -13,13 +14,16 @@ const friends = [
 export function gallery() {
   return `<main class="content-shell">
     <button class="back" data-menu>← Назад в меню</button>
-    <h1 class="cast-title">Одноклассники Кото</h1>
+    <h1 class="cast-title">Персонажи</h1><h2 class="cast-title">Друзья Кото</h2>
     <div class="cast">${friends.map(([name, bio], i) => `
       <article class="panel">
         <div class="portrait" style="background-position:${i % 2 * 100}% ${i < 2 ? 0 : 100}%" role="img" aria-label="${name}"></div>
         <h2>${name}</h2><p>${bio}</p>
       </article>`).join('')}
     </div>
+    ${castGroup('Ещё трое из 1-Б',[0,1,2])}
+    ${castGroup('Классный руководитель и студсовет',[6,3,4])}
+    ${castGroup('В городе',[5])}
   </main>`;
 }
 

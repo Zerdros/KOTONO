@@ -98,11 +98,11 @@ test('Весь сюжет с нуля, все чтения введены, ош�
     }
     assert.ok(finished);
     progress = loadProgress();
-    assert.equal(decks(progress).kana.length, 5 * chapters.slice(0,i+1).filter(c=>c.lesson).length);
+    assert.equal(decks(progress).kana.length, chapters.slice(0,i+1).flatMap(c=>c.pages).filter(p=>p.kana).length);
   }
   assert.equal(activeChapter(progress), -1);
-  assert.equal(progress.completed.length, 7);
-  assert.equal(decks(progress).words.length, 49);
+  assert.equal(progress.completed.length, 8);
+  assert.equal(decks(progress).words.length, 55);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -429,4 +429,69 @@ test('У моста есть все пять знаков ма, шесть ил�
   assert.ok(completed);
   assert.equal(loadProgress().xp,xp);
   assert.equal(loadProgress().grammar.bridgePair.phrase,'まち と うみ');
+});
+
+test('1-Б открывается после моста со старым сохранением, новые герои остаются в галерее', async () => {
+  const { gallery } = await import('../src/menu.js');
+  const { people } = await import('../src/people.js');
+  const old = previewProgress(10);
+  delete old.firstDayPage;
+  const progress = storage(old);
+  assert.equal(activeChapter(progress),10);
+  assert.equal(progress.firstDayPage,0);
+  assert.equal(decks(progress).words.length,49);
+  for (const [name] of people) {
+    assert.ok(gallery().includes(name));
+    assert.ok(!menu(progress).includes(name));
+  }
+  assert.match(gallery(),/Классный руководитель 1-Б/);
+});
+
+test('Карточку можно изменить перед переменой, рисунок из первой главы сохраняется', () => {
+  const pages = chapters[10].pages;
+  const progress = storage({...previewProgress(10,pages.findIndex(p=>p.favoriteChoice)), picture:1});
+  const app = screen();
+  chapter(app,progress,()=>{},()=>{});
+  app.click('pick',2);
+  assert.match(app.innerHTML,/data-listen="こと。ほしとつき。"/);
+  assert.equal(loadProgress().favorite,2);
+  app.click('back');
+  app.click('pick',0);
+  assert.match(app.innerHTML,/ねことえ/);
+  assert.equal(loadProgress().favorite,0);
+  assert.equal(loadProgress().picture,1);
+});
+
+test('Отдельный урок や・ゆ・よ завершается после третьего вопроса', async t => {
+  storage(previewProgress(10));
+  const app = screen();
+  const stubs = {
+    document: {querySelector:()=>app,querySelectorAll:()=>[]},
+    matchMedia: ()=>({matches:true,addEventListener(){}}),
+    MutationObserver: class {observe(){}},
+    cancelAnimationFrame(){},
+    history:{state:null},
+    window:{scrollTo(){},addEventListener(){}},
+  };
+  for (const [key,value] of Object.entries(stubs)) {
+    const original = globalThis[key];
+    t.after(()=>{if(original===undefined) delete globalThis[key]; else globalThis[key]=original;});
+    globalThis[key]=value;
+  }
+  await import('../src/main.js');
+  function click(key,value) {
+    assert.ok(app.innerHTML.includes('data-'+key+'="'+value+'"'),value);
+    const button={dataset:{[key]:value},closest:()=>null,hasAttribute:()=>false};
+    app.handle({target:{closest:()=>button}});
+  }
+  click('nav','lessons');
+  click('lesson','ya');
+  click('action','quiz');
+  for (const [i,answer] of ['ya','yu','yo'].entries()) {
+    assert.ok(app.innerHTML.includes('Вопрос '+(i+1)+' из 3'));
+    click('answer',answer);
+    click('action','next');
+  }
+  assert.match(app.innerHTML,/Урок завершён/);
+  assert.ok(loadProgress().completed.includes('ya'));
 });

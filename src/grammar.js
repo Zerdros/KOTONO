@@ -1,3 +1,4 @@
+import { firstDay } from './firstDay.js';
 import { bridge } from './bridge.js';
 import { pond } from './pond.js';
 
@@ -26,7 +27,7 @@ export const sentences = [
   { scene:'evening', title:'Записка для Юи', text:'Кото переписала три подсказки в свою тетрадь. の связывает слова, に указывает цель движения, а いく завершает фразу. В дневнике можно посмотреть свои ответы и ещё раз собрать предложения.', next:'Открыть карту' },
 ];
 
-const gloss = { 'まち':'городок','うみ':'море','くも':'облако','と':'и', 'ふね':'лодка', 'かに':'краб', 'の':'связь', 'え':'рисунок', 'いけ':'пруд', 'に':'куда?', 'いく':'идти' };
+const gloss = { 'やま':'гора', 'まち':'городок','うみ':'море','くも':'облако','と':'и', 'ふね':'лодка', 'かに':'краб', 'の':'связь', 'え':'рисунок', 'いけ':'пруд', 'に':'куда?', 'いく':'идти' };
 export function alternative(p, word, selected) {
   if (!p.pair) return -1;
   return selected.findIndex(w => (w === 'の' && word === 'と') || (w === 'と' && word === 'の'));
@@ -36,6 +37,7 @@ export const practiceSets = [
   { quest:'sentences', title:'Записка для Юи', drills:sentences.filter(p => p.rule) },
   { quest:'pond', title:'Звезда под скамейкой', drills:pond.filter(p => p.rule) },
   { quest:'bridgeTrip', title:'Кошка над мостом', drills:bridge.filter(p => p.rule) },
+  { quest:'firstDay', title:'Один класс на троих', drills:firstDay.filter(p=>p.rule) },
 ];
 export function mistake(p, tokens) {
   if (p.answersInOrder.includes(tokens.join(' '))) return '';
