@@ -503,10 +503,6 @@ progress::-moz-progress-bar {
   line-height: 1.2;
 }
 
-.japanese {
-  font-size: 36px;
-  font-weight: 900;
-}
 
 .answer {
   background: #fff0f5;
@@ -1027,13 +1023,6 @@ progress::-moz-progress-bar {
   }
 }
 
-.story .desk img {
-  transform: scale(1.7);
-  transform-origin: 12% 54%;
-}
-.story .evening img {
-  filter: brightness(.68) sepia(.25) saturate(1.45);
-}
 
 .start {
   min-height: 100dvh;
@@ -1142,7 +1131,6 @@ progress::-moz-progress-bar {
 .cast p { margin: 0 18px 22px; }
 .portrait { aspect-ratio: 1; background: url(../assets/friends.webp) no-repeat; background-size: 200% 200%; border-bottom: 2px solid var(--ink); }
 .story .location-heading .back { white-space: nowrap; }
-.story .hill img { transform: scale(1.6); transform-origin: 50% 12%; }
 @media (prefers-reduced-motion: no-preference) {
   .arrival img, .dashboard { animation: appear .45s ease-out; }
   .story .flash, .story [role=status] { animation: reveal .25s ease-out; }
@@ -1203,9 +1191,6 @@ progress::-moz-progress-bar {
 .portrait { position: relative; }
 .map-scene [data-motion] { object-fit: cover; }
 .interior [data-motion], .outfit-preview [data-motion] { filter: saturate(1.2) brightness(1.05); }
-.story .desk [data-motion] { transform: scale(1.7); transform-origin: 12% 54%; }
-.story .hill [data-motion] { transform: scale(1.6); transform-origin: 50% 12%; }
-.story .evening [data-motion] { filter: brightness(.68) sepia(.25) saturate(1.45); }
 .stage {
   position: absolute;
   inset: 0;
@@ -1337,6 +1322,7 @@ progress::-moz-progress-bar {
   .map-scene [data-location="bridge"] { --y: 28% !important; --x: 82% !important; }
 }
 @media (min-width: 1001px) {
+  .map-scene [data-location="yui"] { --x: 60% !important; --y: 61% !important; }
   .map-scene [data-location="bridge"] { --x: 34% !important; --y: 17% !important; }
 }
 
@@ -1422,4 +1408,31 @@ progress::-moz-progress-bar {
     animation: rain-fall .6s linear infinite;
   }
   @keyframes rain-fall { to { background-position: -41px 114px; } }
+}
+
+.cover-14 { background: url(../assets/tram.webp) center / cover; }
+.print-window {
+  display: grid; grid-template-columns: repeat(5,minmax(0,1fr));
+  padding: 8% 2% 2%; border: 6px solid #fff; outline: 2px solid var(--ink);
+  background: linear-gradient(#8edaff70,#156791ad),url(../assets/tram.webp) center / cover;
+  box-shadow: inset 0 0 0 4px #275168, 0 4px 0 #352b5550;
+}
+.print-window button {
+  min-width: 0; padding: 0; font-size: clamp(10px,2.5vw,13px);
+  color: #fff; font-weight: bold; background: transparent; border: 0;
+}
+.print-window button:disabled { opacity: 1; background: #19304dc9; }
+.print-window span {
+  display: block; aspect-ratio: 1; background: url(../assets/classmates.webp) left top / 200% 200%;
+  opacity: .68; filter: saturate(.55);
+}
+.print-window :disabled span { opacity: 1; filter: none; }
+.print-window button:nth-child(1) span { background-image: url(../assets/mio.webp); }
+.print-window button:nth-child(3) span { background-position: left bottom; }
+.print-window button:nth-child(n+4) span { background-image: url(../assets/uniforms.webp); }
+.print-window button:last-child span { background-position: right top; }
+@media (max-width: 740px) {
+  .map-scene [data-location="tram"] { --x: 15% !important; --y: 52% !important; }
+  .map-scene [data-location="home"] { --x: 43% !important; }
+  .map-scene [data-location="yui"] { --x: 78% !important; }
 }

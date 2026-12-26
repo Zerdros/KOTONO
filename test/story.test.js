@@ -94,6 +94,7 @@ test('Весь сюжет с нуля, все чтения введены, ош�
         app.click();
         assert.equal(progress.xp, xp);
       }
+      if (page.reflection) for (let n=0;n<5;n++) app.click('reflect',n);
       if (page.choice) app.click('pick', 0);
       else app.click();
     }
@@ -102,8 +103,8 @@ test('Весь сюжет с нуля, все чтения введены, ош�
     assert.equal(decks(progress).kana.length, chapters.slice(0,i+1).flatMap(c=>c.pages).filter(p=>p.kana).length);
   }
   assert.equal(activeChapter(progress), -1);
-  assert.equal(progress.completed.length, 9);
-  assert.equal(decks(progress).words.length, 63);
+  assert.equal(progress.completed.length, 10);
+  assert.equal(decks(progress).words.length, 65);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -575,7 +576,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -774,7 +775,7 @@ test('Карта школы, обе локации и урок ряда ра', a
   assert.match(app.innerHTML,/data-replay="rain"/);
   click('location','school');
   click('location','covered');
-  assert.match(app.innerHTML,/data-rain-review/);
+  assert.match(app.innerHTML,/data-deck="covered"/);
   click('lesson','ra');
   click('action','quiz');
   for (const answer of ['ra','ri','ru','re','ro']) {
@@ -783,4 +784,137 @@ test('Карта школы, обе локации и урок ряда ра', a
   }
   assert.match(app.innerHTML,/Урок завершён/);
   assert.ok(loadProgress().completed.includes('ra'));
+});
+
+test('24 апреля — старое сохранение, награда Рэна, отпечаток и независимый выбор звезды', async () => {
+  const {storyDay}=await import('../src/chapter.js');
+  const pages=chapters[14].pages;
+  const old=previewProgress(14);
+  delete old.tramPage;
+  delete old.reflections;
+  const progress=storage(old);
+  assert.equal(storyDay(progress),23);
+  assert.equal(progress.tramPage,0);
+  assert.deepEqual(progress.reflections,[]);
+  const app=screen();
+  const start=p=>chapter(app,p,()=>{},()=>{});
+  progress.tramPage=pages.findIndex(p=>p.unlock==='tram');
+  start(progress);
+  assert.ok(progress.quests.includes('tram'));
+  app.click();
+  assert.match(app.innerHTML,/data-ren/);
+  assert.ok(progress.quests.includes('ren'));
+  const {xp,yen}=progress;
+  app.click('back');
+  app.click();
+  assert.deepEqual([progress.xp,progress.yen],[xp,yen]);
+  progress.tramPage=pages.findIndex(p=>p.unlock==='lab');
+  start(progress);
+  assert.ok(progress.quests.includes('lab'));
+  progress.tramPage=pages.findIndex(p=>p.reflection);
+  start(progress);
+  for (const i of [3,0,3]) app.click('reflect',i);
+  assert.doesNotMatch(app.innerHTML,/data-forward/);
+  const resumed=loadProgress();
+  assert.deepEqual(resumed.reflections,[3,0]);
+  start(resumed);
+  for (const i of [2,1,4]) app.click('reflect',i);
+  assert.match(app.innerHTML,/data-forward/);
+  resumed.tramPage=pages.findIndex(p=>p.starChoice);
+  resumed.picture=0;
+  start(resumed);
+  app.click('pick',1);
+  assert.match(app.innerHTML,/у фотолаборатории/);
+  assert.equal(loadProgress().picture,0);
+  assert.equal(loadProgress().star,1);
+  app.click();
+  app.click();
+  const done=loadProgress();
+  assert.equal(activeChapter(done),-1);
+  assert.equal(storyDay(done),23);
+  assert.equal(decks(done).kana.length,48);
+  review(app,done)('lab');
+  assert.match(app.innerHTML,/Карточка 1 из 2/);
+});
+
+test('Уроки совпадают с 46 базовыми знаками, чтениями и иллюстрациями', async () => {
+  const {lessons}=await import('../src/data.js');
+  const {picture}=await import('../src/art.js');
+  const signs=lessons.flatMap(l=>l.kana);
+  assert.equal(signs.join(''),'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん');
+  for(const l of lessons){
+    const pages=chapters.find(c=>c.lesson===l.id).pages;
+    assert.deepEqual(new Set(pages.filter(p=>p.kana).map(p=>p.kana)),new Set(l.kana));
+    l.kana.forEach((sign,i)=>assert.equal(pages.find(p=>p.kana===sign).sound.split(' · ')[1].split(' ')[0],l.readings[i]));
+    for(const [w] of l.words) assert.ok(picture(w),w);
+  }
+  for(const p of chapters.flatMap(c=>c.pages)) {
+    if(p.word) assert.ok(picture(p.word),p.word);
+    if(p.answers) assert.ok(p.answers[p.correct] && new Set(p.answers).size===p.answers.length,p.title);
+  }
+});
+
+test('Некорректный предмет, урок и повторяющиеся номера отражений отбрасываются',()=>{
+  const p=storage({...previewProgress(14),unlocked:['bad'],equipped:{hair:'uniform',clothing:'bad'},completed:['wa','bad'],reflections:[0,0,5,-1,'1',2]});
+  assert.deepEqual(p.equipped,{hair:'bob',clothing:'uniform'});
+  assert.deepEqual(p.completed,['wa']);
+  assert.deepEqual(p.reflections,[0,2]);
+});
+
+test('Размеры листов персонажей и пропорции фонов соответствуют отрисовке',async()=>{
+  const {readFileSync,readdirSync}=await import('node:fs');
+  const dir=new URL('../assets/',import.meta.url);
+  const sheets={actors:[1774,887],coast:[1536,510],friends:[1254,1254],words:[1254,1254],classmates:[1254,1254],uniforms:[1254,1254],mio:[1254,1254],people:[1536,1024],townfolk:[1536,1024]};
+  const files=readdirSync(dir).filter(f=>f.endsWith('.webp'));
+  for(const name of Object.keys(sheets)) assert.ok(files.includes(name+'.webp'));
+  for(const file of files){
+    const data=readFileSync(new URL(file,dir));
+    const format=data.toString('ascii',12,16);
+    assert.ok(['VP8 ','VP8X'].includes(format),file);
+    const [w,h]=format==='VP8X' ? [data.readUIntLE(24,3)+1,data.readUIntLE(27,3)+1] : [data.readUInt16LE(26),data.readUInt16LE(28)];
+    const sheet=sheets[file.slice(0,-5)];
+    if(sheet) assert.deepEqual([w,h],sheet,file);
+    else assert.ok(w>=760 && h>=500 && Math.abs(w/h-1.5)<.01,file);
+  }
+});
+
+test('Остановка, фотолаборатория и чтение を как o', async t => {
+  const done = previewProgress(14,chapters[14].pages.length-1);
+  done.quests.push('ren','lab','tram','photo');
+  storage(done);
+  const app = screen();
+  const stubs = {
+    document: {querySelector:()=>app,querySelectorAll:()=>[]},
+    matchMedia: ()=>({matches:true,addEventListener(){}}),
+    MutationObserver: class {observe(){}},
+    cancelAnimationFrame(){},
+    history:{state:null},
+    window:{scrollTo(){},addEventListener(){}},
+  };
+  for (const [key,value] of Object.entries(stubs)) {
+    const original = globalThis[key];
+    t.after(()=>{if(original===undefined) delete globalThis[key]; else globalThis[key]=original;});
+    globalThis[key]=value;
+  }
+  await import('../src/main.js?wa');
+  function click(key,value) {
+    assert.ok(app.innerHTML.includes('data-'+key+'="'+value+'"'),value);
+    const button={dataset:{[key]:value},closest:()=>null,hasAttribute:()=>false};
+    app.handle({target:{closest:()=>button}});
+  }
+
+
+  click('nav','map');
+  click('location','tram');
+  click('location','lab');
+  assert.match(app.innerHTML,/data-deck="lab"/);
+  assert.match(app.innerHTML,/data-replay="photo"/);
+  click('lesson','wa');
+  click('action','quiz');
+  for (const answer of ['wa','o','n']) {
+    click('answer',answer);
+    click('action','next');
+  }
+  assert.match(app.innerHTML,/Урок завершён/);
+  assert.ok(loadProgress().completed.includes('wa'));
 });

@@ -1,3 +1,4 @@
+import { tram, reflection, stars } from './tram.js';
 import { rain } from './rain.js';
 import { questionPages, compareQuestions } from './questions.js';
 import { speechPages, speechCard, souvenir, sketches } from './speech.js';
@@ -83,7 +84,7 @@ ask('w:うえ', 'Кото', '«А теперь я сама прочту うえ!�
 ask('w:え', 'Последняя карточка', 'На рисунке может быть что угодно. Как написать само слово «рисунок»?', ['いえ', 'え', 'あお'], 1, 'Для «рисунка» нужен один знак — «э».');
 page('Снова дома', 'Вечером Кото выключила свет. Над кроватью одна за другой проступили зелёные звёздочки. Мама заглянула в комнату. «Ну как?» — «Теперь я точно знаю, где проснусь завтра».', 'Закончить день');
 page('Первый день дома', 'Коробки разобраны, рисунок висит над столом. Ты познакомилась с пятью знаками и прочитала четыре слова. Они останутся в дневнике.', 'Открыть город');
-export const chapterLength = pages.length;
+const chapterLength = pages.length;
 
 scene = 'morning';
 page('Шесть дней до школы', 'За окном звякнул трамвай. Кото сунула вчерашние карточки в карман. «Мам, я до набережной! Хочу хоть раз увидеть, куда он уезжает».', 'Спуститься к морю');
@@ -123,7 +124,6 @@ ask('w:いけ', 'За поворотом','Что нарисовать рядо�
 ask('w:いく', 'Последний штрих','Какая подпись означает «идти»?', ['いく','こえ','あか'], 0, 'В конце знак в форме поворота дороги.');
 page('До завтра, Кото!', 'Юи подрисовала у скамейки две крошечные фигурки. «Завтра в десять здесь же? Принесу булочки». Кото сложила карту в карман. Теперь в городе было кому сказать «до завтра».', 'Сохранить карту');
 page('Новая подруга', 'Юи отметила на карте свой дом. «Заходи в гости!» В тетради теперь весь ряд か・き・く・け・こ.', 'Открыть город', { pause:'Прочитай знак и две подписи Юи по памяти.', recall:['k:き','かお','こえ'] });
-export const walkLength = pages.length - chapterLength;
 
 export const chapters = [
   { title: 'Первое утро дома', key: 'page', quest: 'chapter', lesson: 'a', pages: pages.slice(0, chapterLength) },
@@ -143,6 +143,7 @@ chapters.push(
   { title:'Две строчки о себе', key:'speechPage', quest:'speech', topic:'Знакомство · Грамматика', pages:speechPages({}), personalize:speechPages },
   { title:'Один знак в конце', key:'questionsPage', quest:'questions', topic:'Вопросы с か', pages:questionPages({}), personalize:questionPages },
   { title:'Сухая скамейка', key:'rainPage', quest:'rain', lesson:'ra', pages:rain },
+  { title:'В окне трамвая', key:'tramPage', quest:'photo', lesson:'wa', pages:tram },
 );
 export const topic = c => c.topic || lessons.find(l => l.id === c.lesson).title;
 const script = chapters.flatMap(c => c.pages);
@@ -150,7 +151,7 @@ const vocabulary = new Map(script.filter(p => p.word).map(p=>['w:'+p.word,p]));
 // The map points to the next scene, even when two chapters share a day.
 export function storyDay(progress) {
   const index = activeChapter(progress);
-  if (index < 0) return rain.at(-1).day;
+  if (index < 0) return chapters.at(-1).pages.at(-1).day;
   const section = chapters[index];
   return section.pages[Math.min(progress[section.key],section.pages.length-1)].day ?? [1,2,3,3,4,4,5,5,6,7,8,8,9][index];
 }
@@ -238,7 +239,13 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     }
     if (!replay && p.meetTeacher && finishQuest(progress, 'teacher')) persist();
     if (!replay && p.unlock && finishQuest(progress,p.unlock)) {
-      feedback = 'В школе открыта локация «' + (p.unlock === 'gym' ? 'Спортзал' : 'Крытая галерея') + '».';
+      feedback = p.unlock === 'tram' ? 'На карте открыта старая остановка.' :
+        p.unlock === 'lab' ? 'От остановки теперь можно пройти в фотолабораторию.' :
+        'В школе открыта локация «' + (p.unlock === 'gym' ? 'Спортзал' : 'Крытая галерея') + '».';
+      persist();
+    }
+    if (!replay && p.meetRen && finishQuest(progress,'ren',30,25)) {
+      feedback = 'Новое знакомство · Рэн · +30 XP · +25 ¥';
       persist();
     }
     if (!replay && p.meetHaru && finishQuest(progress,'haru',30,25)) {
@@ -267,7 +274,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     previousScene = p.scene;
     const choices = p.answers || p.choice;
     const builder = p.rule ? puzzle(p, selected, solved, drills) : '';
-    const buttons = p.rule && !solved ? '' : choices && !solved
+    const buttons = (p.reflection && progress.reflections.length<5) || (p.rule && !solved) ? '' : choices && !solved
       ? choices.map((answer, i) => `<button class="answer" data-pick="${i}">${answer}</button>`).join('')
       : `<button class="primary" data-forward>${replay ? (p === drills.at(-1) ? 'В дневник' : 'Следующая фраза') : p.next} →</button>`;
     app.innerHTML = `<main class="story content-shell">
@@ -286,6 +293,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.sketch ? sketches(p.sketch) : ''}
           ${p.speech ? speechCard(progress) : ''}
           ${p.gift ? souvenir(progress) : ''}
+          ${p.reflection ? reflection(progress) : ''}
+          ${p.stars ? '<strong>'+stars(progress)+'</strong>' : ''}
           ${p.track ? '<div class="ball-path" aria-label="Путь мяча от зала к скамейке"><span>Зал</span><span>Колонна</span><span>Скамейка</span><i></i></div>' : ''}
           ${p.guests ? guests(p.guests) : ''}
           ${p.roster ? `<div class="roster"><b>1-Б</b><span lang="ja">こと</span><span lang="ja">ゆい</span><span lang="ja">${p.together || solved ? 'みお' : '···'}</span></div>` : ''}
@@ -329,7 +338,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       const voice = voices.find(v => /^ja(-|_|$)/i.test(v.lang));
       if (voices.length && !voice) return unavailable();
       synth.cancel();
-      const speech = new SpeechSynthesisUtterance(button.dataset.listen);
+      const speech = new SpeechSynthesisUtterance(button.dataset.listen === 'を' ? 'お' : button.dataset.listen);
       speech.lang = 'ja-JP';
       if (voice) speech.voice = voice;
       speech.rate = 0.8;
@@ -373,6 +382,15 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       return;
     }
     const p = questions[index - start];
+    if (p.reflection && button.dataset.reflect !== undefined) {
+      const i = Number(button.dataset.reflect);
+      if (Number.isInteger(i) && i>=0 && i<5 && !progress.reflections.includes(i)) progress.reflections.push(i);
+      feedback = progress.reflections.length===5 ? 'Все пятеро в одном кадре!' : 'Найдено · '+progress.reflections.length+' из 5';
+      persist();
+      show();
+      return;
+    }
+    if (p.reflection && progress.reflections.length<5) return;
     if (p.rule && !solved) {
       const { tile, build } = button.dataset;
       feedback = '';
@@ -444,6 +462,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       return;
     }
     if (p.favoriteChoice) progress.favorite = Number(button.dataset.pick);
+    else if (p.starChoice) progress.star = Number(button.dataset.pick);
     else if (p.choice) progress.picture = Number(button.dataset.pick);
     missed = false;
     const reply = progress.picture === 0
@@ -453,7 +472,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     index++;
     progress[key] = index - start;
     progress.furthest = Math.max(progress.furthest, index);
-    feedback = p.choice && !p.favoriteChoice ? reply : '';
+    feedback = p.choice && !p.favoriteChoice && !p.starChoice ? reply : '';
     if (script[index].scene === 'park' && finishQuest(progress, 'park')) feedback = 'На карте открыт парк.';
     solved = false;
     persist();

@@ -16,12 +16,6 @@ const faces = {
     ['#ffc198', [842,420,851,411,860,413,861,429,850,429],
       [879,405,896,404,902,411,893,423,881,422]],
   ],
-  meeting: [
-    ['#ffccaf', [371,472,388,447,412,434,440,437,435,448,434,496,412,497,387,488],
-      [482,427,497,416,505,424,499,474,486,476]],
-    ['#ffd0b5', [936,466,943,456,957,462,961,509,948,513,945,484],
-      [1007,465,1032,466,1067,505,1057,513,1034,527,1011,527,1010,478]],
-  ],
   yui: [
     ['#ffc08c', [351,370,355,353,372,342,387,343,389,380,370,383,357,378],
       [421,337,432,325,447,326,455,336,450,360,434,363,425,356]],
@@ -166,9 +160,6 @@ function paint(canvas, time) {
       ctx.lineTo(x+18,y-wing);
       ctx.stroke();
     }
-  } else if (key === 'meeting') {
-    shimmer(ctx,time,540,550,275,45);
-    shimmer(ctx,time,84,562,115,66);
   } else indoors(ctx,time,key);
 }
 
@@ -193,6 +184,7 @@ export function syncMotion() {
   if (reduced.matches) return;
   document.querySelectorAll('.scene > img').forEach(el => {
     const key = el.src.split('/').pop().split('.')[0];
+    if (!faces[key] && !['bridge','park','grocery','library','boutique'].includes(key)) return;
     const canvas = document.createElement('canvas');
     canvas.width = 1536;
     canvas.height = 1024;

@@ -1,12 +1,13 @@
 export const locations = {
+  tram: { name:'Трамвай', icon:'🚋', position:[54,43], art:'tram.webp' },
   bridge: { name: 'Мост', icon: '⌒', position: [80, 21], art: 'bridge.webp' },
-  school: { name: 'Школа', japanese: 'がっこう', icon: '▦', art: 'school.webp', position: [51, 24], description: 'Первый урок и новые друзья.' },
-  home: { name: 'Дом Кото', japanese: 'いえ', icon: '⌂', art: 'home.webp', position: [35, 54], description: 'Гардероб и тетрадь для учёбы.' },
-  yui: { name: 'Дом Юи', japanese: 'ゆいのいえ', icon: '⌂', art: 'yui.webp', position: [69, 51], description: 'В гостях у новой подруги.' },
+  school: { name: 'Школа', icon: '▦', art: 'school.webp', position: [51, 24] },
+  home: { name: 'Дом Кото', icon: '⌂', art: 'home.webp', position: [35, 54] },
+  yui: { name: 'Дом Юи', icon: '⌂', art: 'yui.webp', position: [69, 51] },
   park: { name: 'Парк', icon: '♣', position: [22, 30], art: 'park.webp' },
   library: { name: 'Библиотека', icon: '▤', position: [18, 75], art: 'library.webp' },
   grocery: { name: 'Продукты', icon: '▥', position: [41, 77], art: 'grocery.webp' },
-  boutique: { name: 'Бутик', japanese: 'ふくや', icon: '♧', art: 'boutique.webp', position: [73, 77], description: 'Одежда и аксессуары за игровые йены.' },
+  boutique: { name: 'Бутик', icon: '♧', art: 'boutique.webp', position: [73, 77] },
 };
 
 export const lessons = [
@@ -19,6 +20,7 @@ export const lessons = [
   { id: 'ma', title: 'Ряд ма', kana: ['ま','み','む','め','も'], readings: ['ma','mi','mu','me','mo'], words: [['まち','machi','городок'], ['うみ','umi','море']] },
   { id: 'ya', title: 'Ряд я', kana: ['や','ゆ','よ'], readings: ['ya','yu','yo'], words: [['やま','yama','гора'], ['ゆめ','yume','сон'], ['よこ','yoko','сбоку']] },
   { id:'ra', title:'Ряд ра', kana:['ら','り','る','れ','ろ'], readings:['ra','ri','ru','re','ro'], words:[['そら','sora','небо'],['とり','tori','птица'],['はる','haru','весна'],['あれ','are','вон то'],['しろ','shiro','белый цвет']] },
+  { id:'wa', title:'わ・を・ん', kana:['わ','を','ん'], readings:['wa','o','n'], words:[['わたし','watashi','я'],['ほん','hon','книга']] },
 ];
 
 export const items = [
