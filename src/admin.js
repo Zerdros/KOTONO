@@ -18,7 +18,7 @@ export function previewProgress(number, page = 0) {
     progress[previous.key] = previous.pages.length - 1;
   }
   progress[chapters[number].key] = page;
-  if (chapters[number].quest === 'speech' || chapters[number].pages[page]?.intro) progress.favorite = 0;
+  if (chapters[number].personalize || chapters[number].pages[page]?.intro) progress.favorite = 0;
   return progress;
 }
 
@@ -42,7 +42,7 @@ export function openAdmin(app, onExit) {
         <div class="eyebrow">Глава ${i+1} · ${c.pages.length} сцен</div><h2>${c.title}</h2>
         <select aria-label="Сцена главы ${i+1}">${c.pages.map((p,j) =>
           `<option value="${j}">${j+1}. ${p.title}</option>`).join('')}</select>
-        ${c.quest === 'speech' ? `<select aria-label="Выбор Кото" data-favorite>${favorites.map(([,ru],j)=>`<option value="${j}">${ru}</option>`).join('')}</select>` : ''}
+        ${c.personalize ? `<select aria-label="Выбор Кото" data-favorite>${favorites.map(([,ru],j)=>`<option value="${j}">${ru}</option>`).join('')}</select>` : ''}
         <button class="primary" data-launch="${i}">Открыть главу ${i+1}</button></section>`).join('')}</div>`);
   }
   display(`<form class="panel padded qa-login">

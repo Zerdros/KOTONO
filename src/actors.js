@@ -52,7 +52,7 @@ export function stage(page, solved, feedback) {
   const outdoor = (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (page.scene === 'hill' ? 2 : 3) : Number(night);
-  const backdrop = ['classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
+  const backdrop = ['schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
     ? `background:url(./assets/${page.scene}.webp) center / cover`
     : `background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%`;
   if (page.panorama) return `<div class="stage outside" style="${backdrop}"></div>`;

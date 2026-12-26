@@ -103,7 +103,7 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 8);
-  assert.equal(decks(progress).words.length, 57);
+  assert.equal(decks(progress).words.length, 58);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -543,7 +543,7 @@ test('От карточки до выступления и дневника — 
       app.click();
     }
     const done = loadProgress();
-    assert.equal(activeChapter(done),-1);
+    assert.equal(activeChapter(done),12);
     assert.ok(done.grammar.myLikes.help);
     assert.ok(grammarNotes(done).includes(b+'と'+a+'がすきです。'));
     assert.ok(souvenir(done).includes(['Ая','Сота','Акари'][i]));
@@ -575,10 +575,10 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9]);
   const done=previewProgress(11);
   done.quests.push('speech');
-  assert.equal(storyDay(done),8);
+  assert.equal(storyDay(done),9);
 });
 
 test('Вчерашняя переписка не отправляет сообщение о покупках повторно', () => {
@@ -636,5 +636,75 @@ test('Репетиция по карточке о себе показывает 
     app.click('mini','known');
     app.click('mini','flip');
     if (!favorite) assert.match(app.panel.innerHTML,/Рисунок/);
+  }
+});
+
+test('Глава 13 продолжает все три встречи, восстанавливает сцену и вопросы, не дублирует награду', async () => {
+  const { questionPages } = await import('../src/questions.js');
+  const { grammarNotes } = await import('../src/grammar.js');
+  const { storyDay } = await import('../src/chapter.js');
+  for (const [favorite,[place,name,noun]] of [
+    ['schoolgate','Ая Фудзии','ねこ'],['greenhouse','Сота Мори','やま'],['radio','Акари Иноуэ','ほし'],
+  ].entries()) {
+    const old = {...previewProgress(12),favorite};
+    delete old.questionsPage;
+    let progress = storage(old);
+    assert.equal(activeChapter(progress),12);
+    assert.equal(storyDay(progress),9);
+    assert.equal(progress.questionsPage,0);
+    assert.ok(menu(progress).includes(place+'.webp'));
+    const app = screen();
+    const pages = questionPages(progress);
+    assert.equal(pages.length,chapters[12].pages.length);
+    const start = () => chapter(app,progress,()=>{},()=>{});
+    start();
+    function solve(p) {
+      for (const token of p.answersInOrder[0].split(' ')) {
+        assert.ok(app.innerHTML.includes('data-tile="'+token+'"'));
+        app.click('tile',token);
+      }
+      app.click('build','check');
+      assert.ok(app.innerHTML.includes(p.success));
+    }
+    for (const [j,p] of pages.entries()) {
+      if (p.scene===place) {
+        assert.ok(app.innerHTML.includes(name));
+        assert.ok(app.innerHTML.includes(place+'.webp'));
+      }
+      if (p.compare) {
+        assert.ok(app.innerHTML.includes(p.compare+'か？'));
+        assert.ok(app.innerHTML.includes('<mark>か</mark>'));
+      }
+      if (p.rule==='askFriend') {
+        app.click('back');
+        solve(pages[j-1]);
+        app.click();
+        app.click('pause');
+        progress=loadProgress();
+        assert.equal(progress.questionsPage,j);
+        start();
+        for (const token of [noun,'が','すき','か','です']) app.click('tile',token);
+        app.click('build','check');
+        assert.match(app.innerHTML,/Последней поставь か/);
+        app.click('build','reset');
+      }
+      if (p.rule) solve(p);
+      if (p.answers) app.click('pick',p.correct);
+      app.click();
+    }
+    progress=loadProgress();
+    assert.equal(activeChapter(progress),-1);
+    assert.equal(storyDay(progress),9);
+    assert.equal(progress.grammar.askFriend.phrase,noun+' が すき です か');
+    assert.ok(progress.grammar.askFriend.help);
+    assert.ok(grammarNotes(progress).includes(noun+'のえですか。'));
+    assert.equal(decks(progress).words.filter(([word])=>word==='はい').length,1);
+    const {xp,yen}=progress;
+    chapter(app,progress,()=>{},()=>{},false,'questions');
+    for (const p of pages.filter(p=>p.rule)) {solve(p);app.click();}
+    assert.equal(loadProgress().xp,xp);
+    assert.equal(loadProgress().yen,yen);
+    assert.equal(loadProgress().favorite,favorite);
+    assert.equal(loadProgress().grammar.askFriend.help,false);
   }
 });

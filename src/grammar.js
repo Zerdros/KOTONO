@@ -1,3 +1,4 @@
+import { questionPages } from './questions.js';
 import { speechPages } from './speech.js';
 import { firstDay } from './firstDay.js';
 import { bridge } from './bridge.js';
@@ -28,10 +29,14 @@ export const sentences = [
   { scene:'evening', title:'Записка для Юи', text:'Кото переписала три подсказки в свою тетрадь. の связывает слова, に указывает цель движения, а いく завершает фразу. В дневнике можно посмотреть свои ответы и ещё раз собрать предложения.', next:'Открыть карту' },
 ];
 
-const gloss = { 'あした':'завтра','はし':'мост','つき':'луна', 'こと':'Кото','です':'вежливо','ねこ':'кошка','すき':'нравится','が':'что нравится?','ほし':'звезда', 'やま':'гора', 'まち':'городок','うみ':'море','くも':'облако','と':'и', 'ふね':'лодка', 'かに':'краб', 'の':'связь', 'え':'рисунок', 'いけ':'пруд', 'に':'куда?', 'いく':'идти' };
+const gloss = { 'か':'вопрос','はな':'цветы', 'あした':'завтра','はし':'мост','つき':'луна', 'こと':'Кото','です':'вежливо','ねこ':'кошка','すき':'нравится','が':'что нравится?','ほし':'звезда', 'やま':'гора', 'まち':'городок','うみ':'море','くも':'облако','と':'и', 'ふね':'лодка', 'かに':'краб', 'の':'связь', 'え':'рисунок', 'いけ':'пруд', 'に':'куда?', 'いく':'идти' };
 function explain(tokens) {
   let rule;
-  if (tokens.includes('が')) rule = tokens.includes('と')
+  if (tokens.at(-1)==='か') rule = (tokens.includes('の')
+    ? 'の соединяет два слова в подпись. Добавь です, чтобы сказать, что на рисунке.'
+    : 'Перед が стоит то, что нравится. Сочетание すきです завершает утверждение.') +
+    ' Частица か после です превращает его в вопрос. В ответе か убираем.';
+  else if (tokens.includes('が')) rule = tokens.includes('と')
     ? 'と соединяет два названия. После всей пары ставим が, затем すきです — «мне нравится».'
     : 'Перед が назови то, что нравится. Заверши фразу вежливым すきです.';
   else if (tokens.includes('です')) rule = 'При знакомстве достаточно имени и です. Из ситуации уже понятно, что ты говоришь о себе.';
@@ -45,7 +50,7 @@ function explain(tokens) {
 }
 
 export function alternative(p, word, selected) {
-  if (!p.pair) return -1;
+  if (!p.pair && !p.particleChoice) return -1;
   return selected.findIndex(w => (w === 'の' && word === 'と') || (w === 'と' && word === 'の'));
 }
 export const tileCount = p => p.answersInOrder[0].split(' ').length;
@@ -55,9 +60,20 @@ export const practiceSets = progress => [
   { quest:'bridgeTrip', title:'Кошка над мостом', drills:bridge.filter(p => p.rule) },
   { quest:'firstDay', title:'Один класс на троих', drills:firstDay.filter(p=>p.rule) },
   { quest:'speech', title:'Две строчки о себе', drills:speechPages(progress).filter(p=>p.rule) },
+  { quest:'questions', title:'Один знак в конце', drills:questionPages(progress).filter(p=>p.rule) },
 ];
 export function mistake(p, tokens) {
   if (p.answersInOrder.includes(tokens.join(' '))) return '';
+  if (p.tokens.includes('か')) {
+    if (tokens.at(-1) !== 'か') return 'Проверь, что получился вопрос. Последней поставь か.';
+    if (tokens.at(-2) !== 'です') return 'В конце вопроса нужны две карточки подряд — です и か.';
+    if (p.tokens.includes('が')) {
+      if (tokens[1] !== 'が') return 'Поставь が сразу после того, что нравится. Она нужна и в вопросе.';
+      return 'Сначала назови то, что нравится. Поставь すき перед ですか.';
+    }
+    return 'Сначала собери подпись. Между предметом и рисунком え поставь の. Затем добавь ですか.';
+  }
+  if (p.particleChoice && tokens.includes('と')) return 'と перечисляет два предмета. Нужен рисунок одного предмета. Нажми на の, чтобы заменить と.';
   if (p.tokens.includes('です')) {
     if (p.tokens.includes('こと')) return 'Назови себя. Сначала имя, потом です.';
     if (tokens.at(-1) !== 'です' || tokens.at(-2) !== 'すき') return 'Проверь конец фразы. Сначала すき, затем です.';

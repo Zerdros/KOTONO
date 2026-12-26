@@ -1,3 +1,4 @@
+import { questionPages, compareQuestions } from './questions.js';
 import { speechPages, speechCard, souvenir, sketches } from './speech.js';
 import { firstDay, introduction } from './firstDay.js';
 import { guests } from './people.js';
@@ -139,6 +140,7 @@ chapters.push(
   { title: 'Кошка над мостом', key:'bridgePage', quest:'bridgeTrip', lesson:'ma', pages: bridge },
   { title:'Один класс на троих', key:'firstDayPage', quest:'firstDay', lesson:'ya', pages:firstDay },
   { title:'Две строчки о себе', key:'speechPage', quest:'speech', topic:'Знакомство · Грамматика', pages:speechPages({}), personalize:speechPages },
+  { title:'Один знак в конце', key:'questionsPage', quest:'questions', topic:'Вопросы с か', pages:questionPages({}), personalize:questionPages },
 );
 export const topic = c => c.topic || lessons.find(l => l.id === c.lesson).title;
 const script = chapters.flatMap(c => c.pages);
@@ -146,7 +148,7 @@ const vocabulary = new Map(script.filter(p => p.word).map(p=>['w:'+p.word,p]));
 // The map points to the next scene, even when two chapters share a day.
 export function storyDay(progress) {
   const index = activeChapter(progress);
-  return [1,2,3,3,4,4,5,5,6,7,8,8][index] ?? 8;
+  return [1,2,3,3,4,4,5,5,6,7,8,8,9][index] ?? 9;
 }
 
 export const activeChapter = progress => chapters.findIndex((c,i) =>
@@ -276,9 +278,10 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.roster ? `<div class="roster"><b>1-Б</b><span lang="ja">こと</span><span lang="ja">ゆい</span><span lang="ja">${p.together || solved ? 'みお' : '···'}</span></div>` : ''}
           ${p.intro ? introduction(progress, p.rehearse) : ''}
           ${messages}<p>${p.text}</p>
+          ${p.compare ? compareQuestions(p) : ''}
           ${p.sample ? `<button class="listen" data-listen="${p.sample}">▶ <span lang="ja">${p.sample}</span></button>` : ''}
           ${builder}
-          ${p.rule && solved ? `<button class="listen" data-listen="${selected.join('')}">▶ Послушать фразу</button>` : ''}
+          ${p.rule && solved ? `<button class="listen" data-listen="${selected.join('')}${selected.at(-1)==='か'?'？':''}">▶ Послушать фразу</button>` : ''}
           ${basket.length && p.scene === 'grocery' ? `<div class="basket">Корзина · ${basket.length}/3 ${basket.map(q=>picture(q.buy)).join('')}</div>` : ''}
           ${reviewCount ? `<small>${p.pause}</small><button class="secondary" data-mini="begin">Повторить · ${reviewCount}</button>` : ''}
           <div role="status">${feedback}</div><div role="alert">${warning}</div>${buttons}

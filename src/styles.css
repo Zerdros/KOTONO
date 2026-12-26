@@ -1381,3 +1381,12 @@ progress::-moz-progress-bar {
   .kana-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .kana { min-width:0; overflow-wrap:anywhere; }
 }
+
+.compare-questions { display:grid; gap:9px; }
+.compare-questions .listen { padding:11px; text-align:left; background:#fff4d9; border:2px solid var(--ink); border-radius:12px; color:var(--ink); white-space:normal; }
+.compare-questions .listen + .listen { background:#cff5ec; }
+.compare-questions span { font-size:clamp(16px,4.6vw,22px); }
+.compare-questions mark { background:#ffe065; color:#87224c; border-radius:5px; }
+.compare-questions small { display:block; margin-top:5px; font-size:14px; }
+.guide-page img { width:100%; aspect-ratio:3/2; object-fit:cover; border-radius:12px; margin-bottom:12px; image-rendering:pixelated; }
+.compare-questions .listen { width:100%; margin:0; }

@@ -1,6 +1,7 @@
 const icons = ['あお','いえ','かお','こえ','すし','せかい','ちかてつ','て','ねこ','いぬ','え','うえ','あか','き','いく','いけ'];
 
 const symbols = new Map([
+  ['はい','<path fill="#72dbb7" d="M5 2h14v3h3v14h-3v3H5v-3H2V5h3Z"/><path fill="none" stroke="#fff" stroke-width="3" d="M6 12l4 4 8-9"/>'],
   ['すき','<path fill="#fa6484" d="M2 6h2V4h6v2h4V4h6v2h2v7h-2v2h-2v2h-2v2h-2v2h-4v-2H8v-2H6v-2H4v-2H2Z"/><path stroke="white" d="M5 10V7h3"/>'],
   ['です','<path fill="#a0ebdc" d="M2 3h20v14H10l-5 5v-5H2Z"/><path d="M6 9h2v2H6zm5 0h2v2h-2zm5 0h2v2h-2z"/>'],
   ['やま','<path fill="#59aa82" d="M1 21 12 3l11 18Z"/><path fill="#fffdf3" d="M7 11l5-8 5 8-3-1-2 3-2-3Z"/>'],
