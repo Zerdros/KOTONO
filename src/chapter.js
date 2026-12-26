@@ -26,7 +26,7 @@ const scenes = {
   town: 'У трамвайной остановки',
   meeting: 'Под сакурой',
   hill: 'Дорога к школе',
-  return: 'Снова у моря',
+  return: 'Дорога обратно к морю',
   home: '08:10 · Комната Кото',
   desk: '10:20 · У письменного стола',
   evening: '17:40 · Комната Кото',
@@ -50,7 +50,7 @@ page('Чужой потолок', 'Кото открыла глаза. Где с
 page('За неделю до школы', '«Я Кото. Вчера мы с мамой приехали в этот городок у моря. Ровно через неделю я иду в старшую школу. Надо бы узнать, где она… Но сначала — где мои тапочки?»', 'Заглянуть под кровать');
 page('Мама', '«Один тапочек у меня на кухне! Кото, поможешь разобрать коробки в своей комнате? Найди, пожалуйста, синий альбом с рисунками. Я хочу кое-что повесить над твоим столом».', 'Открыть первую коробку');
 page('Маленькая Кото', 'Вместо альбома внутри плюшевый заяц и стопка карточек. «Мам, это я нарисовала?» — «Да! Я подписывала картинки, а ты читала. Попробуешь ещё раз?»', 'Перевернуть карточку');
-page('Как читать карточки', 'Вместе с Кото начнём с хираганы. Это одна из японских азбук. На первых карточках каждому знаку соответствует один гласный звук. Будем читать слева направо.', 'Рассмотреть первый знак');
+page('Как читать карточки', 'Вместе с Кото начнём с хираганы. Это одна из японских азбук. На первых карточках каждому знаку соответствует один гласный звук. Читай слева направо. Под знаком есть две подсказки для одного звука — русскими и латинскими буквами. Нажми «Послушать» и повтори вслух.', 'Рассмотреть первый знак');
 sign('い', 'и · i', 'Две отдельные черты. Произнеси короткое «и». Латинская i под знаком тоже обозначает этот звук.');
 ask('k:い', 'Две черты', 'Как звучит い?', ['а', 'и', 'о'], 1, 'Посмотри на две черты. Это «и».');
 sign('え', 'э · e', 'Короткий штрих сверху и длинная линия с изгибом внизу. Звук близок к русскому «э».');
@@ -78,9 +78,9 @@ page('Последняя коробка', '«Давай сложим карто�
 ask('w:いえ', 'Мама', '«Где у нас дом?»', ['あお', 'うえ', 'いえ'], 2, 'И-э. Две черты, затем знак с изгибом.');
 ask('w:あお', 'Мама', '«А какой цвет у альбома?»', ['あお', 'うえ', 'いえ'], 0, 'Синий цвет читается «а-о».');
 ask('w:うえ', 'Кото', '«А теперь я сама прочту うえ!»', ['и-э', 'у-э', 'а-о'], 1, 'Первый знак う читается «у».');
-ask('w:え', 'Последняя карточка', 'Как подписать рисунок в рамке?', ['いえ', 'え', 'あお'], 1, 'Для «рисунка» нужен один знак — «э».');
+ask('w:え', 'Последняя карточка', 'На рисунке может быть что угодно. Как написать само слово «рисунок»?', ['いえ', 'え', 'あお'], 1, 'Для «рисунка» нужен один знак — «э».');
 page('Снова дома', 'Вечером Кото выключила свет. Над кроватью одна за другой проступили зелёные звёздочки. Мама заглянула в комнату. «Ну как?» — «Теперь я точно знаю, где проснусь завтра».', 'Закончить день');
-page('Первый день дома', 'Коробки разобраны, рисунок висит над столом. Ты выучила пять знаков и прочитала четыре слова. Они останутся в дневнике.', 'Открыть город');
+page('Первый день дома', 'Коробки разобраны, рисунок висит над столом. Ты познакомилась с пятью знаками и прочитала четыре слова. Они останутся в дневнике.', 'Открыть город');
 export const chapterLength = pages.length;
 
 scene = 'morning';
@@ -112,7 +112,7 @@ ask('w:いけ', 'Рыбка на обложке','Юи срисовала её �
 scene = 'return';
 sign('こ','ко · ko','Две короткие линии. «Ко» — первый слог имени Кото! Теперь у каждой из пяти гласных есть пара со звуком «к».');
 ask('k:こ', 'Имя Кото','С какого знака начинается имя Кото?', ['こ','か','き'], 0, 'Произнеси «ко». Ищи две линии одна над другой.');
-word('こえ','ко-э · koe','Голос','У остановки Юи вспоминает: «Если бы я не услышала твой голос, до сих пор искала бы альбом». Сначала こ, затем знакомое え.');
+word('こえ','ко-э · koe','Голос','У школьных ворот девочки повернули к морю. «Если бы я не услышала твой голос, до сих пор искала бы альбом», — сказала Юи. Сначала こ, затем знакомое え.');
 ask('w:こえ', 'Услышать голос','Как прочитать こえ?', ['ка-э','ко-э','ко-и'], 1, 'Первый слог как в имени Кото, второй звучит как «э».');
 page('Вторая страница', 'В углу Юи рисует лицо Кото и подписывает его かお — ка-о. Затем отрывает чистый лист. «Давай я нарисую тебе дорогу, а ты подпишешь места. Проверим, сможем ли мы дойти без подсказок!»', 'Взять карандаш', { word: 'かお', meaning: 'Лицо', reading: 'ка-о · kao' });
 ask('w:いえ', 'Начало пути','С чего началась прогулка? Найди слово «дом».', ['いえ','いけ','いく'], 0, 'И-э. Здесь обе буквы обозначают гласные.');
@@ -120,7 +120,7 @@ ask('w:き', 'У остановки','Подпиши дерево рядом с 
 ask('w:いけ', 'За поворотом','Что нарисовать рядом со словом いけ?', ['Стрелку','Пруд','Дом'], 1, 'И-кэ. Здесь Юи рисовала рыбку.');
 ask('w:いく', 'Последний штрих','Какая подпись означает «идти»?', ['いく','こえ','あか'], 0, 'В конце знак в форме поворота дороги.');
 page('До завтра, Кото!', 'Юи подрисовала у скамейки две крошечные фигурки. «Завтра в десять здесь же? Принесу булочки». Кото сложила карту в карман. Теперь в городе было кому сказать «до завтра».', 'Сохранить карту');
-page('Новая подруга', 'В тетради теперь весь ряд か・き・く・け・こ. Дом Юи открыт на карте. Там можно заглянуть к ней в гости.', 'Открыть город');
+page('Новая подруга', 'Юи отметила на карте свой дом. «Заходи в гости!» В тетради теперь весь ряд か・き・く・け・こ.', 'Открыть город', { pause:'Прочитай знак и две подписи Юи по памяти.', recall:['k:き','かお','こえ'] });
 export const walkLength = pages.length - chapterLength;
 
 export const chapters = [
@@ -142,6 +142,13 @@ chapters.push(
 );
 export const topic = c => c.topic || lessons.find(l => l.id === c.lesson).title;
 const script = chapters.flatMap(c => c.pages);
+const vocabulary = new Map(script.filter(p => p.word).map(p=>['w:'+p.word,p]));
+// The map points to the next scene, even when two chapters share a day.
+export function storyDay(progress) {
+  const index = activeChapter(progress);
+  return [1,2,3,3,4,4,5,5,6,7,8,8][index] ?? 8;
+}
+
 export const activeChapter = progress => chapters.findIndex((c,i) =>
   i === 0 ? !progress.storyDone : !progress.quests.includes(c.quest));
 const startOf = number => chapters.slice(0,number).reduce((sum,c) => sum + c.pages.length, 0);
@@ -163,6 +170,13 @@ export function notebook(progress) {
     if (p.word) return picture(p.word) + p.word + ' · ' + p.reading + ' — ' + (p.meaning || p.title).toLowerCase();
     return '';
   }).filter(Boolean).join('<br>');
+}
+
+export function examMistakes(progress) {
+  if (!progress.quests.includes('exam') || progress.exam?.picks.length !== 20) return [];
+  return examPages(studied, progress.exam.seed)
+    .filter((p,i) => p.answers && progress.exam.picks[i-1] !== p.correct)
+    .map(p => p.card);
 }
 
 export function savedExam(progress) {
@@ -194,7 +208,10 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   function pending() {
     const entries = seenPages(progress).map(pageCard).filter(Boolean);
     const recall = questions[index-start].recall;
-    if (recall) return entries.filter(([word]) => recall.includes(word));
+    if (recall) {
+      const byId = new Map(entries.map(entry => [cardId(entry), entry]));
+      return recall.map(key => byId.get(key.includes(':') ? key : 'w:'+key)).filter(Boolean);
+    }
     const due = dueCards(progress, entries);
     // Keep a short optional recall break even during a single long sitting.
     const extra = entries.filter(c => !due.includes(c)).reverse();
@@ -230,7 +247,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     const sent = p.sent ? progress.grammar.time?.phrase.replaceAll(' ', '') : '';
     const messages = p.chat ? `<div class="messages">${sent ? `<div class="out"><b>Кото</b>${sent}。</div>` : ""}${p.chat.map(([who,msg]) =>
       `<div class="${who === 'Кото' ? 'out' : ''}"><b>${who}</b>${msg}</div>`).join('')}
-      ${solved && p.card === 'w:あした' ? '<div class="out"><b>Кото · Отправлено</b>あした — завтра. Пойдём за покупками?</div>' : ''}</div>` : '';
+      ${solved && p.sendShopping ? '<div class="out"><b>Кото · Отправлено</b>あした — завтра. Пойдём за покупками?</div>' : ''}</div>` : '';
     const notes = exam ? null : notebook(progress);
     const changed = previousScene !== p.scene;
     previousScene = p.scene;
@@ -386,7 +403,11 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
         persist();
       }
       if (!solved) missed = true;
-      feedback = solved ? 'Верно! ' + p.answers[p.correct] : p.hint;
+      const entry = vocabulary.get(p.card);
+      const answer = p.answers[p.correct];
+      const details = entry ? [entry.word, entry.reading, entry.meaning || entry.title]
+        .filter(v => !answer.toLowerCase().includes(v.toLowerCase())) : [];
+      feedback = solved ? ['Верно! ' + answer, ...details].join(' · ') : p.hint;
       show();
       return;
     }

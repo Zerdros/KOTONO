@@ -556,3 +556,85 @@ test('От карточки до выступления и дневника — 
     assert.equal(loadProgress().favorite,i);
   }
 });
+
+test('До контрольной у каждого знака и слова есть вопрос или короткое повторение', () => {
+  const seen = new Set(), practiced = new Set();
+  for (const p of studied) {
+    if (p.kana) seen.add('k:'+p.kana);
+    if (p.word) seen.add('w:'+p.word);
+    const ids = (p.recall || []).map(k=>k.includes(':') ? k : 'w:'+k);
+    if (p.card) ids.push(p.card);
+    for (const id of ids) {
+      assert.ok(seen.has(id),p.title+' · '+id);
+      practiced.add(id);
+    }
+  }
+  assert.equal(seen.size,56);
+  assert.deepEqual(practiced,seen);
+});
+
+test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
+  const { storyDay } = await import('../src/chapter.js');
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8]);
+  const done=previewProgress(11);
+  done.quests.push('speech');
+  assert.equal(storyDay(done),8);
+});
+
+test('Вчерашняя переписка не отправляет сообщение о покупках повторно', () => {
+  for (const n of [3,4]) {
+    const pages = chapters[n].pages;
+    const j = pages.findIndex(p=>p.card==='w:あした');
+    const app = screen();
+    chapter(app,storage(previewProgress(n,j)),()=>{},()=>{});
+    app.click('pick',pages[j].correct);
+    assert.equal(app.innerHTML.includes('Кото · Отправлено'),n===3);
+  }
+});
+
+test('В повторении контрольной остаются только реальные ошибки, результат не меняется',async () => {
+  const { examMistakes } = await import('../src/chapter.js');
+  const progress = previewProgress(6);
+  const questions = examPages(studied,93).filter(q=>q.answers);
+  progress.exam = { seed:93, picks:questions.map((q,i)=>(q.correct+Number(i<2))%4) };
+  storage(progress);
+  const app = screen();
+  const action = review(app,progress);
+  assert.match(app.innerHTML,/Ошибки контрольной · 2/);
+  action('exam');
+  for (let j=1;j<=2;j++) {
+    assert.ok(app.innerHTML.includes('Карточка '+j+' из 2'));
+    action('flip');
+    action('known');
+  }
+  assert.deepEqual(examMistakes(loadProgress()),questions.slice(0,2).map(p=>p.card));
+  assert.match(savedExam(loadProgress()),/18 из 20/);
+});
+
+test('Разбор доступен после решения, покрывает все варианты и использует фактический порядок', async () => {
+  const { practiceSets, puzzle } = await import('../src/grammar.js');
+  for (const favorite of [0,1,2]) {
+    for (const {drills} of practiceSets({favorite})) for (const p of drills) {
+      assert.doesNotMatch(puzzle(p,[],false,drills),/Как устроена фраза|undefined/);
+      for (const phrase of p.answersInOrder) {
+        const html=puzzle(p,phrase.split(' '),true,drills);
+        assert.match(html,/Как устроена фраза/);
+        assert.doesNotMatch(html,/undefined/);
+        assert.deepEqual([...html.matchAll(/<b lang="ja">([^<]+)<\/b>/g)].map(m=>m[1]),phrase.split(' '));
+      }
+    }
+  }
+});
+
+test('Репетиция по карточке о себе показывает ровно два слова, включая え как рисунок', () => {
+  for (const favorite of [0,1,2]) {
+    const app=screen();
+    chapter(app,storage({...previewProgress(11,1),favorite}),()=>{},()=>{});
+    assert.match(app.innerHTML,/Повторить · 2/);
+    app.click('mini','begin');
+    app.click('mini','flip');
+    app.click('mini','known');
+    app.click('mini','flip');
+    if (!favorite) assert.match(app.panel.innerHTML,/Рисунок/);
+  }
+});

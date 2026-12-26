@@ -50,7 +50,7 @@ export function menu(progress) {
         </div>
       </section>
       <section class="panel record">
-        <h2>Мой прогресс</h2>
+        <h2>Мой прогресс</h2><small>Проценты показывают, сколько сюжета пройдено.</small>
         ${chapters.map(({title: name, key, pages}, i) => {
           const index = progress[key], length = pages.length;
           const done = current === -1 || current > i;

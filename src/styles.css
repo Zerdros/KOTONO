@@ -1369,3 +1369,15 @@ progress::-moz-progress-bar {
 .keepsake { margin:0; border:2px solid var(--ink); border-radius:12px; box-shadow:0 3px var(--ink); background:#fff5d8; display:grid; align-content:center; justify-items:center; padding:14px; gap:8px; text-align:center; }
 .keepsake svg { width:min(100%,190px); background:#fffcf1; border:2px dashed #d79482; transform:rotate(-2deg); }
 .keepsake strong { color:#983b61; }
+
+.parse { margin-block:8px; padding:9px; background:#fff6de; border-radius:10px; text-align:left; }
+.parse summary { cursor:pointer; font-weight:bold; }
+.parse > div { display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; }
+.parse span { display:grid; justify-items:center; padding:4px 7px; background:white; border-radius:7px; }
+.parse b { color:#983b61; font-size:19px; }
+.parse p { margin:8px 0 0; }
+.lesson-card button:disabled { opacity:.65; cursor:default; }
+@media (max-width: 520px) {
+  .kana-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .kana { min-width:0; overflow-wrap:anywhere; }
+}

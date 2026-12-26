@@ -1,7 +1,7 @@
 import { dueCards, grade, cardId } from './memory.js';
 import { saveProgress } from './state.js';
 import { lessons } from './data.js';
-import { seenPages, chapters } from './chapter.js';
+import { seenPages, chapters, examMistakes } from './chapter.js';
 import { picture } from './art.js';
 
 export function decks(progress) {
@@ -23,6 +23,7 @@ export function decks(progress) {
 export function review(app, progress) {
   const lists = decks(progress);
   const all = [...lists.kana, ...lists.words];
+  const mistakes = new Set(examMistakes(progress));
   const due = () => dueCards(progress, all);
   let warning = '';
   let cards = [];
@@ -41,6 +42,7 @@ export function review(app, progress) {
           <button class="primary" data-review="due">Короткий круг · ${Math.min(5,count)}</button>` :
           all.length ? `<p>Всё повторено. Следующая карточка примерно через ${wait}.</p>` : ''}
         ${all.length ? '<small>Первая проверка через 10 минут. Если помнишь, следующая через день, затем через 3, 7, 14 и 30 дней. Свободная тренировка доступна всегда.</small>' : ''}
+        ${mistakes.size ? `<button class="secondary" data-review="exam">Ошибки контрольной · ${mistakes.size}</button>` : ''}
         ${Object.entries(lists).map(([id, entries]) => `<button class="secondary" data-review="${id}" ${entries.length ? '' : 'disabled'}>
           ${id === 'words' ? 'Слова' : 'Хирагана'} · ${entries.length}</button>`).join('')}
         ${!lists.kana.length ? '<p>Здесь появятся карточки, когда Кото откроет первую коробку.</p><button class="primary" data-play>К истории →</button>' : ''}`;
@@ -75,7 +77,8 @@ export function review(app, progress) {
       open = false;
     } else {
       const chapterSet = { library:'atlas', pond:'pond', bridge:'bridgeTrip', classroom:'firstDay' }[action];
-      if (chapterSet) {
+      if (action === 'exam') cards = all.filter(c => mistakes.has(cardId(c)));
+      else if (chapterSet) {
         const words = chapters.find(c => c.quest === chapterSet).pages.map(p => p.word).filter(Boolean);
         cards = lists.words.filter(([w]) => words.includes(w));
       } else cards = action === 'due' ? due().slice(0,5) : action === 'retry' ? retry : [...(lists[action] || [])];
