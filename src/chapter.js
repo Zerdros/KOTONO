@@ -1,3 +1,4 @@
+import { rain } from './rain.js';
 import { questionPages, compareQuestions } from './questions.js';
 import { speechPages, speechCard, souvenir, sketches } from './speech.js';
 import { firstDay, introduction } from './firstDay.js';
@@ -35,7 +36,7 @@ const scenes = {
 const pages = [];
 let scene = 'home';
 function page(title, text, next, extra = {}) {
-  pages.push({ scene, title, text, next, ...extra });
+  pages.push({ scene, title, text, next, ...(['Мама','Знакомые звёздочки','Снова дома'].includes(title) ? {guests:[7]} : {}), ...extra });
 }
 function ask(card, title, text, answers, correct, hint) {
   page(title, text, 'Дальше', { card, answers, correct, hint });
@@ -141,6 +142,7 @@ chapters.push(
   { title:'Один класс на троих', key:'firstDayPage', quest:'firstDay', lesson:'ya', pages:firstDay },
   { title:'Две строчки о себе', key:'speechPage', quest:'speech', topic:'Знакомство · Грамматика', pages:speechPages({}), personalize:speechPages },
   { title:'Один знак в конце', key:'questionsPage', quest:'questions', topic:'Вопросы с か', pages:questionPages({}), personalize:questionPages },
+  { title:'Сухая скамейка', key:'rainPage', quest:'rain', lesson:'ra', pages:rain },
 );
 export const topic = c => c.topic || lessons.find(l => l.id === c.lesson).title;
 const script = chapters.flatMap(c => c.pages);
@@ -148,7 +150,9 @@ const vocabulary = new Map(script.filter(p => p.word).map(p=>['w:'+p.word,p]));
 // The map points to the next scene, even when two chapters share a day.
 export function storyDay(progress) {
   const index = activeChapter(progress);
-  return [1,2,3,3,4,4,5,5,6,7,8,8,9][index] ?? 9;
+  if (index < 0) return rain.at(-1).day;
+  const section = chapters[index];
+  return section.pages[Math.min(progress[section.key],section.pages.length-1)].day ?? [1,2,3,3,4,4,5,5,6,7,8,8,9][index];
 }
 
 export const activeChapter = progress => chapters.findIndex((c,i) =>
@@ -233,6 +237,14 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       persist();
     }
     if (!replay && p.meetTeacher && finishQuest(progress, 'teacher')) persist();
+    if (!replay && p.unlock && finishQuest(progress,p.unlock)) {
+      feedback = 'В школе открыта локация «' + (p.unlock === 'gym' ? 'Спортзал' : 'Крытая галерея') + '».';
+      persist();
+    }
+    if (!replay && p.meetHaru && finishQuest(progress,'haru',30,25)) {
+      feedback = 'Новое знакомство · Хару · +30 XP · +25 ¥';
+      persist();
+    }
     const entry = pageCard(p);
     if (entry && !progress.memory[cardId(entry)]) {
       introduce(progress, cardId(entry));
@@ -274,6 +286,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.sketch ? sketches(p.sketch) : ''}
           ${p.speech ? speechCard(progress) : ''}
           ${p.gift ? souvenir(progress) : ''}
+          ${p.track ? '<div class="ball-path" aria-label="Путь мяча от зала к скамейке"><span>Зал</span><span>Колонна</span><span>Скамейка</span><i></i></div>' : ''}
           ${p.guests ? guests(p.guests) : ''}
           ${p.roster ? `<div class="roster"><b>1-Б</b><span lang="ja">こと</span><span lang="ja">ゆい</span><span lang="ja">${p.together || solved ? 'みお' : '···'}</span></div>` : ''}
           ${p.intro ? introduction(progress, p.rehearse) : ''}

@@ -52,7 +52,7 @@ export function stage(page, solved, feedback) {
   const outdoor = (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (page.scene === 'hill' ? 2 : 3) : Number(night);
-  const backdrop = ['schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
+  const backdrop = ['covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
     ? `background:url(./assets/${page.scene}.webp) center / cover`
     : `background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%`;
   if (page.panorama) return `<div class="stage outside" style="${backdrop}"></div>`;
@@ -72,6 +72,8 @@ export function stage(page, solved, feedback) {
     {book, thinking, happy, surprised}[page.mio];
   const actor = (row, pose) => `<canvas class="actor" width="444" height="444"
     ${page.uniform && row !== 2 ? `data-uniform="${row}"` : ''} data-pose="${pose}" data-row="${row}" aria-label="${['Кото','Юи','Мио'][row]}"></canvas>`;
+  if (page.haru) return `<div class="stage duo" style="${backdrop}">${actor(0,koto)}
+    <canvas class="actor" width="444" height="444" data-row="1" data-haru data-pose="${solved || page.haru==='smile' ? 1 : 0}" aria-label="Хару"></canvas></div>`;
   return `<div class="stage ${outdoor ? 'outside' : ''} ${page.mio ? 'trio' : duo ? 'duo' : ''}"
     style="${backdrop}">
     ${(page.scene === 'phone' && page.chat) || page.scene === 'atlas' ? '' : actor(0,koto)}${duo ? actor(1,yui) : ''}${page.mio ? actor(2,mioPose) : ''}</div>`;
@@ -82,7 +84,13 @@ atlas.src = './assets/actors.webp';
 const cache = new Map();
 const mio = new Image();
 const uniforms = new Image();
+const classmates = new Image();
+const haruEyes = [[[211,157,243,191],[280,149,319,183]],[]];
 function sprite(canvas) {
+  if (canvas.dataset.haru != null) {
+    if (!classmates.src) classmates.src = './assets/classmates.webp';
+    return classmates;
+  }
   if (canvas.dataset.uniform != null) {
     if (!uniforms.src) uniforms.src = './assets/uniforms.webp';
     return uniforms;
@@ -220,6 +228,7 @@ export function drawActor(canvas, time, blink, eyelid) {
   const row = Number(canvas.dataset.row);
   if (!sprite(canvas).naturalWidth) return;
   const pose = Number(canvas.dataset.pose);
+  if (canvas.dataset.haru != null) return drawSheet(canvas,classmates,pose,haruEyes,time,blink,eyelid);
   if (canvas.dataset.uniform != null) return drawSheet(canvas,uniforms,Number(canvas.dataset.uniform),uniformEyes,time,blink,eyelid);
   if (row === 2) return drawSheet(canvas,mio,pose,mioEyes,time,blink,eyelid);
   const {body,lock} = parts(row,pose);

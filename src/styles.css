@@ -1390,3 +1390,36 @@ progress::-moz-progress-bar {
 .compare-questions small { display:block; margin-top:5px; font-size:14px; }
 .guide-page img { width:100%; aspect-ratio:3/2; object-fit:cover; border-radius:12px; margin-bottom:12px; image-rendering:pixelated; }
 .compare-questions .listen { width:100%; margin:0; }
+
+.cover-13 { background: url(../assets/covered.webp) center / cover; }
+.portrait.townfolk { background-image: url(../assets/townfolk.webp); background-size: 300% 200%; }
+.portrait.student { background-image: url(../assets/classmates.webp); background-size: 200% 200%; background-color: #bce6fa; }
+.ball-path {
+  position: relative; display: flex; justify-content: space-between;
+  padding: 8px 10px 38px; background: #e3f6ff; border-radius: 12px; font-size: .85rem;
+}
+.ball-path::before { content: ''; position: absolute; inset: auto 10% 12px; border-bottom: 2px dashed #568eb2; }
+.ball-path i {
+  position: absolute; bottom: 13px; left: 85%; width: 20px; height: 20px;
+  border: 2px solid var(--ink); border-radius: 50%;
+  background: linear-gradient(90deg, transparent 44%, var(--ink) 44% 56%, transparent 56%),
+    linear-gradient(#ff9942 44%, var(--ink) 44% 56%, #f87c32 56%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ball-path i { animation: roll-ball 4s infinite linear; }
+  @keyframes roll-ball {
+    0% { left: 7%; transform: rotate(0); }
+    38% { left: 46%; transform: rotate(1turn); }
+    51% { bottom: 25px; }
+    64% { bottom: 13px; }
+    78%,100% { left: 85%; transform: rotate(2turn); }
+  }
+  .covered .actor { z-index: 1; }
+  .covered .stage::after {
+    content: ''; position: absolute; inset: 0 0 0 45%; pointer-events: none;
+    background: linear-gradient(108deg, transparent 45%, #e9fcff85 46% 49%, transparent 50%) 0 0 / 41px 19px;
+    mask-image: repeating-linear-gradient(90deg, transparent, black 5px, transparent 29px);
+    animation: rain-fall .6s linear infinite;
+  }
+  @keyframes rain-fall { to { background-position: -41px 114px; } }
+}

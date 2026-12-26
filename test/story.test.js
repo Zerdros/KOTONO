@@ -102,8 +102,8 @@ test('Весь сюжет с нуля, все чтения введены, ош�
     assert.equal(decks(progress).kana.length, chapters.slice(0,i+1).flatMap(c=>c.pages).filter(p=>p.kana).length);
   }
   assert.equal(activeChapter(progress), -1);
-  assert.equal(progress.completed.length, 8);
-  assert.equal(decks(progress).words.length, 58);
+  assert.equal(progress.completed.length, 9);
+  assert.equal(decks(progress).words.length, 63);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -575,7 +575,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -693,7 +693,7 @@ test('Глава 13 продолжает все три встречи, восс�
       app.click();
     }
     progress=loadProgress();
-    assert.equal(activeChapter(progress),-1);
+    assert.equal(activeChapter(progress),13);
     assert.equal(storyDay(progress),9);
     assert.equal(progress.grammar.askFriend.phrase,noun+' が すき です か');
     assert.ok(progress.grammar.askFriend.help);
@@ -707,4 +707,80 @@ test('Глава 13 продолжает все три встречи, восс�
     assert.equal(loadProgress().favorite,favorite);
     assert.equal(loadProgress().grammar.askFriend.help,false);
   }
+});
+
+test('Старое сохранение, неделя в дневнике и знакомство с Хару без повторной награды', async () => {
+  const {storyDay} = await import('../src/chapter.js');
+  const old = previewProgress(13);
+  delete old.rainPage;
+  const progress = storage(old);
+  const app = screen();
+  assert.equal(progress.rainPage,0);
+  assert.equal(storyDay(progress),9);
+  chapter(app,progress,()=>{},()=>{});
+  for (let i=0;i<4;i++) app.click();
+  assert.equal(storyDay(loadProgress()),16);
+  app.click('back');
+  assert.equal(storyDay(loadProgress()),9);
+  const pages = chapters[13].pages;
+  const meet = storage(previewProgress(13,pages.findIndex(p=>p.unlock==='covered')));
+  chapter(app,meet,()=>{},()=>{});
+  assert.ok(meet.quests.includes('covered'));
+  app.click();
+  app.click();
+  assert.match(app.innerHTML,/data-haru data-pose="1"/);
+  assert.ok(meet.quests.includes('haru'));
+  const {xp,yen}=meet;
+  app.click('back');
+  app.click();
+  assert.deepEqual([loadProgress().xp,loadProgress().yen],[xp,yen]);
+  assert.equal(pages.filter(p=>p.rule).length,4);
+  const gym = storage(previewProgress(13,pages.findIndex(p=>p.unlock==='gym')));
+  chapter(app,gym,()=>{},()=>{});
+  assert.ok(gym.quests.includes('gym'));
+  gym.quests.push('rain');
+  review(app,gym)('covered');
+  assert.match(app.innerHTML,/Карточка 1 из 5/);
+});
+
+test('Карта школы, обе локации и урок ряда ра', async t => {
+  const done = previewProgress(13,chapters[13].pages.length-1);
+  done.quests.push('rain','haru','covered','gym');
+  storage(done);
+  const app = screen();
+  const stubs = {
+    document: {querySelector:()=>app,querySelectorAll:()=>[]},
+    matchMedia: ()=>({matches:true,addEventListener(){}}),
+    MutationObserver: class {observe(){}},
+    cancelAnimationFrame(){},
+    history:{state:null},
+    window:{scrollTo(){},addEventListener(){}},
+  };
+  for (const [key,value] of Object.entries(stubs)) {
+    const original = globalThis[key];
+    t.after(()=>{if(original===undefined) delete globalThis[key]; else globalThis[key]=original;});
+    globalThis[key]=value;
+  }
+  await import('../src/main.js?ra');
+  function click(key,value) {
+    assert.ok(app.innerHTML.includes('data-'+key+'="'+value+'"'),value);
+    const button={dataset:{[key]:value},closest:()=>null,hasAttribute:()=>false};
+    app.handle({target:{closest:()=>button}});
+  }
+
+  click('nav','map');
+  click('location','school');
+  click('location','gym');
+  assert.match(app.innerHTML,/data-replay="rain"/);
+  click('location','school');
+  click('location','covered');
+  assert.match(app.innerHTML,/data-rain-review/);
+  click('lesson','ra');
+  click('action','quiz');
+  for (const answer of ['ra','ri','ru','re','ro']) {
+    click('answer',answer);
+    click('action','next');
+  }
+  assert.match(app.innerHTML,/Урок завершён/);
+  assert.ok(loadProgress().completed.includes('ra'));
 });

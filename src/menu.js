@@ -1,5 +1,5 @@
 import { meeting } from './questions.js';
-import { castGroup } from './people.js';
+import { castGroup, people, portrait } from './people.js';
 import { decks } from './review.js';
 import { lessons } from './data.js';
 import { dueCards } from './memory.js';
@@ -8,8 +8,8 @@ import { chapters, activeChapter, topic } from './chapter.js';
 const friends = [
   ['Юи', 'Умеет разговорить кого угодно. Собирает обёртки от конфет и знает, в какой пекарне после трёх продают тёплые булочки.'],
   ['Мио', 'Тихая художница. Рисует пассажиров трамвая на полях тетради и мечтает сделать свою первую мангу.'],
-  ['Хару', 'После баскетбола бежит в зал автоматов. Уверен, что однажды побьёт городской рекорд в танцевальной игре.'],
-  ['Рэн', 'Носит с собой плёночный фотоаппарат. Хочет поймать в кадре последний трамвай на фоне заката над бухтой.'],
+  [people[14][0], people[14][2]],
+  [people[15][0], people[15][2]],
 ];
 
 export function gallery() {
@@ -18,13 +18,14 @@ export function gallery() {
     <h1 class="cast-title">Персонажи</h1><h2 class="cast-title">Друзья Кото</h2>
     <div class="cast">${friends.map(([name, bio], i) => `
       <article class="panel">
-        <div class="portrait" style="background-position:${i % 2 * 100}% ${i < 2 ? 0 : 100}%" role="img" aria-label="${name}"></div>
+        ${i >= 2 ? portrait(i+12) : `<div class="portrait" style="background-position:${i * 100}% 0" role="img" aria-label="${name}"></div>`}
         <h2>${name}</h2><p>${bio}</p>
       </article>`).join('')}
     </div>
     ${castGroup('Ещё трое из 1-Б',[0,1,2])}
     ${castGroup('Классный руководитель и студсовет',[6,3,4])}
-    ${castGroup('В городе',[5])}
+    ${castGroup('Семья Кото',[7,10])}
+    ${castGroup('В городе',[5,8,9,11,12,13])}
   </main>`;
 }
 

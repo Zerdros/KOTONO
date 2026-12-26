@@ -1,3 +1,4 @@
+import { rain } from './rain.js';
 import { questionPages } from './questions.js';
 import { speechPages } from './speech.js';
 import { firstDay } from './firstDay.js';
@@ -29,7 +30,7 @@ export const sentences = [
   { scene:'evening', title:'Записка для Юи', text:'Кото переписала три подсказки в свою тетрадь. の связывает слова, に указывает цель движения, а いく завершает фразу. В дневнике можно посмотреть свои ответы и ещё раз собрать предложения.', next:'Открыть карту' },
 ];
 
-const gloss = { 'か':'вопрос','はな':'цветы', 'あした':'завтра','はし':'мост','つき':'луна', 'こと':'Кото','です':'вежливо','ねこ':'кошка','すき':'нравится','が':'что нравится?','ほし':'звезда', 'やま':'гора', 'まち':'городок','うみ':'море','くも':'облако','と':'и', 'ふね':'лодка', 'かに':'краб', 'の':'связь', 'え':'рисунок', 'いけ':'пруд', 'に':'куда?', 'いく':'идти' };
+const gloss = { 'とり':'птица','はる':'весна','しろ':'белый','あお':'синий', 'か':'вопрос','はな':'цветы', 'あした':'завтра','はし':'мост','つき':'луна', 'こと':'Кото','です':'вежливо','ねこ':'кошка','すき':'нравится','が':'что нравится?','ほし':'звезда', 'やま':'гора', 'まち':'городок','うみ':'море','くも':'облако','と':'и', 'ふね':'лодка', 'かに':'краб', 'の':'связь', 'え':'рисунок', 'いけ':'пруд', 'に':'куда?', 'いく':'идти' };
 function explain(tokens) {
   let rule;
   if (tokens.at(-1)==='か') rule = (tokens.includes('の')
@@ -61,6 +62,7 @@ export const practiceSets = progress => [
   { quest:'firstDay', title:'Один класс на троих', drills:firstDay.filter(p=>p.rule) },
   { quest:'speech', title:'Две строчки о себе', drills:speechPages(progress).filter(p=>p.rule) },
   { quest:'questions', title:'Один знак в конце', drills:questionPages(progress).filter(p=>p.rule) },
+  { quest:'rain', title:'Сухая скамейка', drills:rain.filter(p=>p.rule) },
 ];
 export function mistake(p, tokens) {
   if (p.answersInOrder.includes(tokens.join(' '))) return '';
