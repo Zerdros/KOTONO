@@ -1,3 +1,4 @@
+import { speechPages } from './speech.js';
 import { firstDay } from './firstDay.js';
 import { bridge } from './bridge.js';
 import { pond } from './pond.js';
@@ -27,20 +28,28 @@ export const sentences = [
   { scene:'evening', title:'Записка для Юи', text:'Кото переписала три подсказки в свою тетрадь. の связывает слова, に указывает цель движения, а いく завершает фразу. В дневнике можно посмотреть свои ответы и ещё раз собрать предложения.', next:'Открыть карту' },
 ];
 
-const gloss = { 'やま':'гора', 'まち':'городок','うみ':'море','くも':'облако','と':'и', 'ふね':'лодка', 'かに':'краб', 'の':'связь', 'え':'рисунок', 'いけ':'пруд', 'に':'куда?', 'いく':'идти' };
+const gloss = { 'こと':'Кото','です':'вежливо','ねこ':'кошка','すき':'нравится','が':'что нравится?','ほし':'звезда', 'やま':'гора', 'まち':'городок','うみ':'море','くも':'облако','と':'и', 'ふね':'лодка', 'かに':'краб', 'の':'связь', 'え':'рисунок', 'いけ':'пруд', 'に':'куда?', 'いく':'идти' };
 export function alternative(p, word, selected) {
   if (!p.pair) return -1;
   return selected.findIndex(w => (w === 'の' && word === 'と') || (w === 'と' && word === 'の'));
 }
 export const tileCount = p => p.answersInOrder[0].split(' ').length;
-export const practiceSets = [
+export const practiceSets = progress => [
   { quest:'sentences', title:'Записка для Юи', drills:sentences.filter(p => p.rule) },
   { quest:'pond', title:'Звезда под скамейкой', drills:pond.filter(p => p.rule) },
   { quest:'bridgeTrip', title:'Кошка над мостом', drills:bridge.filter(p => p.rule) },
   { quest:'firstDay', title:'Один класс на троих', drills:firstDay.filter(p=>p.rule) },
+  { quest:'speech', title:'Две строчки о себе', drills:speechPages(progress).filter(p=>p.rule) },
 ];
 export function mistake(p, tokens) {
   if (p.answersInOrder.includes(tokens.join(' '))) return '';
+  if (p.tokens.includes('です')) {
+    if (p.tokens.includes('こと')) return 'Назови себя. Сначала имя, потом です.';
+    if (tokens.at(-1) !== 'です' || tokens.at(-2) !== 'すき') return 'Проверь конец фразы. Сначала すき, затем です.';
+    if (tokens.at(-3) !== 'が') return 'Поставь が перед すき. Оно отмечает то, что нравится.';
+    if (tokens[1] !== 'と') return 'Поставь と между двумя названиями.';
+    return 'Сверь порядок слов с рисунками. Сначала море, затем звёзды.';
+  }
   if (p.pair) {
     if (tokens.includes('の')) return 'Нужно перечислить два предмета. Нажми на と («и»), чтобы заменить の. Поставь と между названиями.';
     if (tokens[1] !== 'と') return 'Поставь と между двумя названиями.';
@@ -64,7 +73,7 @@ export function puzzle(p, selected, solved, drills) {
 }
 
 export function grammarNotes(progress) {
-  return practiceSets.map(({quest,title,drills}) => {
+  return practiceSets(progress).map(({quest,title,drills}) => {
     const entries = drills.filter(p => progress.grammar[p.rule]);
     if (!entries.length) return '';
     return `<section class="panel padded"><h2>Фразы · ${title}</h2>${entries.map(p=>

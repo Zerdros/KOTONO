@@ -1359,3 +1359,13 @@ progress::-moz-progress-bar {
 .intro-card b { display: block; color: #80375a; font-size: 23px; }
 .intro-card strong { color: #443361; }
 .kana-grid:has(> :nth-child(3):last-child), .options:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+
+.cover-11 { background: url(../assets/classroom.webp) 90% center / cover; }
+.sketches { display:flex; gap:20px; justify-content:center; padding:12px; background:#fff7db; border:2px solid var(--ink); border-radius:12px; }
+.sketches .pic { width:56px; height:56px; transform:rotate(-5deg); }
+.sketches .pic + .pic { transform:rotate(6deg); }
+.story .intro-card b { white-space:normal; overflow-wrap:anywhere; font-size:clamp(17px,4.7vw,23px); }
+.story .assembled { overflow-wrap:anywhere; }
+.keepsake { margin:0; border:2px solid var(--ink); border-radius:12px; box-shadow:0 3px var(--ink); background:#fff5d8; display:grid; align-content:center; justify-items:center; padding:14px; gap:8px; text-align:center; }
+.keepsake svg { width:min(100%,190px); background:#fffcf1; border:2px dashed #d79482; transform:rotate(-2deg); }
+.keepsake strong { color:#983b61; }

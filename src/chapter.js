@@ -1,3 +1,4 @@
+import { speechPages, speechCard, souvenir, sketches } from './speech.js';
 import { firstDay, introduction } from './firstDay.js';
 import { guests } from './people.js';
 import { bridge } from './bridge.js';
@@ -137,6 +138,7 @@ chapters.push(
   { title: 'Звезда под скамейкой', key:'pondPage', quest:'pond', lesson:'ha', pages: pond },
   { title: 'Кошка над мостом', key:'bridgePage', quest:'bridgeTrip', lesson:'ma', pages: bridge },
   { title:'Один класс на троих', key:'firstDayPage', quest:'firstDay', lesson:'ya', pages:firstDay },
+  { title:'Две строчки о себе', key:'speechPage', quest:'speech', topic:'Знакомство · Грамматика', pages:speechPages({}), personalize:speechPages },
 );
 export const topic = c => c.topic || lessons.find(l => l.id === c.lesson).title;
 const script = chapters.flatMap(c => c.pages);
@@ -176,7 +178,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   }
   const current = replay ? chapters.findIndex(c => c.quest === replay) : activeChapter(progress);
   if (current < 0) return onFinish();
-  const { key, title, lesson, quest, pages: section } = chapters[current];
+  const { key, title, lesson, quest, pages, personalize } = chapters[current];
+  const section = personalize ? personalize(progress) : pages;
   const exam = quest === 'exam';
   if (exam && !progress.exam) {
     progress.exam = { seed: Math.floor(Math.random() * 4294967296), picks: [] };
@@ -249,10 +252,14 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.prompt ? `<div class="flash"><strong lang="ja">${p.prompt}</strong></div>` : ''}
           ${exam && index === start + length - 1 ? examResult(questions,progress.exam.picks) : ''}
           ${p.found && !replay ? `<div class="folds" aria-label="Рисунок · ${p.found} из 5">${clues.map((word,i) => `<span>${i<p.found ? picture(word) : '·'}</span>`).join('')}</div>` : ''}
+          ${p.sketch ? sketches(p.sketch) : ''}
+          ${p.speech ? speechCard(progress) : ''}
+          ${p.gift ? souvenir(progress) : ''}
           ${p.guests ? guests(p.guests) : ''}
           ${p.roster ? `<div class="roster"><b>1-Б</b><span lang="ja">こと</span><span lang="ja">ゆい</span><span lang="ja">${p.together || solved ? 'みお' : '···'}</span></div>` : ''}
           ${p.intro ? introduction(progress, p.rehearse) : ''}
           ${messages}<p>${p.text}</p>
+          ${p.sample ? `<button class="listen" data-listen="${p.sample}">▶ <span lang="ja">${p.sample}</span></button>` : ''}
           ${builder}
           ${p.rule && solved ? `<button class="listen" data-listen="${selected.join('')}">▶ Послушать фразу</button>` : ''}
           ${basket.length && p.scene === 'grocery' ? `<div class="basket">Корзина · ${basket.length}/3 ${basket.map(q=>picture(q.buy)).join('')}</div>` : ''}

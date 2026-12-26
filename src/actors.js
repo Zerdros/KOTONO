@@ -48,7 +48,7 @@ const reactions = {
 };
 
 export function stage(page, solved, feedback) {
-  const duo = ['classroom','bridge','meeting','hill','return','grocery','park','library'].includes(page.scene);
+  const duo = !page.solo && ['classroom','bridge','meeting','hill','return','grocery','park','library'].includes(page.scene);
   const outdoor = (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (page.scene === 'hill' ? 2 : 3) : Number(night);

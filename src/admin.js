@@ -1,3 +1,4 @@
+import { favorites } from './firstDay.js';
 import { chapters, chapter } from './chapter.js';
 import { loadProgress } from './state.js';
 
@@ -17,7 +18,7 @@ export function previewProgress(number, page = 0) {
     progress[previous.key] = previous.pages.length - 1;
   }
   progress[chapters[number].key] = page;
-  if (chapters[number].pages[page]?.intro) progress.favorite = 0;
+  if (chapters[number].quest === 'speech' || chapters[number].pages[page]?.intro) progress.favorite = 0;
   return progress;
 }
 
@@ -41,6 +42,7 @@ export function openAdmin(app, onExit) {
         <div class="eyebrow">Глава ${i+1} · ${c.pages.length} сцен</div><h2>${c.title}</h2>
         <select aria-label="Сцена главы ${i+1}">${c.pages.map((p,j) =>
           `<option value="${j}">${j+1}. ${p.title}</option>`).join('')}</select>
+        ${c.quest === 'speech' ? `<select aria-label="Выбор Кото" data-favorite>${favorites.map(([,ru],j)=>`<option value="${j}">${ru}</option>`).join('')}</select>` : ''}
         <button class="primary" data-launch="${i}">Открыть главу ${i+1}</button></section>`).join('')}</div>`);
   }
   display(`<form class="panel padded qa-login">
@@ -74,7 +76,10 @@ export function openAdmin(app, onExit) {
     } else if (button.hasAttribute('data-launch') && !form.isConnected) {
       const n = Number(button.dataset.launch);
       const page = Number(button.parentElement.querySelector('select').value);
-      stopChapter = chapter(app, previewProgress(n,page), list, list, true);
+      const progress = previewProgress(n,page);
+      const favorite = button.parentElement.querySelector('[data-favorite]');
+      if (favorite) progress.favorite = Number(favorite.value);
+      stopChapter = chapter(app, progress, list, list, true);
       window.scrollTo(0,0);
     }
   }, options);

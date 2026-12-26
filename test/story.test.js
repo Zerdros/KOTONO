@@ -50,6 +50,7 @@ test('Весь сюжет с нуля, все чтения введены, ош�
         signs.add(page.kana);
         cards.add('k:' + page.kana);
       }
+      if (page.roster) cards.add('w:こと');
       if (page.word) cards.add('w:' + page.word);
       if (page.rule) {
         for (const token of page.tokens) assert.ok(cards.has("w:"+token) || cards.has("k:"+token));
@@ -102,7 +103,7 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 8);
-  assert.equal(decks(progress).words.length, 55);
+  assert.equal(decks(progress).words.length, 57);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -494,4 +495,64 @@ test('Отдельный урок や・ゆ・よ завершается пос�
   }
   assert.match(app.innerHTML,/Урок завершён/);
   assert.ok(loadProgress().completed.includes('ya'));
+});
+
+test('От карточки до выступления и дневника — три выбора, оба порядка, повтор без награды', async () => {
+  const { speechPages, souvenir } = await import('../src/speech.js');
+  const { grammarNotes } = await import('../src/grammar.js');
+  const { favorites } = await import('../src/firstDay.js');
+  for (const [i,[pair]] of favorites.entries()) {
+    const app = screen();
+    const progress = storage(previewProgress(10,chapters[10].pages.findIndex(p=>p.favoriteChoice)));
+    chapter(app,progress,()=>{},()=>{});
+    app.click('pick',i);
+    app.click();
+    app.click();
+    const saved = loadProgress();
+    assert.equal(activeChapter(saved),11);
+    assert.equal(saved.favorite,i);
+    const pages = speechPages(saved);
+    assert.equal(pages.length,chapters[11].pages.length);
+    chapter(app,saved,()=>{},()=>{});
+    assert.ok(app.innerHTML.includes(pair));
+    const [a,b] = pair.split('と');
+    const drills = pages.filter(p=>p.rule);
+    function solve(page,order=0) {
+      for (const token of page.answersInOrder[order].split(' ')) {
+        assert.ok(app.innerHTML.includes('data-tile="'+token+'"'));
+        app.click('tile',token);
+      }
+      app.click('build','check');
+      assert.ok(app.innerHTML.includes(page.success));
+    }
+    for (const [n,page] of pages.entries()) {
+      if (page.rule==='myLikes') {
+        app.click('pause');
+        const resumed=loadProgress();
+        assert.equal(resumed.speechPage,n);
+        chapter(app,resumed,()=>{},()=>{});
+        for (const token of [a,'が',b,'と','すき','です']) app.click('tile',token);
+        app.click('build','check');
+        assert.match(app.innerHTML,/Поставь が перед/);
+        app.click('build','reset');
+        solve(page,1);
+      } else if (page.rule) solve(page);
+      if (page.answers) app.click('pick',page.correct);
+      if (page.speech) assert.ok(app.innerHTML.includes('data-listen="ことです。'+b+'と'+a+'がすきです。"'));
+      if (page.gift) assert.ok(app.innerHTML.includes(souvenir(saved)));
+      app.click();
+    }
+    const done = loadProgress();
+    assert.equal(activeChapter(done),-1);
+    assert.ok(done.grammar.myLikes.help);
+    assert.ok(grammarNotes(done).includes(b+'と'+a+'がすきです。'));
+    assert.ok(souvenir(done).includes(['Ая','Сота','Акари'][i]));
+    const xp=done.xp, yen=done.yen;
+    chapter(app,done,()=>{},()=>{},false,'speech');
+    for (const page of drills) {solve(page);app.click();}
+    assert.equal(loadProgress().xp,xp);
+    assert.equal(loadProgress().yen,yen);
+    assert.ok(grammarNotes(loadProgress()).includes(pair+'がすきです。'));
+    assert.equal(loadProgress().favorite,i);
+  }
 });
