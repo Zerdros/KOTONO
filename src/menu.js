@@ -1,4 +1,6 @@
 import { sceneFrame } from './art.js';
+import { levelOf } from './room.js';
+import { seasonGallery } from './seasons.js';
 import { meeting } from './questions.js';
 import { castGroup, people, portrait } from './people.js';
 import { decks } from './review.js';
@@ -13,10 +15,10 @@ const friends = [
   [people[15][0], people[15][2]],
 ];
 
-export function gallery() {
+export function gallery(season='spring') {
   return `<main class="content-shell">
     <button class="back" data-menu>← Назад в меню</button>
-    <h1 class="cast-title">Персонажи</h1><h2 class="cast-title">Друзья Кото</h2>
+    <h1 class="cast-title">Персонажи</h1>${seasonGallery(season)}<h2 class="cast-title">Друзья Кото</h2>
     <div class="cast">${friends.map(([name, bio], i) => `
       <article class="panel">
         ${i >= 2 ? portrait(i+12) : `<div class="portrait" style="background-position:${i * 100}% 0" role="img" aria-label="${name}"></div>`}
@@ -40,7 +42,7 @@ export function menu(progress) {
   const action = current === -1 ? 'В город' : page ? 'Продолжить' : active ? 'Начать главу' : 'Начать историю';
   return `<main class="start">
     <header class="coast">
-      <div class="balance">Ур. ${1 + Math.floor(progress.xp / 100)} <span>★ ${progress.xp} XP</span> ¥ ${progress.yen}</div>
+      <div class="balance">Ур. ${levelOf(progress.xp)} <span>★ ${progress.xp} XP</span> ¥ ${progress.yen}</div>
       <h1>KOTONO<i>Town</i></h1>
     </header>
     <div class="dashboard">
@@ -76,7 +78,7 @@ export function menu(progress) {
         ${progress.storyDone ? `<button class="secondary" data-nav="map">Карта</button>
           <button class="secondary" data-nav="lessons">Уроки</button>
           <button class="secondary" data-nav="journal">Дневник</button>
-          <button class="secondary" data-nav="wardrobe">Гардероб</button>` : ''}
+          <button class="secondary" data-nav="room">Комната</button>` : ''}
       </nav>
     </div>
   </main>`;

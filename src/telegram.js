@@ -1,6 +1,7 @@
 // Telegram's button should perform exactly the same action as the in-game control.
 export function backTarget(root) {
   for (const selector of [
+    '.gift-shop details[open] summary', '.keepsakes details[open] summary',
     '.story details[open] summary', '.story-pager .back:not(:disabled)', '[data-mini="end"]', '[data-back]:not(:disabled)', '[data-pause]',
     '[data-exit]', '[data-review="list"]', '.location-heading .back',
     '.exercise-shell .back', '[data-menu]',

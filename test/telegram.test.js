@@ -35,7 +35,7 @@ test('WebView готов, поля обновляются, кнопка «Наз
   tg.viewportStableHeight=410;
   events.viewportChanged();
   assert.equal(css['--mini-height'],'410px');
-  for(const action of ['[data-mini="end"]','[data-back]:not(:disabled)','[data-pause]','[data-exit]']){
+  for(const action of ['.gift-shop details[open] summary','.keepsakes details[open] summary','[data-mini="end"]','[data-back]:not(:disabled)','[data-pause]','[data-exit]']){
     controls=[action,'[data-menu]'];
     update();
     back();
@@ -49,14 +49,14 @@ test('На старом клиенте доступны запуск и раск
   assert.equal(count,2);
 });
 
-test('Переход через тестовое меню к каждой сцене всех 15 глав не меняет сохранения',async()=>{
+test('Переход через тестовое меню к каждой сцене всех 16 глав не меняет сохранения',async()=>{
   globalThis.Image=class {};
   globalThis.window={scrollTo(){}};
   let writes=0;
   globalThis.localStorage={getItem:()=>null,setItem:()=>writes++};
   const {openAdmin}=await import('../src/admin.js');
   const {chapters}=await import('../src/chapter.js');
-  assert.equal(chapters.length,15);
+  assert.equal(chapters.length,16);
   const handlers=new Set();
   let select, submit;
   const input={value:'test',focus(){}};
@@ -153,4 +153,39 @@ test('Фоны комнаты, улицы и остановки сохраняю
   assert.match(stage({scene:'desk'}),/preserveAspectRatio="xMaxYMid slice"/);
   assert.match(menu(previewProgress(0)),/viewBox="0 0 768 512"/);
   assert.doesNotMatch(stage({scene:'park'}),/scenes\.webp/);
+});
+
+test('Сохранение Telegram после 15-й главы возвращает йены один раз и продолжает главу 16',async()=>{
+  const {previewProgress}=await import('../src/admin.js');
+  const {loadProgress,saveProgress,collect}=await import('../src/state.js');
+  const {activeChapter,chapters}=await import('../src/chapter.js');
+  const {stage}=await import('../src/actors.js');
+  const key='kotono-town:telegram-test:v1';
+  const old=previewProgress(15);
+  delete old.bookPage;
+  delete old.owned;
+  delete old.displayed;
+  old.unlocked=['uniform','bob','cardigan','casual','ponytail'];
+  old.yen=100;
+  old.xp=2150;
+  old.star=1;
+  const saves=new Map([[key,JSON.stringify(old)],['kotono-town:v1','web']]);
+  const storage={getItem:k=>saves.get(k),setItem:(k,v)=>saves.set(k,v)};
+  const p=loadProgress(storage);
+  assert.equal(activeChapter(p),15);
+  assert.equal(p.bookPage,0);
+  assert.equal(p.yen,390);
+  assert.equal(p.star,1);
+  assert.ok(collect(p,'lights'));
+  const html=stage(chapters[15].pages[0],false,'',p);
+  assert.match(html,/data-season-look="spring"/);
+  assert.match(html,/class="scene-frame"[^>]*preserveAspectRatio="xMidYMid slice"[\s\S]*class="decor"/);
+  p.bookPage=14;
+  assert.ok(saveProgress(p,storage));
+  const resumed=loadProgress(storage);
+  assert.equal(resumed.yen,40);
+  assert.equal(resumed.xp,2150);
+  assert.equal(resumed.bookPage,14);
+  assert.deepEqual(resumed.displayed,['lights']);
+  assert.equal(saves.get('kotono-town:v1'),'web');
 });

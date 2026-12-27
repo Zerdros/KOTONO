@@ -7,7 +7,7 @@ export const locations = {
   park: { name: 'Парк', icon: '♣', position: [22, 30], art: 'park.webp' },
   library: { name: 'Библиотека', icon: '▤', position: [18, 75], art: 'library.webp' },
   grocery: { name: 'Продукты', icon: '▥', position: [41, 77], art: 'grocery.webp' },
-  boutique: { name: 'Бутик', icon: '♧', art: 'boutique.webp', position: [73, 77] },
+  boutique: { name: 'Подарки', icon: '☆', art: 'boutique.webp', position: [73, 77] },
 };
 
 export const lessons = [
@@ -24,11 +24,12 @@ export const lessons = [
 ];
 
 export const items = [
-  { id: 'uniform', name: 'Матроска', icon: '🎀', slot: 'clothing', price: 0, color: '#253e83' },
-  { id: 'cardigan', name: 'Кардиган', icon: '🧥', slot: 'clothing', price: 80, color: '#efb0b9' },
-  { id: 'casual', name: 'Повседневный комплект', icon: '👕', slot: 'clothing', price: 120, color: '#99d6ed' },
-  { id: 'bob', name: 'Каре', icon: '✂', slot: 'hair', price: 0, color: '#2d2549' },
-  { id: 'ponytail', name: 'Хвостик', icon: '🎗', slot: 'hair', price: 90, color: '#a16b51' },
+  { id:'stars', name:'Звёзды на потолок', price:100, note:'Светятся над кроватью' },
+  { id:'candy', name:'Конфеты для Юи', price:150, note:'История в дневнике', quest:'walk', chapter:2 },
+  { id:'stamps', name:'Морские марки', price:190, note:'Украсят дневник' },
+  { id:'cat', name:'Кот на счастье', price:250, note:'На магнитофон у кровати' },
+  { id:'print', name:'Печать снимка', price:300, note:'Пятеро друзей на стене', quest:'photo', chapter:15 },
+  { id:'lights', name:'Гирлянда', price:350, note:'Тёплый свет у окна' },
 ];
 
 export const quests = [

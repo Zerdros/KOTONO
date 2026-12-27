@@ -473,21 +473,21 @@ progress::-moz-progress-bar {
   padding: 8px 12px;
 }
 
-.location-grid,.wardrobe-grid {
+.location-grid {
   display: grid;
   grid-template-columns: minmax(0,1.9fr) minmax(260px,1fr);
   gap: 20px;
   align-items: start;
 }
 
-.interior,.outfit-preview {
+.interior {
   border: 2px solid var(--ink);
   border-radius: 13px;
   box-shadow: 0 4px 0 var(--ink);
   aspect-ratio: 3/2;
 }
 
-.interior img,.outfit-preview img {
+.interior img {
   height: 100%;
   object-fit: cover;
   filter: saturate(1.2) brightness(1.05);
@@ -683,17 +683,6 @@ progress::-moz-progress-bar {
   font-size: 13px;
 }
 
-.outfit-label {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  padding: 10px;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
-  background: #fff9f3;
-  font-weight: 850;
-}
-
 .item-list {
   display: grid;
   gap: 9px;
@@ -707,18 +696,6 @@ progress::-moz-progress-bar {
   border-radius: 9px;
   padding: 9px;
   background: #fff;
-}
-
-.item-icon {
-  width: 45px;
-  height: 45px;
-  display: grid;
-  place-items: center;
-  background: var(--item-color);
-  border-radius: 7px;
-  font-size: 26px;
-  color: white;
-  flex: none;
 }
 
 .item b,.item small {
@@ -845,7 +822,7 @@ progress::-moz-progress-bar {
   .content-shell {
     padding: 16px 12px calc(100px + var(--safe-bottom));
   }
-  .location-grid,.wardrobe-grid {
+  .location-grid {
     grid-template-columns: 1fr;
     gap: 16px;
   }
@@ -1190,7 +1167,7 @@ progress::-moz-progress-bar {
 }
 .portrait { position: relative; }
 .map-scene [data-motion] { object-fit: cover; }
-.interior [data-motion], .outfit-preview [data-motion] { filter: saturate(1.2) brightness(1.05); }
+.interior [data-motion] { filter: saturate(1.2) brightness(1.05); }
 .stage {
   position: absolute;
   inset: 0;
@@ -1461,4 +1438,39 @@ progress::-moz-progress-bar {
   .map-scene [data-location="tram"] { --x: 15% !important; --y: 52% !important; }
   .map-scene [data-location="home"] { --x: 43% !important; }
   .map-scene [data-location="yui"] { --x: 78% !important; }
+}
+
+.cover-15 { background: url(../assets/library.webp) center / cover; }
+.topic-audio { display:flex; flex-wrap:wrap; gap:8px; }
+.topic-audio b { text-decoration:underline; text-underline-offset:4px; }
+.bookplate { padding:16px; text-align:center; background:#fff8df; color:#493659; }
+.bookplate b { color:#ac5d13; letter-spacing:.25em; }
+
+.gift-shop summary { cursor:pointer; font-weight:700; color:#754267; }
+.decor { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.room-view { display:grid; gap:20px; }
+.keepsakes details { border-top:1px dashed #b6a4ce; padding-top:10px; }
+.keepsakes summary { cursor:pointer; font-weight:800; }
+.keepsakes img { width:100%; max-height:190px; object-fit:cover; margin:12px 0; border-radius:8px; }
+.stamps { display:flex; gap:14px; padding:6px; }
+.stamps i { width:66px; height:52px; border:4px dotted white; outline:2px solid #ffd1cf; background:url(../assets/bridge.webp) center / cover; transform:rotate(-6deg); }
+.stamps i:nth-child(2) { background-image:url(../assets/tram.webp); transform:rotate(5deg); }
+.stamps i:last-child { background-image:url(../assets/library.webp); }
+.item button { flex-shrink:0; min-height:40px; }
+.seasons { overflow:hidden; margin:14px auto 28px; text-align:center; }
+.seasons p { font-size:14px; padding:12px; }
+.season-tabs { display:flex; justify-content:center; flex-wrap:wrap; gap:6px; padding:14px 6px; }
+.season-tabs button { font-size:14px; padding:8px 12px; }
+.season-tabs [aria-pressed=true] { background:#433563; color:white; }
+.lineup { display:flex; justify-content:center; background:linear-gradient(#ffcee1,#ffecbe); }
+.lineup[data-season-look=summer] { background:linear-gradient(#75d8ef,#cbffdd); }
+.lineup[data-season-look=autumn] { background:linear-gradient(#ff995e,#ffe2a1); }
+.lineup[data-season-look=winter] { background:linear-gradient(#9baff7,#e2faff); }
+.lineup figure { width:20%; margin:0; }
+.lineup .actor { display:block; position:static; width:100%; height:auto; max-width:none; }
+.lineup figcaption { background:#433563; color:white; padding:6px; font-weight:750; }
+@media (max-width:620px) {
+  .lineup { flex-wrap:wrap; }
+  .lineup figure { width:33.33%; }
+  .season-tabs button { font-size:12px; padding:8px; }
 }

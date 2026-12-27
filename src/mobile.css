@@ -204,3 +204,56 @@ body {
   .start .shelf button {font-size:11px}
   .start .record footer {display:none}
 }
+
+/* Chapter 16: independent picture and audio prompts. */
+.story .flash.illustration { display:flex; justify-content:center; }
+.story .flash.illustration .pic { margin:0; }
+.story .topic-audio .listen { min-height:40px; margin-block:0; padding:6px 9px; }
+@media (max-width: 1000px) {
+  .gift-shop { --available:calc(min(var(--mini-height,100dvh),100dvh) - var(--safe-top) - var(--safe-bottom)); padding-top:8px; }
+  .gift-shop .section-heading { display:flex; align-items:baseline; gap:5px; flex-wrap:wrap; justify-content:space-between; margin-bottom:8px; }
+  .gift-shop h1 { font-size:21px; }
+  .gift-shop details { font-size:12px; }
+  .gift-shop summary { padding:6px 0; }
+  .gift-shop .location-grid { grid-template-columns:minmax(0,1fr); gap:10px; }
+  .gift-shop .room-view { display:contents; }
+  .gift-shop .bedroom { width:100%; max-width:clamp(168px,calc((var(--available) - 535px) * 1.5),490px); justify-self:center; }
+  .gift-shop .keepsakes { order:1; }
+  .gift-shop .goods { padding:7px; gap:7px; }
+  .gift-shop .goods h2 { font-size:16px; }
+  .gift-shop .item-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+  .gift-shop .item { flex-direction:column; text-align:center; justify-content:space-between; padding:5px; gap:4px; font-size:13px; }
+  .gift-shop .item small { font-size:11px; }
+  .gift-shop .item button { width:100%; margin:0; min-height:38px; }
+  .season-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .season-tabs button { padding:5px 2px; min-height:42px; }
+}
+@media (max-width: 495px) {
+  .topbar { gap:3px; padding:7px 6px; }
+  .brand { font-size:22px; }
+  .stats { gap:4px; font-size:11px; }
+  .day,.yen { padding:6px 4px; }
+  .xp { min-width:0; padding:6px; }
+  .xp span { font-size:10px; gap:5px; }
+}
+@media (max-width: 365px) {
+  .brand-flower,.topbar .day {display:none}
+  .gift-shop .item { font-size:12px; }
+  .gift-shop .section-heading h1 { font-size:17px; }
+}
+@media (max-height: 820px) and (max-width: 600px) {
+  .gift-shop .goods h2 {display:none}
+  .gift-shop .item-list {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .gift-shop .item {font-size:12px;padding:3px;line-height:1.13}
+  .gift-shop .item button {font-size:11px;padding:3px}
+  .gift-shop .bedroom {max-width:clamp(152px,calc((var(--available) - 438px) * 1.5),400px)}
+}
+@media (max-height: 657px) and (max-width: 600px) {
+  .gift-shop .item small {display:none}
+  .gift-shop .goods {padding:4px}
+  .gift-shop .item {font-size:11px;gap:2px}
+  .gift-shop .bedroom {max-width:clamp(132px,calc((var(--available) - 356px) * 1.5),350px)}
+  .gift-shop .section-heading {margin-bottom:4px}
+  .gift-shop .section-heading h1 {font-size:16px}
+  .gift-shop .item button {min-height:36px}
+}

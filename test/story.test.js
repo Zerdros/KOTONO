@@ -104,6 +104,8 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 10);
+  assert.equal(progress.xp,2250);
+  assert.equal(progress.yen,1345);
   assert.equal(decks(progress).words.length, 65);
   assert.ok(menu(progress).includes('В город'));
 });
@@ -576,7 +578,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -830,8 +832,8 @@ test('24 апреля — старое сохранение, награда Рэ
   app.click();
   app.click();
   const done=loadProgress();
-  assert.equal(activeChapter(done),-1);
-  assert.equal(storyDay(done),23);
+  assert.equal(activeChapter(done),15);
+  assert.equal(storyDay(done),24);
   assert.equal(decks(done).kana.length,48);
   review(app,done)('lab');
   assert.match(app.innerHTML,/Карточка 1 из 2/);
@@ -856,7 +858,9 @@ test('Уроки совпадают с 46 базовыми знаками, чт�
 
 test('Некорректный предмет, урок и повторяющиеся номера отражений отбрасываются',()=>{
   const p=storage({...previewProgress(14),unlocked:['bad'],equipped:{hair:'uniform',clothing:'bad'},completed:['wa','bad'],reflections:[0,0,5,-1,'1',2]});
-  assert.deepEqual(p.equipped,{hair:'bob',clothing:'uniform'});
+  assert.deepEqual(p.owned,[]);
+  assert.deepEqual(p.displayed,[]);
+  assert.equal(p.equipped,undefined);
   assert.deepEqual(p.completed,['wa']);
   assert.deepEqual(p.reflections,[0,2]);
 });
@@ -878,7 +882,7 @@ test('Размеры листов персонажей и пропорции ф�
   }
 });
 
-test('Остановка, фотолаборатория и чтение を как o', async t => {
+test('Покупка в лавке, комната, остановка, фотолаборатория и чтение を как o', async t => {
   const done = previewProgress(14,chapters[14].pages.length-1);
   done.quests.push('ren','lab','tram','photo');
   storage(done);
@@ -905,6 +909,17 @@ test('Остановка, фотолаборатория и чтение を к�
 
 
   click('nav','map');
+  click('location','boutique');
+  assert.match(app.innerHTML,/Комната Кото/);
+  click('item','stars');
+  click('nav','map');
+  click('location','home');
+  assert.match(app.innerHTML,/class="decor"/);
+  click('nav','room');
+  click('item','stars');
+  assert.doesNotMatch(app.innerHTML,/class="decor"/);
+  app.handle({target:{closest:()=>({dataset:{menu:''},hasAttribute:()=>false,closest:()=>null})}});
+  click('nav','map');
   click('location','tram');
   click('location','lab');
   assert.match(app.innerHTML,/data-deck="lab"/);
@@ -917,4 +932,120 @@ test('Остановка, фотолаборатория и чтение を к�
   }
   assert.match(app.innerHTML,/Урок завершён/);
   assert.ok(loadProgress().completed.includes('wa'));
+});
+
+test('Глава 16 · старое сохранение, выходные и обе пятые звёзды', async () => {
+  const { storyDay } = await import('../src/chapter.js');
+  const pages = chapters[15].pages;
+  for (const [star,place] of ['у остановки','у фотолаборатории'].entries()) {
+    const old = {...previewProgress(15), star};
+    delete old.bookPage;
+    const progress = storage(old);
+    assert.equal(activeChapter(progress),15);
+    assert.equal(progress.bookPage,0);
+    assert.equal(storyDay(progress),24);
+    progress.bookPage = pages.findIndex(p=>p.stars);
+    saveProgress(progress);
+    const resumed = loadProgress();
+    assert.equal(storyDay(resumed),27);
+    const app = screen();
+    chapter(app,resumed,()=>{},()=>{});
+    assert.ok(app.innerHTML.includes(place));
+    resumed.bookPage = pages.length-1;
+    chapter(app,resumed,()=>{},()=>{});
+    app.click('back');
+    assert.match(app.innerHTML,/Первый читатель _+/);
+    app.click();
+    app.click();
+    assert.equal(activeChapter(loadProgress()),-1);
+    assert.equal(storyDay(loadProgress()),27);
+  }
+});
+
+test('Глава 16 · произношение は, разбор, повторение без наград', async t => {
+  const { grammarNotes } = await import('../src/grammar.js');
+  const pages = chapters[15].pages;
+  const spoken = [];
+  globalThis.SpeechSynthesisUtterance = class { constructor(text){ this.text=text; } };
+  globalThis.speechSynthesis = {cancel(){},getVoices:()=>[{lang:'ja-JP'}],speak:s=>spoken.push(s.text)};
+  t.after(()=>{delete globalThis.SpeechSynthesisUtterance; delete globalThis.speechSynthesis;});
+  const progress = storage(previewProgress(15,pages.findIndex(p=>p.compareTopic)));
+  const app = screen();
+  chapter(app,progress,()=>{},()=>{});
+  for (const phrase of ['はな','わたしはことです']) {
+    assert.ok(app.innerHTML.includes('data-listen="'+phrase+'"'));
+    app.click('listen',phrase);
+  }
+  progress.quests.push('book');
+  const initial = [progress.xp,progress.yen,progress.bookPage];
+  let finished = false;
+  chapter(app,progress,()=>{finished=true;},()=>{},false,'book');
+  for (const p of pages.filter(p=>p.rule)) {
+    if (p.rule==='bookTopic') {
+      for (const w of p.tokens) app.click('tile',w);
+      app.click('build','check');
+      assert.match(app.innerHTML,/Начни с темы/);
+      app.click('build','reset');
+    }
+    for (const w of p.answersInOrder[0].split(' ')) app.click('tile',w);
+    app.click('build','check');
+    assert.doesNotMatch(app.innerHTML,/undefined/);
+    if (p.rule==='bookLikes') app.click('listen','わたしははながすきです');
+    app.click();
+  }
+  assert.ok(finished);
+  assert.deepEqual(spoken,['はな','わたしわ、ことです','わたしわ、はながすきです']);
+  assert.deepEqual([progress.xp,progress.yen,progress.bookPage],initial);
+  const notes = grammarNotes(loadProgress());
+  assert.match(notes,/わたしははながすきです。/);
+  assert.match(notes,/data-replay="book"/);
+});
+
+test('Старая одежда компенсируется один раз, покупки не меняют опыт',async()=>{
+  const {collect} = await import('../src/state.js');
+  const p=storage({...previewProgress(15),owned:undefined,displayed:undefined,xp:2000,yen:20,unlocked:['bob','uniform','cardigan','casual','ponytail','casual','bad']});
+  assert.equal(p.yen,310);
+  assert.equal(collect(p,'print'),true);
+  assert.equal(p.yen,10);
+  assert.equal(collect(p,'cat'),false);
+  assert.equal(collect(p,'casual'),false);
+  assert.deepEqual(p.displayed,['print']);
+  assert.ok(collect(p,'print'));
+  assert.deepEqual(p.displayed,[]);
+  saveProgress(p);
+  const resumed=loadProgress();
+  assert.ok(collect(resumed,'print'));
+  assert.deepEqual(resumed.displayed,['print']);
+  assert.equal(resumed.yen,10);
+  assert.equal(resumed.xp,2000);
+});
+
+test('До знакомства нет подарка или снимка, после покупки история остаётся',async()=>{
+  const {collect} = await import('../src/state.js');
+  const {room,album} = await import('../src/room.js');
+  const p=storage({story:'home',xp:2200,yen:600});
+  assert.equal(collect(p,'candy'),false);
+  assert.equal(collect(p,'print'),false);
+  assert.doesNotMatch(album(p),/Коллекция Юи|Шестой луч/);
+  p.quests.push('walk');
+  assert.ok(collect(p,'candy'));
+  assert.equal(collect(p,'candy'),false);
+  assert.equal(p.yen,450);
+  assert.match(album(p),/Лимон пополам/);
+  assert.ok(collect(p,'stars'));
+  assert.match(room(p),/class="decor"/);
+  assert.ok(collect(p,'stars'));
+  assert.doesNotMatch(room(p),/class="decor"/);
+});
+
+test('Сезон зависит от дня истории, просмотр галереи не меняет его',async()=>{
+  const {stage} = await import('../src/actors.js');
+  const {seasonFor,seasonGallery} = await import('../src/seasons.js');
+  for(const [day,season] of [[1,'spring'],[60,'spring'],[61,'summer'],[152,'summer'],[153,'autumn'],[243,'autumn'],[244,'winter'],[334,'spring']]) {
+    assert.equal(seasonFor(day),season);
+    assert.equal((seasonGallery(season).match(/data-still/g)||[]).length,5);
+    assert.ok(stage({day,scene:'bridge',uniform:true}).includes('data-season-look="'+season+'" data-street="true"'));
+  }
+  assert.match(stage({day:244,scene:'classroom',uniform:true}),/data-street="false"/);
+  assert.match(stage(chapters[15].pages.at(-1)),/data-season-look="spring"/);
 });
