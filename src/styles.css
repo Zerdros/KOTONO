@@ -1436,3 +1436,9 @@ progress::-moz-progress-bar {
   .map-scene [data-location="home"] { --x: 43% !important; }
   .map-scene [data-location="yui"] { --x: 78% !important; }
 }
+
+.cover-15 { background: url(../assets/library.webp) center / cover; }
+.topic-audio { display:flex; flex-wrap:wrap; gap:8px; }
+.topic-audio b { text-decoration:underline; text-underline-offset:4px; }
+.bookplate { padding:16px; text-align:center; background:#fff8df; color:#493659; }
+.bookplate b { color:#ac5d13; letter-spacing:.25em; }

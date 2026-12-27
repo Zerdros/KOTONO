@@ -1,3 +1,4 @@
+import { book, bookplate } from './book.js';
 import { tram, reflection, stars } from './tram.js';
 import { rain } from './rain.js';
 import { questionPages, compareQuestions } from './questions.js';
@@ -144,6 +145,7 @@ chapters.push(
   { title:'Один знак в конце', key:'questionsPage', quest:'questions', topic:'Вопросы с か', pages:questionPages({}), personalize:questionPages },
   { title:'Сухая скамейка', key:'rainPage', quest:'rain', lesson:'ra', pages:rain },
   { title:'В окне трамвая', key:'tramPage', quest:'photo', lesson:'wa', pages:tram },
+  { title:'Чья это книга?', key:'bookPage', quest:'book', topic:'Тема высказывания · は', pages:book },
 );
 export const topic = c => c.topic || lessons.find(l => l.id === c.lesson).title;
 const script = chapters.flatMap(c => c.pages);
@@ -301,6 +303,9 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.intro ? introduction(progress, p.rehearse) : ''}
           ${messages}<p>${p.text}</p>
           ${p.compare ? compareQuestions(p) : ''}
+          ${p.illustration ? '<div class="flash">'+picture(p.illustration)+'</div>' : ''}
+          ${p.bookplate ? bookplate() : ''}
+          ${p.compareTopic ? '<div class="topic-audio"><button class="listen" data-listen="はな">▶ <span lang="ja"><b>は</b>な</span></button><button class="listen" data-listen="わたしはことです">▶ <span lang="ja">わたし<b>は</b>ことです。</span></button></div>' : ''}
           ${p.sample ? `<button class="listen" data-listen="${p.sample}">▶ <span lang="ja">${p.sample}</span></button>` : ''}
           ${builder}
           ${p.rule && solved ? `<button class="listen" data-listen="${selected.join('')}${selected.at(-1)==='か'?'？':''}">▶ Послушать фразу</button>` : ''}
@@ -338,7 +343,9 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       const voice = voices.find(v => /^ja(-|_|$)/i.test(v.lang));
       if (voices.length && !voice) return unavailable();
       synth.cancel();
-      const speech = new SpeechSynthesisUtterance(button.dataset.listen === 'を' ? 'お' : button.dataset.listen);
+      // Kana-only voices can mistake the topic marker for the start of a word.
+      const phrase = button.dataset.listen;
+      const speech = new SpeechSynthesisUtterance(phrase === 'を' ? 'お' : phrase.replace(/^わたしは/, 'わたしわ、'));
       speech.lang = 'ja-JP';
       if (voice) speech.voice = voice;
       speech.rate = 0.8;

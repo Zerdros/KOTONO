@@ -576,7 +576,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -830,8 +830,8 @@ test('24 апреля — старое сохранение, награда Рэ
   app.click();
   app.click();
   const done=loadProgress();
-  assert.equal(activeChapter(done),-1);
-  assert.equal(storyDay(done),23);
+  assert.equal(activeChapter(done),15);
+  assert.equal(storyDay(done),24);
   assert.equal(decks(done).kana.length,48);
   review(app,done)('lab');
   assert.match(app.innerHTML,/Карточка 1 из 2/);
@@ -917,4 +917,71 @@ test('Остановка, фотолаборатория и чтение を к�
   }
   assert.match(app.innerHTML,/Урок завершён/);
   assert.ok(loadProgress().completed.includes('wa'));
+});
+
+test('Глава 16 · старое сохранение, выходные и обе пятые звёзды', async () => {
+  const { storyDay } = await import('../src/chapter.js');
+  const pages = chapters[15].pages;
+  for (const [star,place] of ['у остановки','у фотолаборатории'].entries()) {
+    const old = {...previewProgress(15), star};
+    delete old.bookPage;
+    const progress = storage(old);
+    assert.equal(activeChapter(progress),15);
+    assert.equal(progress.bookPage,0);
+    assert.equal(storyDay(progress),24);
+    progress.bookPage = pages.findIndex(p=>p.stars);
+    saveProgress(progress);
+    const resumed = loadProgress();
+    assert.equal(storyDay(resumed),27);
+    const app = screen();
+    chapter(app,resumed,()=>{},()=>{});
+    assert.ok(app.innerHTML.includes(place));
+    resumed.bookPage = pages.length-1;
+    chapter(app,resumed,()=>{},()=>{});
+    app.click('back');
+    assert.match(app.innerHTML,/Первый читатель _+/);
+    app.click();
+    app.click();
+    assert.equal(activeChapter(loadProgress()),-1);
+    assert.equal(storyDay(loadProgress()),27);
+  }
+});
+
+test('Глава 16 · произношение は, разбор, повторение без наград', async t => {
+  const { grammarNotes } = await import('../src/grammar.js');
+  const pages = chapters[15].pages;
+  const spoken = [];
+  globalThis.SpeechSynthesisUtterance = class { constructor(text){ this.text=text; } };
+  globalThis.speechSynthesis = {cancel(){},getVoices:()=>[{lang:'ja-JP'}],speak:s=>spoken.push(s.text)};
+  t.after(()=>{delete globalThis.SpeechSynthesisUtterance; delete globalThis.speechSynthesis;});
+  const progress = storage(previewProgress(15,pages.findIndex(p=>p.compareTopic)));
+  const app = screen();
+  chapter(app,progress,()=>{},()=>{});
+  for (const phrase of ['はな','わたしはことです']) {
+    assert.ok(app.innerHTML.includes('data-listen="'+phrase+'"'));
+    app.click('listen',phrase);
+  }
+  progress.quests.push('book');
+  const initial = [progress.xp,progress.yen,progress.bookPage];
+  let finished = false;
+  chapter(app,progress,()=>{finished=true;},()=>{},false,'book');
+  for (const p of pages.filter(p=>p.rule)) {
+    if (p.rule==='bookTopic') {
+      for (const w of p.tokens) app.click('tile',w);
+      app.click('build','check');
+      assert.match(app.innerHTML,/Начни с темы/);
+      app.click('build','reset');
+    }
+    for (const w of p.answersInOrder[0].split(' ')) app.click('tile',w);
+    app.click('build','check');
+    assert.doesNotMatch(app.innerHTML,/undefined/);
+    if (p.rule==='bookLikes') app.click('listen','わたしははながすきです');
+    app.click();
+  }
+  assert.ok(finished);
+  assert.deepEqual(spoken,['はな','わたしわ、ことです','わたしわ、はながすきです']);
+  assert.deepEqual([progress.xp,progress.yen,progress.bookPage],initial);
+  const notes = grammarNotes(loadProgress());
+  assert.match(notes,/わたしははながすきです。/);
+  assert.match(notes,/data-replay="book"/);
 });
