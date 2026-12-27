@@ -67,6 +67,11 @@ test('Переход через тестовое меню к каждой сце
     removeEventListener(type,fn){handlers.delete(fn);},
   };
   const close=openAdmin(app,()=>{},async code=>code==='test');
+  input.value='invalid';
+  await submit({preventDefault(){}});
+  assert.equal(input.value,'');
+  assert.doesNotMatch(app.innerHTML,/data-chapter/);
+  input.value='test';
   await submit({preventDefault(){}});
   assert.match(app.innerHTML,/data-chapter/);
   form.isConnected=false;

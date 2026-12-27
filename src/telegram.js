@@ -13,12 +13,15 @@ export function backTarget(root) {
 export function connectTelegram(tg, root, style) {
   if (!tg?.platform || tg.platform === 'unknown') return;
   const supports = version => tg.isVersionAtLeast?.(version);
+  const inset = value => Number.isFinite(value) && value >= 0 && value <= 512 ? value : 0;
   function resize() {
     for (const side of ['top','right','bottom','left']) {
-      const px = (tg.safeAreaInset?.[side] || 0) + (tg.contentSafeAreaInset?.[side] || 0);
+      const px = inset(tg.safeAreaInset?.[side]) + inset(tg.contentSafeAreaInset?.[side]);
       style.setProperty('--mini-'+side, px+'px');
     }
-    if (tg.viewportStableHeight > 0) style.setProperty('--mini-height',tg.viewportStableHeight+'px');
+    const height = tg.viewportStableHeight;
+    if (Number.isFinite(height) && height > 0 && height <= 16384) style.setProperty('--mini-height',height+'px');
+    else style.removeProperty?.('--mini-height');
   }
   resize();
   tg.onEvent('viewportChanged', resize);

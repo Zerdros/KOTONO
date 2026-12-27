@@ -6,3 +6,16 @@ node_modules/
 *.log
 coverage/
 dist/
+*.pem
+*.p12
+*.pfx
+*.key
+*.jks
+*.session
+*.session-journal
+*.env
+.npmrc
+.netrc
+credentials*.json
+service-account*.json
+secrets/

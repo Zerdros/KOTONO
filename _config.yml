@@ -1,0 +1,14 @@
+# Only the static game should appear on the Pages site.
+exclude:
+  - test
+  - docs
+  - bot
+  - server.js
+  - package.json
+  - package-lock.json
+  - README.md
+  - CHANGELOG.md
+  - node_modules
+  - vendor
+  - scripts
+  - secrets

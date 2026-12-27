@@ -11,7 +11,7 @@ export function loadProgress(storage) {
     const saved = JSON.parse((storage ?? globalThis.localStorage).getItem(saveKey) || 'null');
     if (!saved || typeof saved !== 'object') return initial;
     for (const key of ['xp', 'yen', 'page', 'walkPage', 'umbrellaPage', 'eveningPage', 'groceryPage', 'libraryPage', 'sentencePage', 'pondPage', 'bridgePage', 'firstDayPage', 'speechPage', 'questionsPage', 'rainPage', 'tramPage', 'furthest']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
-    for (const key of ['completed', 'quests', 'unlocked']) if (Array.isArray(saved[key])) initial[key] = [...new Set([...initial[key], ...saved[key].filter(value => typeof value === 'string')])];
+    for (const key of ['completed', 'quests', 'unlocked']) if (Array.isArray(saved[key])) initial[key] = [...new Set([...initial[key], ...saved[key].filter(value => typeof value === 'string' && /^[a-z][a-zA-Z0-9_-]{0,47}$/.test(value))])];
     if (saved.story === 'home') {
       initial.storyDone = saved.storyDone === true;
       initial.memory = restoreMemory(saved.memory);
@@ -29,7 +29,7 @@ export function loadProgress(storage) {
       // The old paths had identical page numbers. Keep the bookmark and rewards.
       if ((initial.umbrellaPage >= 2 || initial.quests.includes('umbrella')) && !initial.quests.includes('park')) initial.quests.push('park');
       if (initial.groceryPage > 0 && !initial.quests.includes('grocery')) initial.quests.push('grocery');
-      initial.picture = saved.picture;
+      if (saved.picture === 0 || saved.picture === 1) initial.picture = saved.picture;
       if (saved.star === 0 || saved.star === 1) initial.star = saved.star;
       if (Array.isArray(saved.reflections)) initial.reflections = [...new Set(saved.reflections.filter(i=>Number.isInteger(i) && i>=0 && i<5))];
     } else {
