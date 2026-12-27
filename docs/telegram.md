@@ -28,3 +28,14 @@
 ## Справка
 
 [Настройки GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Создание бота](https://core.telegram.org/bots/tutorial) · [Telegram Mini Apps](https://core.telegram.org/bots/webapps)
+
+## Оформление бота
+
+В [BotFather](https://t.me/BotFather) выберите бота после каждой команды.
+
+- Для `/setuserpic` отправьте [аватар Кото](../bot/koto.png) как фотографию.
+- Для `/setdescription` вставьте [приветствие](../bot/welcome.txt). Оно появится в начале диалога. Если кнопка подписана иначе, замените слово «Играть» в последней строке.
+
+## Полный экран
+
+Клиенты Telegram с поддержкой Mini Apps 8.0 получают запрос полного экрана при открытии. При отказе клиента игра раскрывается до доступной высоты. Кнопка продолжения закреплена внизу экрана на телефонах. Длинные тексты и задания можно прокручивать.

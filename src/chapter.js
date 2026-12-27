@@ -274,10 +274,12 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     previousScene = p.scene;
     const choices = p.answers || p.choice;
     const builder = p.rule ? puzzle(p, selected, solved, drills) : '';
-    const buttons = (p.reflection && progress.reflections.length<5) || (p.rule && !solved) ? '' : choices && !solved
+    const pendingTask = (p.reflection && progress.reflections.length<5) || (p.rule && !solved);
+    const canAdvance = !mini && !pendingTask && !(choices && !solved);
+    const buttons = pendingTask ? '' : choices && !solved
       ? choices.map((answer, i) => `<button class="answer" data-pick="${i}">${answer}</button>`).join('')
-      : `<button class="primary" data-forward>${replay ? (p === drills.at(-1) ? 'В дневник' : 'Следующая фраза') : p.next} →</button>`;
-    app.innerHTML = `<main class="story content-shell">
+      : `<div class="next-bar"><button class="primary" data-forward>${replay ? (p === drills.at(-1) ? 'В дневник' : 'Следующая фраза') : p.next} →</button></div>`;
+    app.innerHTML = `<main class="story content-shell${canAdvance ? ' can-advance' : ''}">
       <div class="location-heading"><button class="back" data-pause>← ${preview ? 'Главы' : replay ? 'Дневник' : 'Меню'}</button><span>Глава ${current+1} · ${title}</span>
         <button class="back" data-back ${(replay ? p === drills[0] : index === start) ? 'disabled' : ''}>← Назад</button></div>
       ${preview ? `<div class="qa-status">Тест · Сцена ${index-start+1} из ${length} · Без сохранения</div>` : ''}
@@ -286,7 +288,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
         <div class="scene interior ${p.scene} ${changed ? 'arrival' : ''}">${stage(p, solved && (!exam || answer === p.correct), feedback)}${current === 1 && p.scene !== 'morning' ? petals() : ''}</div>
         <section class="panel location-panel">
           <div class="eyebrow">${time}</div><h2>${p.title}</h2>
-          ${p.kana || p.word ? `<div class="flash">${picture(p.word)}<strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}<button class="listen" data-listen="${p.kana || p.word}">▶ Послушать</button></div>` : ''}
+          ${p.kana || p.word ? `<div class="flash">${picture(p.word)}<strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}<button class="listen" aria-label="Послушать" data-listen="${p.kana || p.word}">▶ Послушать</button></div>` : ''}
           ${p.prompt ? `<div class="flash"><strong lang="ja">${p.prompt}</strong></div>` : ''}
           ${exam && index === start + length - 1 ? examResult(questions,progress.exam.picks) : ''}
           ${p.found && !replay ? `<div class="folds" aria-label="Рисунок · ${p.found} из 5">${clues.map((word,i) => `<span>${i<p.found ? picture(word) : '·'}</span>`).join('')}</div>` : ''}

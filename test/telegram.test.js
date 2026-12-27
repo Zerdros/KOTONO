@@ -83,10 +83,41 @@ test('Переход через тестовое меню к каждой сце
       click('launch',n);
       assert.ok(app.innerHTML.includes('Тест · Сцена '+(scene+1)+' из '+c.pages.length),c.title);
       assert.doesNotMatch(app.innerHTML,/undefined|NaN/);
+      const forward = app.innerHTML.includes('data-forward');
+      assert.equal(app.innerHTML.includes('can-advance'),forward);
+      assert.equal(app.innerHTML.includes('class="next-bar"'),forward);
       click('pause');
       assert.match(app.innerHTML,/data-chapter/);
     }
   }
   close();
   assert.equal(writes,0);
+});
+
+test('Telegram 8+ — полный экран, смена отступов и отказ клиента',()=>{
+  const events={}, css={}, calls=[];
+  const tg={
+    platform:'ios',isVersionAtLeast:v=>v==='8.0',
+    onEvent:(key,handler)=>{events[key]=handler;},
+    ready:()=>calls.push('ready'), expand:()=>calls.push('expand'),
+    requestFullscreen:()=>calls.push('full'),
+  };
+  const connect=()=>connectTelegram(tg,{}, {setProperty:(k,v)=>{css[k]=v;}});
+  connect();
+  assert.deepEqual(calls,['ready','full']);
+  tg.isFullscreen=true;
+  tg.safeAreaInset={top:40,bottom:25};
+  tg.contentSafeAreaInset={top:50};
+  events.fullscreenChanged();
+  assert.equal(css['--mini-top'],'90px');
+  assert.equal(css['--mini-bottom'],'25px');
+  connect();
+  events.fullscreenFailed();
+  assert.deepEqual(calls,['ready','full','ready']);
+  tg.isFullscreen=false;
+  events.fullscreenFailed();
+  assert.equal(calls.at(-1),'expand');
+  tg.requestFullscreen=()=>{throw Error('Unsupported');};
+  connect();
+  assert.equal(calls.at(-1),'expand');
 });

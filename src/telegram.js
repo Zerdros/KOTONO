@@ -23,6 +23,11 @@ export function connectTelegram(tg, root, style) {
   resize();
   tg.onEvent('viewportChanged', resize);
   if (supports('8.0')) {
+    tg.onEvent('fullscreenChanged', resize);
+    tg.onEvent('fullscreenFailed', () => {
+      if (!tg.isFullscreen) tg.expand();
+      resize();
+    });
     tg.onEvent('safeAreaChanged', resize);
     tg.onEvent('contentSafeAreaChanged', resize);
   }
@@ -35,5 +40,14 @@ export function connectTelegram(tg, root, style) {
   }
   if (supports('7.7')) tg.disableVerticalSwipes?.();
   tg.ready();
+  if (tg.isFullscreen) return;
+  if (supports('8.0') && typeof tg.requestFullscreen === 'function') {
+    try {
+      tg.requestFullscreen();
+      return;
+    } catch {
+      // Some embedded clients expose the method but reject it synchronously.
+    }
+  }
   tg.expand();
 }

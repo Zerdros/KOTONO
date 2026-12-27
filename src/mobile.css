@@ -37,3 +37,59 @@ body {
   .story .location-panel p { line-height: 1.45; }
   .story .location-panel [role=status]:empty { display:none; }
 }
+
+.next-bar button { width: 100%; }
+@media (max-width: 1000px), (pointer: coarse) {
+  /* Keep the scroll position of the document when an exercise redraws. */
+  .story.can-advance { padding-bottom: calc(100px + var(--safe-bottom)); }
+  .story .next-bar {
+    position: fixed;
+    z-index: 20;
+    bottom: 0;
+    inset-inline: 0;
+    padding: 8px calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+    background: var(--paper);
+    border-top: 2px solid var(--ink);
+  }
+  .story .next-bar button {
+    max-width: 600px;
+    margin-inline: auto;
+    min-height: 50px;
+    line-height: 1.2;
+    padding: 9px 10px;
+  }
+  .story :is(button, summary) { scroll-margin-bottom: calc(100px + var(--safe-bottom)); }
+  .story { padding-top: 8px; }
+  .story .location-heading { margin-bottom: 6px; }
+  .story > progress { display: block; margin: 6px 0 10px; height: 8px; }
+  .story .location-grid { gap: 10px; }
+  .story .qa-status { padding: 4px; font-size: 12px; }
+  .story .location-panel { gap: 7px; }
+  .story summary { padding: 6px 0; }
+}
+@media (max-width: 850px) and (orientation: portrait) {
+  .story .interior {
+    max-width: min(100%, calc(var(--mini-height,100dvh) * .44));
+  }
+  .story .flash {
+    grid-template-columns: minmax(0,1fr) 44px;
+    align-items: center;
+    font-size: 14px;
+    line-height: 1.15;
+    padding: 6px;
+  }
+  .story .flash strong { font-size: clamp(26px,8.5vw,40px); overflow-wrap: anywhere; }
+  .story .flash .pic { grid-row: 1/3; width: clamp(44px,14vw,68px); }
+  .story .flash .listen {
+    grid-column: -2/-1;
+    grid-row: 1/3;
+    width: 44px;
+    margin: 0;
+    padding: 0;
+    font-size: 0;
+  }
+  .story .flash .listen::before { content: '▶'; font-size: 19px; }
+  .story .flash strong:only-child { grid-column: 1/-1; }
+  .story .flash:has(.pic) { grid-template-columns: auto minmax(0,1fr) 44px; }
+  .story:has(.flash, .puzzle, .print-window) .interior { aspect-ratio: 2; }
+}
