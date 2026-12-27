@@ -104,6 +104,8 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 10);
+  assert.equal(progress.xp,2250);
+  assert.equal(progress.yen,1345);
   assert.equal(decks(progress).words.length, 65);
   assert.ok(menu(progress).includes('В город'));
 });
@@ -856,7 +858,9 @@ test('Уроки совпадают с 46 базовыми знаками, чт�
 
 test('Некорректный предмет, урок и повторяющиеся номера отражений отбрасываются',()=>{
   const p=storage({...previewProgress(14),unlocked:['bad'],equipped:{hair:'uniform',clothing:'bad'},completed:['wa','bad'],reflections:[0,0,5,-1,'1',2]});
-  assert.deepEqual(p.equipped,{hair:'bob',clothing:'uniform'});
+  assert.deepEqual(p.owned,[]);
+  assert.deepEqual(p.displayed,[]);
+  assert.equal(p.equipped,undefined);
   assert.deepEqual(p.completed,['wa']);
   assert.deepEqual(p.reflections,[0,2]);
 });
@@ -878,7 +882,7 @@ test('Размеры листов персонажей и пропорции ф�
   }
 });
 
-test('Остановка, фотолаборатория и чтение を как o', async t => {
+test('Покупка в лавке, комната, остановка, фотолаборатория и чтение を как o', async t => {
   const done = previewProgress(14,chapters[14].pages.length-1);
   done.quests.push('ren','lab','tram','photo');
   storage(done);
@@ -904,6 +908,17 @@ test('Остановка, фотолаборатория и чтение を к�
   }
 
 
+  click('nav','map');
+  click('location','boutique');
+  assert.match(app.innerHTML,/Комната Кото/);
+  click('item','stars');
+  click('nav','map');
+  click('location','home');
+  assert.match(app.innerHTML,/class="decor"/);
+  click('nav','room');
+  click('item','stars');
+  assert.doesNotMatch(app.innerHTML,/class="decor"/);
+  app.handle({target:{closest:()=>({dataset:{menu:''},hasAttribute:()=>false,closest:()=>null})}});
   click('nav','map');
   click('location','tram');
   click('location','lab');
@@ -984,4 +999,53 @@ test('Глава 16 · произношение は, разбор, повтор�
   const notes = grammarNotes(loadProgress());
   assert.match(notes,/わたしははながすきです。/);
   assert.match(notes,/data-replay="book"/);
+});
+
+test('Старая одежда компенсируется один раз, покупки не меняют опыт',async()=>{
+  const {collect} = await import('../src/state.js');
+  const p=storage({...previewProgress(15),owned:undefined,displayed:undefined,xp:2000,yen:20,unlocked:['bob','uniform','cardigan','casual','ponytail','casual','bad']});
+  assert.equal(p.yen,310);
+  assert.equal(collect(p,'print'),true);
+  assert.equal(p.yen,10);
+  assert.equal(collect(p,'cat'),false);
+  assert.equal(collect(p,'casual'),false);
+  assert.deepEqual(p.displayed,['print']);
+  assert.ok(collect(p,'print'));
+  assert.deepEqual(p.displayed,[]);
+  saveProgress(p);
+  const resumed=loadProgress();
+  assert.ok(collect(resumed,'print'));
+  assert.deepEqual(resumed.displayed,['print']);
+  assert.equal(resumed.yen,10);
+  assert.equal(resumed.xp,2000);
+});
+
+test('До знакомства нет подарка или снимка, после покупки история остаётся',async()=>{
+  const {collect} = await import('../src/state.js');
+  const {room,album} = await import('../src/room.js');
+  const p=storage({story:'home',xp:2200,yen:600});
+  assert.equal(collect(p,'candy'),false);
+  assert.equal(collect(p,'print'),false);
+  assert.doesNotMatch(album(p),/Коллекция Юи|Шестой луч/);
+  p.quests.push('walk');
+  assert.ok(collect(p,'candy'));
+  assert.equal(collect(p,'candy'),false);
+  assert.equal(p.yen,450);
+  assert.match(album(p),/Лимон пополам/);
+  assert.ok(collect(p,'stars'));
+  assert.match(room(p),/class="decor"/);
+  assert.ok(collect(p,'stars'));
+  assert.doesNotMatch(room(p),/class="decor"/);
+});
+
+test('Сезон зависит от дня истории, просмотр галереи не меняет его',async()=>{
+  const {stage} = await import('../src/actors.js');
+  const {seasonFor,seasonGallery} = await import('../src/seasons.js');
+  for(const [day,season] of [[1,'spring'],[60,'spring'],[61,'summer'],[152,'summer'],[153,'autumn'],[243,'autumn'],[244,'winter'],[334,'spring']]) {
+    assert.equal(seasonFor(day),season);
+    assert.equal((seasonGallery(season).match(/data-still/g)||[]).length,5);
+    assert.ok(stage({day,scene:'bridge',uniform:true}).includes('data-season-look="'+season+'" data-street="true"'));
+  }
+  assert.match(stage({day:244,scene:'classroom',uniform:true}),/data-street="false"/);
+  assert.match(stage(chapters[15].pages.at(-1)),/data-season-look="spring"/);
 });

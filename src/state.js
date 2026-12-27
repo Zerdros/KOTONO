@@ -3,7 +3,7 @@ import { favorites } from './firstDay.js';
 import { practiceSets } from './grammar.js';
 import { restoreMemory } from './memory.js';
 const saveKey = 'kotono-town:v1';
-const defaults = () => ({ story: "home", page: 0, walkPage: 0, umbrellaPage: 0, eveningPage: 0, groceryPage: 0, examPage: 0, libraryPage: 0, sentencePage: 0, pondPage: 0, bridgePage: 0, firstDayPage: 0, speechPage: 0, questionsPage: 0, rainPage: 0, tramPage: 0, bookPage: 0, reflections: [], grammar: {}, memory: {}, furthest: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], unlocked: ['uniform', 'bob'], equipped: { clothing: 'uniform', hair: 'bob' } });
+const defaults = () => ({ story: "home", page: 0, walkPage: 0, umbrellaPage: 0, eveningPage: 0, groceryPage: 0, examPage: 0, libraryPage: 0, sentencePage: 0, pondPage: 0, bridgePage: 0, firstDayPage: 0, speechPage: 0, questionsPage: 0, rainPage: 0, tramPage: 0, bookPage: 0, reflections: [], grammar: {}, memory: {}, furthest: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], owned: [], displayed: [] });
 
 export function loadProgress(storage) {
   const initial = defaults();
@@ -11,7 +11,7 @@ export function loadProgress(storage) {
     const saved = JSON.parse((storage ?? globalThis.localStorage).getItem(saveKey) || 'null');
     if (!saved || typeof saved !== 'object') return initial;
     for (const key of ['xp', 'yen', 'page', 'walkPage', 'umbrellaPage', 'eveningPage', 'groceryPage', 'libraryPage', 'sentencePage', 'pondPage', 'bridgePage', 'firstDayPage', 'speechPage', 'questionsPage', 'rainPage', 'tramPage', 'bookPage', 'furthest']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
-    for (const key of ['completed', 'quests', 'unlocked']) if (Array.isArray(saved[key])) initial[key] = [...new Set([...initial[key], ...saved[key].filter(value => typeof value === 'string')])];
+    for (const key of ['completed', 'quests', 'owned', 'displayed']) if (Array.isArray(saved[key])) initial[key] = [...new Set([...initial[key], ...saved[key].filter(value => typeof value === 'string')])];
     if (saved.story === 'home') {
       initial.storyDone = saved.storyDone === true;
       initial.memory = restoreMemory(saved.memory);
@@ -36,10 +36,14 @@ export function loadProgress(storage) {
       initial.page = 0;
     }
     initial.completed = initial.completed.filter(id=>lessons.some(l=>l.id===id));
-    initial.unlocked = initial.unlocked.filter(id=>items.some(item=>item.id===id));
-    for (const item of items) {
-      if (initial.unlocked.includes(item.id) && saved.equipped?.[item.slot]===item.id) initial.equipped[item.slot]=item.id;
+    // v1 saves contained paid outfits. The new save omits unlocked, so refund once.
+    if (!Array.isArray(saved.owned) && Array.isArray(saved.unlocked)) {
+      for (const [id, price] of Object.entries({cardigan:80, casual:120, ponytail:90})) {
+        if (saved.unlocked.includes(id)) initial.yen += price;
+      }
     }
+    initial.owned = initial.owned.filter(id=>items.some(item=>item.id===id));
+    initial.displayed = initial.displayed.filter(id=>initial.owned.includes(id));
   } catch { /* An unavailable or malformed save starts a new game. */ }
   return initial;
 }
@@ -65,12 +69,15 @@ export function finishLesson(progress, id) {
   return true;
 }
 
-export function buyOrEquip(progress, item) {
-  if (!progress.unlocked.includes(item.id)) {
+export function collect(progress, id) {
+  const item = items.find(entry=>entry.id===id);
+  if (!item || (item.quest && !progress.quests.includes(item.quest))) return false;
+  if (!progress.owned.includes(id)) {
     if (progress.yen < item.price) return false;
     progress.yen -= item.price;
-    progress.unlocked.push(item.id);
-  }
-  progress.equipped[item.slot] = item.id;
+    progress.owned.push(id);
+  } else if (id==='candy') return false;
+  if (progress.displayed.includes(id)) progress.displayed = progress.displayed.filter(key=>key!==id);
+  else progress.displayed.push(id);
   return true;
 }

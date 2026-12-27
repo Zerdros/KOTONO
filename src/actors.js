@@ -1,3 +1,5 @@
+import { seasonFor, costume } from './seasons.js';
+import { decor } from './room.js';
 // The atlas contains four poses per actor. Coordinates below are local to a cell.
 const book = 0, thinking = 1, happy = 2, surprised = 3;
 const reactions = {
@@ -47,7 +49,11 @@ const reactions = {
   'Красный зонт': happy,
 };
 
-export function stage(page, solved, feedback) {
+export function stage(page, solved, feedback, progress) {
+  const season = seasonFor(page.day);
+  const street = ['bridge','meeting','hill','return','park','town','schoolgate','tram','covered'].includes(page.scene);
+  const look = `data-season-look="${season}" data-street="${street}"`;
+  const room = progress && ['home','morning','desk','evening'].includes(page.scene) ? decor(progress) : '';
   const duo = !page.solo && ['tram','classroom','bridge','meeting','hill','return','grocery','park','library'].includes(page.scene);
   const outdoor = (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
@@ -55,8 +61,8 @@ export function stage(page, solved, feedback) {
   const backdrop = ['tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
     ? `background:url(./assets/${page.scene}.webp) center / cover`
     : `background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%`;
-  if (page.panorama) return `<div class="stage outside" style="${backdrop}"></div>`;
-  if (page.teacher) return `<div class="stage teacher" style="${backdrop}">
+  if (page.panorama) return `<div class="stage outside" ${look} style="${backdrop}"></div>`;
+  if (page.teacher) return `<div class="stage teacher" ${look} style="${backdrop}">
     <canvas class="actor" width="444" height="444" data-row="3" data-uniform="${page.teacher === 'laugh' || solved ? 3 : 2}" data-pose="0" aria-label="Кэй Акияма"></canvas></div>`;
   let koto = reactions[page.title] ?? book;
   let yui = page.title === 'Юи' ? surprised : page.title === 'До завтра, Кото!' ? happy : book;
@@ -71,14 +77,14 @@ export function stage(page, solved, feedback) {
   const mioPose = solved ? happy : feedback && page.answers ? surprised :
     {book, thinking, happy, surprised}[page.mio];
   const actor = (row, pose) => `<canvas class="actor" width="444" height="444"
-    ${page.uniform && row !== 2 ? `data-uniform="${row}"` : ''} data-pose="${pose}" data-row="${row}" aria-label="${['Кото','Юи','Мио'][row]}"></canvas>`;
-  if (page.ren) return `<div class="stage duo" style="${backdrop}">${actor(0,koto)}
+    ${(page.uniform || (season!=='spring' && street)) && row !== 2 ? `data-uniform="${row}"` : ''} data-pose="${pose}" data-row="${row}" aria-label="${['Кото','Юи','Мио'][row]}"></canvas>`;
+  if (page.ren) return `<div class="stage duo" ${look} style="${backdrop}">${actor(0,koto)}
     <canvas class="actor" width="444" height="444" data-row="1" data-ren data-pose="2" aria-label="Рэн"></canvas></div>`;
-  if (page.haru) return `<div class="stage duo" style="${backdrop}">${actor(0,koto)}
+  if (page.haru) return `<div class="stage duo" ${look} style="${backdrop}">${actor(0,koto)}
     <canvas class="actor" width="444" height="444" data-row="1" data-haru data-pose="${solved || page.haru==='smile' ? 1 : 0}" aria-label="Хару"></canvas></div>`;
   return `<div class="stage ${outdoor ? 'outside' : ''} ${page.mio ? 'trio' : duo ? 'duo' : ''}"
-    style="${backdrop}">
-    ${(page.scene === 'phone' && page.chat) || page.scene === 'atlas' ? '' : actor(0,koto)}${duo ? actor(1,yui) : ''}${page.mio ? actor(2,mioPose) : ''}</div>`;
+    ${look} style="${backdrop}">
+    ${room}${(page.scene === 'phone' && page.chat) || page.scene === 'atlas' ? '' : actor(0,koto)}${duo ? actor(1,yui) : ''}${page.mio ? actor(2,mioPose) : ''}</div>`;
 }
 
 const atlas = new Image();
@@ -118,7 +124,9 @@ const uniformEyes = [
 ];
 function drawSheet(canvas, sheet, pose, eyes, time, blink, eyelid) {
   const offset = Number(canvas.dataset.row);
-  const x = pose % 2 * 627, y = Math.floor(pose/2) * 627;
+  const seasonal = costume(canvas,sheet,pose);
+  const x = seasonal ? 0 : pose % 2 * 627, y = seasonal ? 0 : Math.floor(pose/2) * 627;
+  if (seasonal) sheet = seasonal;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0,0,444,444);
   ctx.save();

@@ -285,7 +285,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       ${preview ? `<div class="qa-status">Тест · Сцена ${index-start+1} из ${length} · Без сохранения</div>` : ''}
       <progress value="${replay ? drills.indexOf(p)+1 : index - start + 1}" max="${replay ? drills.length : length}" aria-label="Прогресс главы"></progress>
       <div class="location-grid">
-        <div class="scene interior ${p.scene} ${changed ? 'arrival' : ''}">${stage(p, solved && (!exam || answer === p.correct), feedback)}${current === 1 && p.scene !== 'morning' ? petals() : ''}</div>
+        <div class="scene interior ${p.scene} ${changed ? 'arrival' : ''}">${stage(p, solved && (!exam || answer === p.correct), feedback, progress)}${current === 1 && p.scene !== 'morning' ? petals() : ''}</div>
         <section class="panel location-panel">
           <div class="eyebrow">${time}</div><h2>${p.title}</h2>
           ${p.kana || p.word ? `<div class="flash">${picture(p.word)}<strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}<button class="listen" data-listen="${p.kana || p.word}">▶ Послушать</button></div>` : ''}

@@ -177,7 +177,8 @@ function animate(now) {
 
 export function syncMotion() {
   cancelAnimationFrame(frame);
-  layers = [...document.querySelectorAll('.actor')];
+  layers = [...document.querySelectorAll('.actor:not([data-still])')];
+  document.querySelectorAll('.actor[data-still]').forEach(canvas=>paintStill(canvas, el=>drawActor(el,0,()=>0,eyelid)));
   // Background tabs may defer the first animation frame indefinitely.
   layers.forEach(canvas => paintStill(canvas, layer =>
     paint(layer, reduced.matches ? 0 : performance.now() / 1000)));
