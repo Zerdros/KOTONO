@@ -2,7 +2,7 @@ import { items, lessons } from './data.js';
 import { favorites } from './firstDay.js';
 import { practiceSets } from './grammar.js';
 import { restoreMemory } from './memory.js';
-const saveKey = 'kotono-town:v1';
+const saveKey = 'kotono-town:telegram-test:v1';
 const defaults = () => ({ story: "home", page: 0, walkPage: 0, umbrellaPage: 0, eveningPage: 0, groceryPage: 0, examPage: 0, libraryPage: 0, sentencePage: 0, pondPage: 0, bridgePage: 0, firstDayPage: 0, speechPage: 0, questionsPage: 0, rainPage: 0, tramPage: 0, reflections: [], grammar: {}, memory: {}, furthest: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], unlocked: ['uniform', 'bob'], equipped: { clothing: 'uniform', hair: 'bob' } });
 
 export function loadProgress(storage) {

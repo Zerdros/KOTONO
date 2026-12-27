@@ -51,6 +51,7 @@ export function menu(progress) {
           <button class="primary" data-play>▶　${action}</button>
         </div>
       </section>
+      <button class="qa-link" data-admin>Проверить главы 1–${chapters.length} →</button>
       <section class="panel record">
         <h2>Мой прогресс</h2><small>Проценты показывают, сколько сюжета пройдено.</small>
         ${chapters.map(({title: name, key, pages}, i) => {
@@ -71,7 +72,6 @@ export function menu(progress) {
           <button class="secondary" data-nav="journal">Дневник</button>
           <button class="secondary" data-nav="wardrobe">Гардероб</button>` : ''}
       </nav>
-      <button class="qa-link" data-admin>Режим администратора</button>
     </div>
   </main>`;
 }

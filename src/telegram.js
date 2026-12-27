@@ -1,0 +1,39 @@
+// Telegram's button should perform exactly the same action as the in-game control.
+export function backTarget(root) {
+  for (const selector of [
+    '[data-mini="end"]', '[data-back]:not(:disabled)', '[data-pause]',
+    '[data-exit]', '[data-review="list"]', '.location-heading .back',
+    '.exercise-shell .back', '[data-menu]',
+  ]) {
+    const button = root.querySelector(selector);
+    if (button) return button;
+  }
+}
+
+export function connectTelegram(tg, root, style) {
+  if (!tg?.platform || tg.platform === 'unknown') return;
+  const supports = version => tg.isVersionAtLeast?.(version);
+  function resize() {
+    for (const side of ['top','right','bottom','left']) {
+      const px = (tg.safeAreaInset?.[side] || 0) + (tg.contentSafeAreaInset?.[side] || 0);
+      style.setProperty('--mini-'+side, px+'px');
+    }
+    if (tg.viewportStableHeight > 0) style.setProperty('--mini-height',tg.viewportStableHeight+'px');
+  }
+  resize();
+  tg.onEvent('viewportChanged', resize);
+  if (supports('8.0')) {
+    tg.onEvent('safeAreaChanged', resize);
+    tg.onEvent('contentSafeAreaChanged', resize);
+  }
+  if (supports('6.1') && tg.BackButton) {
+    const back = tg.BackButton;
+    const sync = () => backTarget(root) ? back.show() : back.hide();
+    back.onClick(()=>backTarget(root)?.click());
+    new MutationObserver(sync).observe(root,{childList:true});
+    sync();
+  }
+  if (supports('7.7')) tg.disableVerticalSwipes?.();
+  tg.ready();
+  tg.expand();
+}

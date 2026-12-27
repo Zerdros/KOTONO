@@ -22,7 +22,7 @@ export function previewProgress(number, page = 0) {
   return progress;
 }
 
-export function openAdmin(app, onExit) {
+export function openAdmin(app, onExit, verify = checkCode) {
   let stopChapter;
   const controller = new AbortController();
   const options = { signal: controller.signal };
@@ -35,16 +35,24 @@ export function openAdmin(app, onExit) {
       <button class="back" data-exit>← Выйти в меню</button>${content}</main>`;
     window.scrollTo(0,0);
   }
+  let selected = 0;
   function list() {
-    display(`<div class="section-heading"><div class="eyebrow">Режим администратора</div>
-      <h1>Проверка глав</h1><p>Тестовые ответы, награды и переходы не меняют сохранение игрока.</p></div>
-      <div class="qa-grid">${chapters.map((c,i) => `<section class="panel padded">
-        <div class="eyebrow">Глава ${i+1} · ${c.pages.length} сцен</div><h2>${c.title}</h2>
-        <select aria-label="Сцена главы ${i+1}">${c.pages.map((p,j) =>
-          `<option value="${j}">${j+1}. ${p.title}</option>`).join('')}</select>
-        ${c.personalize ? `<select aria-label="Выбор Кото" data-favorite>${favorites.map(([,ru],j)=>`<option value="${j}">${ru}</option>`).join('')}</select>` : ''}
-        <button class="primary" data-launch="${i}">Открыть главу ${i+1}</button></section>`).join('')}</div>`);
+    const c = chapters[selected];
+    display(`<div class="section-heading"><div class="eyebrow">Тест · Без сохранения</div>
+      <h1>Проверка глав</h1><p>Можно начать с любой сцены. Ответы и награды не меняют прогресс игры.</p></div>
+      <section class="panel padded chapter-picker">
+        <label>Глава<select data-chapter>${chapters.map((entry,i)=>
+          `<option value="${i}" ${i===selected?'selected':''}>${i+1}. ${entry.title}</option>`).join('')}</select></label>
+        <label>Сцена<select data-scene>${c.pages.map((p,j)=>
+          `<option value="${j}">${j+1}. ${p.title}</option>`).join('')}</select></label>
+        ${c.personalize ? `<label>Выбор Кото<select data-favorite>${favorites.map(([,ru],j)=>`<option value="${j}">${ru}</option>`).join('')}</select></label>` : ''}
+        <button class="primary" data-launch="${selected}">Открыть главу ${selected+1} →</button></section>`);
   }
+  app.addEventListener('change', event => {
+    if (!event.target.matches('[data-chapter]')) return;
+    selected = Number(event.target.value);
+    list();
+  }, options);
   display(`<form class="panel padded qa-login">
     <h1>Режим администратора</h1><label for="access-code">Временный пароль для проверки глав</label>
     <input id="access-code" type="password" inputmode="numeric" autocomplete="off" required maxlength="6">
@@ -58,7 +66,7 @@ export function openAdmin(app, onExit) {
       form.querySelector('[role=alert]').textContent = 'Для входа открой игру через localhost или HTTPS.';
       return;
     }
-    const ok = await checkCode(input.value);
+    const ok = await verify(input.value);
     if (!form.isConnected) return;
     input.value = '';
     if (ok) list();
@@ -75,7 +83,7 @@ export function openAdmin(app, onExit) {
       onExit();
     } else if (button.hasAttribute('data-launch') && !form.isConnected) {
       const n = Number(button.dataset.launch);
-      const page = Number(button.parentElement.querySelector('select').value);
+      const page = Number(button.parentElement.querySelector('[data-scene]').value);
       const progress = previewProgress(n,page);
       const favorite = button.parentElement.querySelector('[data-favorite]');
       if (favorite) progress.favorite = Number(favorite.value);

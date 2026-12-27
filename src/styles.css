@@ -1248,9 +1248,10 @@ progress::-moz-progress-bar {
 .qa-login { width: min(100%,440px); margin: 8vh auto; }
 .qa-login h1 { font-size: 24px; }
 .qa-login [role=alert] { color: #a93255; }
-.qa-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit,minmax(min(295px,100%),1fr)); }
+.chapter-picker { width:min(100%,520px); margin:auto; }
+.chapter-picker label { display:grid; gap:6px; min-width:0; }
 .qa input, .qa select { width: 100%; min-width: 0; padding: 10px; font: inherit; border: 2px solid var(--ink); color: var(--ink); background: white; border-radius: 9px; }
-.qa-grid .panel { grid-template-columns: minmax(0,1fr); align-content: end; }
+.chapter-picker { grid-template-columns: minmax(0,1fr); }
 .qa-status { font-weight: 700; font-size: 14px; padding: 8px; text-align: center; border-radius: 8px; background: #ffe2a2; margin-bottom: 12px; }
 .exam-result { display: grid; gap: 6px; padding: 14px; background: #e6f4fd; border-radius: 10px; }
 .story .atlas .stage::before { display: none; }
