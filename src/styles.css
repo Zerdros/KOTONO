@@ -1087,7 +1087,7 @@ progress::-moz-progress-bar {
   gap: 20px;
 }
 .journey { display: grid; grid-template-columns: 37% 1fr; overflow: hidden; }
-.cover { background: url(../assets/scenes.webp) 12% top / auto 200%; border-right: 2px solid; }
+.cover { position:relative; overflow:hidden; border-right: 2px solid; }
 .cover-1 { background: url(../assets/coast.webp) 98% center / cover; }
 .cover-2 { background: url(../assets/park.webp) 90% center / cover; }
 .chapter-info, .record { padding: clamp(14px,2vw,24px); display: grid; gap: 10px; align-content: center; }
@@ -1194,9 +1194,34 @@ progress::-moz-progress-bar {
 .stage {
   position: absolute;
   inset: 0;
-  background: url(../assets/scenes.webp) no-repeat;
-  background-size: 200% 200%;
+  isolation: isolate;
+  background: center / cover no-repeat;
 }
+.scene-frame {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  pointer-events:none;
+}
+.stage .scene-frame { z-index:-1; }
+.phone .stage { background-position: 79% 83%; }
+.park .stage { background-position: 72% 54%; }
+.checkout .stage { background-position: 28% 78%; }
+.kitchen .stage { background-position: 65% 70%; }
+.gym .stage { background-position: 47% 65%; }
+.tram .stage { background-position: 35% center; }
+.covered .stage { background-position: 28% 60%; }
+.story .atlas .stage::before,
+.story .atlas .stage::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:inherit;
+}
+.story .atlas .stage::before { filter:blur(12px) brightness(.66); }
+.story .atlas .stage::after { background-size:contain; }
 .actor {
   image-rendering: pixelated;
   position: absolute;
@@ -1212,7 +1237,7 @@ progress::-moz-progress-bar {
 .duo .actor[data-row="1"] { left: auto; right: -3%; }
 @media (prefers-reduced-motion: no-preference) {
   .arrival .stage { animation: appear .35s ease-out; }
-  .stage:not(.outside)::before {
+  .stage:not(.outside):not(.atlas .stage)::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -1242,7 +1267,7 @@ progress::-moz-progress-bar {
 }
 .chapter-meter progress { margin: 0; }
 .pic.symbol { background: #d7f0ff; padding: 3px; }
-.cover-5 { background: url(../assets/phone.webp) 31% bottom / auto 142%; }
+.cover-5 { background: url(../assets/phone.webp) 65% bottom / cover no-repeat; }
 .cover-6 { background: url(../assets/library.webp) 76% center / cover; }
 .qa-link { grid-column: 1/-1; justify-self: center; padding: 10px 15px; color: #594971; background: transparent; border: 0; text-decoration: underline; }
 .qa-login { width: min(100%,440px); margin: 8vh auto; }
@@ -1254,7 +1279,7 @@ progress::-moz-progress-bar {
 .chapter-picker { grid-template-columns: minmax(0,1fr); }
 .qa-status { font-weight: 700; font-size: 14px; padding: 8px; text-align: center; border-radius: 8px; background: #ffe2a2; margin-bottom: 12px; }
 .exam-result { display: grid; gap: 6px; padding: 14px; background: #e6f4fd; border-radius: 10px; }
-.story .atlas .stage::before { display: none; }
+
 @media (max-width: 600px) {
   .map-scene [data-location="library"] { --y: 85% !important; }
   .map-scene [data-location="grocery"] { --y: 80% !important; --x: 47% !important; }

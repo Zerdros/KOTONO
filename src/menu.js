@@ -1,3 +1,4 @@
+import { sceneFrame } from './art.js';
 import { meeting } from './questions.js';
 import { castGroup, people, portrait } from './people.js';
 import { decks } from './review.js';
@@ -44,7 +45,7 @@ export function menu(progress) {
     </header>
     <div class="dashboard">
       <section class="panel journey">
-        <div class="cover cover-${active}" ${chapters[active].quest==='questions' ? `style="background:url(./assets/${meeting(progress).scene}.webp) center / cover"` : ''} aria-hidden="true"></div>
+        <div class="cover cover-${active}" ${chapters[active].quest==='questions' ? `style="background:url(./assets/${meeting(progress).scene}.webp) center / cover"` : ''} aria-hidden="true">${active===0 ? sceneFrame(0) : ''}</div>
         <div class="chapter-info">
           <div class="eyebrow">Глава ${String(active+1).padStart(2,'0')} · ${current === -1 ? 'Пройдена' : topic(chapters[active])}</div>
           <h2>${title}</h2>

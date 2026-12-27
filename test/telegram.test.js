@@ -137,3 +137,20 @@ test('Системная кнопка сначала закрывает тетр
   }
   assert.equal(backTarget(root),undefined);
 });
+
+test('Фоны комнаты, улицы и остановки сохраняют пропорции одного кадра', async () => {
+  const {stage} = await import('../src/actors.js');
+  const {menu} = await import('../src/menu.js');
+  const {previewProgress} = await import('../src/admin.js');
+  const cases = [
+    ['home',0,0], ['evening',768,0], ['hill',0,512], ['meeting',768,512],
+  ];
+  for (const [scene,x,y] of cases) {
+    const html = stage({scene});
+    assert.ok(html.includes(`viewBox="${x} ${y} 768 512"`),scene);
+    assert.match(html,/preserveAspectRatio="xMidYMid slice"/);
+  }
+  assert.match(stage({scene:'desk'}),/preserveAspectRatio="xMaxYMid slice"/);
+  assert.match(menu(previewProgress(0)),/viewBox="0 0 768 512"/);
+  assert.doesNotMatch(stage({scene:'park'}),/scenes\.webp/);
+});

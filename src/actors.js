@@ -1,3 +1,4 @@
+import { sceneFrame } from './art.js';
 // The atlas contains four poses per actor. Coordinates below are local to a cell.
 const book = 0, thinking = 1, happy = 2, surprised = 3;
 const reactions = {
@@ -52,11 +53,11 @@ export function stage(page, solved, feedback) {
   const outdoor = (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (page.scene === 'hill' ? 2 : 3) : Number(night);
-  const backdrop = ['tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
-    ? `background:url(./assets/${page.scene}.webp) center / cover`
-    : `background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%`;
-  if (page.panorama) return `<div class="stage outside" style="${backdrop}"></div>`;
-  if (page.teacher) return `<div class="stage teacher" style="${backdrop}">
+  const separate = ['tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene);
+  const style = separate ? `style="background-image:url(./assets/${page.scene}.webp)"` : '';
+  const frame = separate ? '' : sceneFrame(background, page.scene==='desk' ? 'xMaxYMid' : 'xMidYMid');
+  if (page.panorama) return `<div class="stage outside" ${style}>${frame}</div>`;
+  if (page.teacher) return `<div class="stage teacher" ${style}>${frame}
     <canvas class="actor" width="444" height="444" data-row="3" data-uniform="${page.teacher === 'laugh' || solved ? 3 : 2}" data-pose="0" aria-label="Кэй Акияма"></canvas></div>`;
   let koto = reactions[page.title] ?? book;
   let yui = page.title === 'Юи' ? surprised : page.title === 'До завтра, Кото!' ? happy : book;
@@ -72,12 +73,12 @@ export function stage(page, solved, feedback) {
     {book, thinking, happy, surprised}[page.mio];
   const actor = (row, pose) => `<canvas class="actor" width="444" height="444"
     ${page.uniform && row !== 2 ? `data-uniform="${row}"` : ''} data-pose="${pose}" data-row="${row}" aria-label="${['Кото','Юи','Мио'][row]}"></canvas>`;
-  if (page.ren) return `<div class="stage duo" style="${backdrop}">${actor(0,koto)}
+  if (page.ren) return `<div class="stage duo" ${style}>${frame}${actor(0,koto)}
     <canvas class="actor" width="444" height="444" data-row="1" data-ren data-pose="2" aria-label="Рэн"></canvas></div>`;
-  if (page.haru) return `<div class="stage duo" style="${backdrop}">${actor(0,koto)}
+  if (page.haru) return `<div class="stage duo" ${style}>${frame}${actor(0,koto)}
     <canvas class="actor" width="444" height="444" data-row="1" data-haru data-pose="${solved || page.haru==='smile' ? 1 : 0}" aria-label="Хару"></canvas></div>`;
   return `<div class="stage ${outdoor ? 'outside' : ''} ${page.mio ? 'trio' : duo ? 'duo' : ''}"
-    style="${backdrop}">
+    ${style}>${frame}
     ${(page.scene === 'phone' && page.chat) || page.scene === 'atlas' ? '' : actor(0,koto)}${duo ? actor(1,yui) : ''}${page.mio ? actor(2,mioPose) : ''}</div>`;
 }
 

@@ -62,3 +62,13 @@ export function petals() {
   return `<div class="bloom" aria-hidden="true">${Array.from({length: 17}, (_,i) =>
     `<i style="left:${(i * 37) % 100}%;animation-delay:-${i * 1.73}s;animation-duration:${5 + i % 5}s"></i>`).join('')}</div>`;
 }
+
+// scenes.webp is a 2×2 sheet. Crop a single cell before scaling to the
+// viewport, even when the answer panel leaves only a narrow strip of space.
+export function sceneFrame(cell, focus='xMidYMid') {
+  const x = (cell % 2) * 768;
+  const y = Math.floor(cell / 2) * 512;
+  return `<svg class="scene-frame" viewBox="${x} ${y} 768 512" preserveAspectRatio="${focus} slice" aria-hidden="true">
+    <image href="./assets/scenes.webp" width="1536" height="1024"/>
+  </svg>`;
+}

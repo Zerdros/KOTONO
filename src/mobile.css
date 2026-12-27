@@ -173,8 +173,8 @@ body {
     padding-bottom:calc(8px + var(--safe-bottom));
     display:flex;flex-direction:column;
   }
-  .start .coast {flex:1;min-height:110px;max-height:42dvh;height:auto}
-  .start .coast h1 {font-size:clamp(34px,calc(var(--room) * .067),64px);margin-top:14px}
+  .start .coast {flex:1;min-height:110px;max-height:42dvh;height:auto;background-position:86% center}
+  .start .coast h1 {font-size:clamp(32px,min(11vw,calc(var(--room) * .067)),64px);justify-self:start;margin:14px 0 0 6%}
   .start .balance {font-size:11px;top:3px;padding:3px 8px}
   .start .dashboard {gap:clamp(7px,calc(var(--room) * .017),14px); margin-top:-12px}
   .start .chapter-info,.start .record {padding:9px;gap:5px}
