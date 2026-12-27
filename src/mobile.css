@@ -40,25 +40,6 @@ body {
 
 .next-bar button { width: 100%; }
 @media (max-width: 1000px), (pointer: coarse) {
-  /* Keep the scroll position of the document when an exercise redraws. */
-  .story.can-advance { padding-bottom: calc(100px + var(--safe-bottom)); }
-  .story .next-bar {
-    position: fixed;
-    z-index: 20;
-    bottom: 0;
-    inset-inline: 0;
-    padding: 8px calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
-    background: var(--paper);
-    border-top: 2px solid var(--ink);
-  }
-  .story .next-bar button {
-    max-width: 600px;
-    margin-inline: auto;
-    min-height: 50px;
-    line-height: 1.2;
-    padding: 9px 10px;
-  }
-  .story :is(button, summary) { scroll-margin-bottom: calc(100px + var(--safe-bottom)); }
   .story { padding-top: 8px; }
   .story .location-heading { margin-bottom: 6px; }
   .story > progress { display: block; margin: 6px 0 10px; height: 8px; }
@@ -68,9 +49,7 @@ body {
   .story summary { padding: 6px 0; }
 }
 @media (max-width: 850px) and (orientation: portrait) {
-  .story .interior {
-    max-width: min(100%, calc(var(--mini-height,100dvh) * .44));
-  }
+
   .story .flash {
     grid-template-columns: minmax(0,1fr) 44px;
     align-items: center;
@@ -91,5 +70,137 @@ body {
   .story .flash .listen::before { content: '▶'; font-size: 19px; }
   .story .flash strong:only-child { grid-column: 1/-1; }
   .story .flash:has(.pic) { grid-template-columns: auto minmax(0,1fr) 44px; }
-  .story:has(.flash, .puzzle, .print-window) .interior { aspect-ratio: 2; }
+
+}
+.picks {display:grid; gap:9px}
+.story [hidden] {display:none!important}
+@media (max-width:1000px), (pointer:coarse) {
+  .story.content-shell {
+    --fit: yes;
+    display:flex; flex-direction:column;
+    height:calc(min(var(--mini-height,100dvh),100dvh) - var(--safe-top) - var(--safe-bottom));
+    padding:5px 10px 9px;
+  }
+  .story > :not(.location-grid) {flex:none}
+  .story .location-heading {margin:0;gap:4px}
+  .story .location-heading span {font-size:12px;line-height:1.15}
+  .story .qa-status {padding:2px;margin:3px 0 0;font-size:11px}
+  .story > progress {height:6px;margin:6px 0}
+  .story .location-grid {display:flex;flex-direction:column;flex:1;min-height:0;gap:8px;align-items:stretch}
+  .story .interior {flex:1 1 0;min-height:92px;max-width:none;box-sizing:border-box;width:100%;aspect-ratio:auto}
+  .story .location-panel {flex:none;padding:10px;font-size:15px;line-height:1.25;gap:7px;overflow-wrap:anywhere}
+  .story .location-panel p {line-height:1.35}
+  .story .location-panel h2 {font-size:20px;line-height:1.1}
+  .story .eyebrow {font-size:10px;letter-spacing:.04em}
+  .story .actor {max-height:100%}
+  .story .trio .actor {object-fit:contain; height:100%}
+  .story .next-bar button {min-height:46px}
+  .story .location-panel > details:not([open]) summary {padding:2px;font-size:13px;text-align:center}
+  .story .picks:not(.wide-picks) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .story .picks:not(.wide-picks) > :nth-child(3):last-child {grid-column:1/-1}
+  .story .picks .answer {align-items:center;font-size:16px;line-height:1.15;padding:6px;min-width:0}
+  .story .wide-picks .answer {font-size:14px}
+  .story .puzzle {gap:6px}
+  .story .puzzle button {padding:4px}
+  .story .slots,.story .bank {gap:5px}
+  .story .slots,.story .assembled {min-height:48px;padding:4px}
+  .story .tile {min-width:36px;font-size:17px}
+  .story .guests .portrait {width:48px}
+  .story .guests {font-size:14px;gap:5px}
+  .story .print-window {padding-top:3%}
+  .story .solution .pic {width:70px}
+  .story .location-panel > [role]:empty {display:none}
+  .story-pager {display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px}
+  .story-pager button {padding:5px 10px;min-height:38px;min-width:44px}
+  .story.dense .location-panel {gap:5px;padding:7px 9px;font-size:14px}
+  .story.dense .location-panel p {line-height:1.26}
+  .story.dense .location-panel h2 {font-size:17px}
+  .story.dense .picks {gap:6px}
+  .story.dense .location-panel button {min-height:38px;padding-block:4px}
+  .story.dense .puzzle {gap:5px}
+  .story.dense .puzzle small {font-size:11px}
+  .story.dense .slots > span {width:27px}
+  .story.dense .tile {padding:3px;font-size:16px}
+  .story.dense .location-panel > .listen {margin:0 auto}
+  .story .location-panel details[open] {
+    position:fixed;inset:calc(var(--safe-top) + 10px) calc(var(--safe-right) + 10px) calc(var(--safe-bottom) + 10px) calc(var(--safe-left) + 10px);
+    z-index:40; background:var(--paper);padding:12px; border:2px solid var(--ink);border-radius:14px;
+    box-shadow:0 0 0 100vmax #15132d88;
+  }
+  .story details[open] summary {font-weight:bold;cursor:pointer}
+  .story details[open] summary::after {content:' ×';float:right}
+  .story .exam-result {gap:3px;padding:5px;font-size:13px}
+  .story .exam-result > div {line-height:1.25}
+}
+@media (orientation:landscape) and (max-height:550px) {
+  .story.content-shell .location-grid {--reserve:side;display:grid;grid-template-columns:1fr 1.65fr;grid-template-rows:minmax(0,1fr);align-items:stretch}
+  .story .location-panel {align-content:center}
+  .story .interior {height:100%}
+  .story .location-panel .flash {display:flex;align-items:center;justify-content:center;gap:6px;padding:3px}
+  .story .flash strong {font-size:25px}
+  .story .flash .pic {width:42px}
+  .story .flash .listen {font-size:11px;margin:0;padding:4px}
+}
+@media (max-width:1000px), (pointer:coarse) {
+  .story .location-heading:has(.story-pager) > span {display:none}
+  .story .story-pager {grid-column:2;grid-row:1;gap:3px;justify-content:center}
+  .story .story-pager button {padding:3px 5px;min-width:32px;min-height:36px;font-size:12px}
+  .story .story-pager span {font-size:11px;white-space:nowrap}
+  .story.dense .puzzle .tools {display:contents}
+  .story.dense .puzzle {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .story.dense .puzzle > :not(.tools,button) {grid-column:1/-1}
+  .story.dense .puzzle .tools button, .story.dense [data-build=check] {font-size:12px;padding:3px 1px}
+  .story.dense .puzzle > small:first-child {display:none}
+  .story.dense .intro-card {padding:8px;gap:5px}
+  .story.dense .intro-card b {font-size:16px}
+  .story.dense .guests .portrait {width:40px}
+  .story.dense .guests small {font-size:11px}
+  .story.dense .exam-result {gap:2px}
+  .story.dense .exam-result h3 {margin:0;font-size:14px}
+}
+
+.meter-controls {display:none}
+@media (max-width:1000px), (pointer:coarse) {
+  .story .book-pages {display:flex;align-items:center;justify-content:space-between}
+  .story .book-pages {margin-top:5px}
+  .story .book-pages button {min-width:44px}
+  .story .location-panel > details[open] .pic {width:28px;height:28px;margin:2px 6px 2px 0}
+}
+@media(max-width:800px) and (orientation:portrait) {
+  .start {
+    --room:calc(min(var(--mini-height,100dvh),100dvh) - var(--safe-top) - var(--safe-bottom));
+    min-height:calc(var(--room) + var(--safe-bottom));
+    padding-bottom:calc(8px + var(--safe-bottom));
+    display:flex;flex-direction:column;
+  }
+  .start .coast {flex:1;min-height:110px;max-height:42dvh;height:auto}
+  .start .coast h1 {font-size:clamp(34px,calc(var(--room) * .067),64px);margin-top:14px}
+  .start .balance {font-size:11px;top:3px;padding:3px 8px}
+  .start .dashboard {gap:clamp(7px,calc(var(--room) * .017),14px); margin-top:-12px}
+  .start .chapter-info,.start .record {padding:9px;gap:5px}
+  .start .chapter-info h2 {font-size:18px}
+  .start .chapter-info .primary {margin:0;padding:5px;font-size:14px}
+  .start .chapter-info .eyebrow {font-size:10px}
+  .start .qa-link {padding:5px;min-height:42px}
+  .start .record > h2,.start .record > small,.start .record .chapter-meter:not(.current-meter) {display:none}
+  .meter-controls {display:flex;align-items:center;justify-content:space-between;font-size:13px}
+  .meter-controls button {background:#fff1d2;border:2px solid;border-radius:8px;font-size:21px;width:42px;height:34px}
+  .start .record footer {font-size:12px;padding-top:4px}
+  .start .shelf {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .start .shelf button {font-size:12px;min-height:40px;padding:3px;overflow-wrap:anywhere}
+  .start .shelf button:nth-child(7) {grid-column:1/-1}
+  .qa .section-heading h1 {font-size:24px}
+  .qa.content-shell {padding:6px 10px 8px}
+  .qa .section-heading {margin:5px 0;font-size:13px}
+  .qa .chapter-picker {gap:8px;padding:9px}
+}
+@media(max-height:650px) and (orientation:portrait) {
+  .start .dashboard {gap:7px}
+  .start .shelf {grid-template-columns:repeat(12,minmax(0,1fr))}
+  .start .shelf button:nth-child(-n+3) {grid-column:span 4}
+  .start .shelf button:nth-child(n+4) {grid-column:span 3}
+  .start .coast {min-height:94px}
+  .start .record,.start .chapter-info {gap:3px;padding:6px}
+  .start .shelf button {font-size:11px}
+  .start .record footer {display:none}
 }

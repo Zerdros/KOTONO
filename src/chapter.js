@@ -1,3 +1,4 @@
+import { fitStory } from './fit.js';
 import { tram, reflection, stars } from './tram.js';
 import { rain } from './rain.js';
 import { questionPages, compareQuestions } from './questions.js';
@@ -277,7 +278,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     const pendingTask = (p.reflection && progress.reflections.length<5) || (p.rule && !solved);
     const canAdvance = !mini && !pendingTask && !(choices && !solved);
     const buttons = pendingTask ? '' : choices && !solved
-      ? choices.map((answer, i) => `<button class="answer" data-pick="${i}">${answer}</button>`).join('')
+      ? `<div class="picks ${choices.some(a=>a.length>9)?'wide-picks':''}">${choices.map((answer, i) => `<button class="answer" data-pick="${i}">${answer}</button>`).join('')}</div>`
       : `<div class="next-bar"><button class="primary" data-forward>${replay ? (p === drills.at(-1) ? 'В дневник' : 'Следующая фраза') : p.next} →</button></div>`;
     app.innerHTML = `<main class="story content-shell${canAdvance ? ' can-advance' : ''}">
       <div class="location-heading"><button class="back" data-pause>← ${preview ? 'Главы' : replay ? 'Дневник' : 'Меню'}</button><span>Глава ${current+1} · ${title}</span>
@@ -322,6 +323,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
         '<button class="primary" data-mini="flip">Показать ответ</button>'}
         <button class="back" data-mini="end">К истории</button>`;
     }
+    fitStory(app.firstElementChild,!!(selected.length || missed || (p.reflection && progress.reflections.length)));
   }
   function handle(event) {
     const button = event.target.closest('button');

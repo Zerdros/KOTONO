@@ -121,3 +121,14 @@ test('Telegram 8+ — полный экран, смена отступов и о
   connect();
   assert.equal(calls.at(-1),'expand');
 });
+
+test('Системная кнопка сначала закрывает тетрадь и возвращает к предыдущей части сцены',async()=>{
+  const {backTarget}=await import('../src/telegram.js');
+  const controls=new Set(['.story details[open] summary','.story-pager .back:not(:disabled)','[data-back]:not(:disabled)']);
+  const root={querySelector:s=>controls.has(s)?s:null};
+  for (const selector of controls) {
+    assert.equal(backTarget(root),selector);
+    controls.delete(selector);
+  }
+  assert.equal(backTarget(root),undefined);
+});

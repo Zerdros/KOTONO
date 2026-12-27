@@ -237,6 +237,15 @@ app.addEventListener('click', event => {
     return reviewAction(button.dataset.deck);
   }
   const data = button.dataset;
+  if (data.meter) {
+    const meters = [...app.querySelectorAll('.chapter-meter')];
+    const current = meters.findIndex(el=>el.classList.contains('current-meter'));
+    const index = (meters.length + current + Number(data.meter)) % meters.length;
+    meters[current].classList.remove('current-meter');
+    meters[index].classList.add('current-meter');
+    app.querySelector('.meter-controls span').textContent=index+1;
+    return;
+  }
   if ('notes' in data) {
     const { words, kana } = decks(progress);
     app.innerHTML = `<main class="content-shell exercise-shell">

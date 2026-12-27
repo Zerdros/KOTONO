@@ -53,12 +53,17 @@ export function menu(progress) {
       </section>
       <button class="qa-link" data-admin>Проверить главы 1–${chapters.length} →</button>
       <section class="panel record">
+        <div class="meter-controls">
+          <button data-meter="-1" aria-label="Предыдущая глава">‹</button>
+          <b>Мой прогресс · <span>${active+1}</span> / ${chapters.length}</b>
+          <button data-meter="1" aria-label="Следующая глава">›</button>
+        </div>
         <h2>Мой прогресс</h2><small>Проценты показывают, сколько сюжета пройдено.</small>
         ${chapters.map(({title: name, key, pages}, i) => {
           const index = progress[key], length = pages.length;
           const done = current === -1 || current > i;
           const value = done ? 100 : Math.min(99, Math.floor(100 * index / (length - 1)));
-          return `<div class="chapter-meter"><span>${name}</span>
+          return `<div class="chapter-meter${i===active ? ' current-meter' : ''}"><span>${name}</span>
             <progress value="${value}" max="100" aria-label="Глава ${i+1}"></progress><b>${value}%</b></div>`;
         }).join('')}
         <footer>Знаки <b>${learned.kana.length}</b> Слова <b>${learned.words.length}</b> Уроки <b>${progress.completed.length}/${lessons.length}</b></footer>
