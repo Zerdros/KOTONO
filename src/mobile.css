@@ -268,3 +268,10 @@ body {
   .story .twin-books i { width:52px; height:62px }
   .story .twin-books { padding:5px }
 }
+@media (max-width: 720px) {
+  .story .parcel-photos {margin:5px auto}
+  .story .snapshot {max-width:min(260px,36dvh)}
+  .story .picnic-order button {padding:6px;min-height:38px;font-size:14px}
+  .story .picks:has(.umbrella-pick) {grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .story .picks .umbrella-pick {padding:2px;height:58px}
+}

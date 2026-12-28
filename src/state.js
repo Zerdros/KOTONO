@@ -3,14 +3,14 @@ import { favorites } from './firstDay.js';
 import { practiceSets } from './grammar.js';
 import { restoreMemory } from './memory.js';
 const saveKey = 'kotono-town:telegram-test:v1';
-const defaults = () => ({ story: "home", page: 0, walkPage: 0, umbrellaPage: 0, eveningPage: 0, groceryPage: 0, examPage: 0, libraryPage: 0, sentencePage: 0, pondPage: 0, bridgePage: 0, firstDayPage: 0, speechPage: 0, questionsPage: 0, rainPage: 0, tramPage: 0, bookPage: 0, mayPage: 0, lunchPage: 0, printsPage: 0, coversPage: 0, reflections: [], grammar: {}, memory: {}, furthest: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], owned: [], displayed: [] });
+const defaults = () => ({ story: "home", page: 0, walkPage: 0, umbrellaPage: 0, eveningPage: 0, groceryPage: 0, examPage: 0, libraryPage: 0, sentencePage: 0, pondPage: 0, bridgePage: 0, firstDayPage: 0, speechPage: 0, questionsPage: 0, rainPage: 0, tramPage: 0, bookPage: 0, mayPage: 0, lunchPage: 0, printsPage: 0, coversPage: 0, milkPage: 0, parcelPage: 0, picnicPage: 0, picnicStep: 0, roofStep: 0, reflections: [], grammar: {}, memory: {}, furthest: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], owned: [], displayed: [] });
 
 export function loadProgress(storage) {
   const initial = defaults();
   try {
     const saved = JSON.parse((storage ?? globalThis.localStorage).getItem(saveKey) || 'null');
     if (!saved || typeof saved !== 'object') return initial;
-    for (const key of ['xp', 'yen', 'page', 'walkPage', 'umbrellaPage', 'eveningPage', 'groceryPage', 'libraryPage', 'sentencePage', 'pondPage', 'bridgePage', 'firstDayPage', 'speechPage', 'questionsPage', 'rainPage', 'tramPage', 'bookPage', 'lunchPage', 'printsPage', 'coversPage', 'furthest']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
+    for (const key of ['xp', 'yen', 'page', 'walkPage', 'umbrellaPage', 'eveningPage', 'groceryPage', 'libraryPage', 'sentencePage', 'pondPage', 'bridgePage', 'firstDayPage', 'speechPage', 'questionsPage', 'rainPage', 'tramPage', 'bookPage', 'lunchPage', 'printsPage', 'coversPage', 'milkPage', 'parcelPage', 'picnicPage', 'furthest']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
     for (const key of ['completed', 'quests', 'owned', 'displayed']) if (Array.isArray(saved[key])) initial[key] = [...new Set([...initial[key], ...saved[key].filter(value => typeof value === 'string' && /^[a-z][a-zA-Z0-9_-]{0,47}$/.test(value))])];
     if (saved.story === 'home') {
       initial.storyDone = saved.storyDone === true;
@@ -31,12 +31,20 @@ export function loadProgress(storage) {
           /^[kw]:[ぁ-ん]+$/u.test(id) ? Number.isInteger(v) && v>=0 && v<4 :
           /^may[A-Za-z]+$/.test(id) && typeof v==='boolean'));
         initial.may={seed:saved.may.seed,first,bun:saved.may.bun===1?1:0};
+        if (saved.may.listening) initial.may.listening=Object.fromEntries(
+          Object.entries(saved.may.listening).filter(([id,v])=>/^k:[ぁ-ん]$/u.test(id) && ['heard','text'].includes(v)));
         if (Number.isSafeInteger(saved.mayPage) && saved.mayPage>=0) initial.mayPage=saved.mayPage;
       }
       // The old paths had identical page numbers. Keep the bookmark and rewards.
       if ((initial.umbrellaPage >= 2 || initial.quests.includes('umbrella')) && !initial.quests.includes('park')) initial.quests.push('park');
       if (initial.groceryPage > 0 && !initial.quests.includes('grocery')) initial.quests.push('grocery');
       if (saved.picture === 0 || saved.picture === 1) initial.picture = saved.picture;
+      if (Number.isInteger(saved.roofStep) && saved.roofStep>=0 && saved.roofStep<=4) initial.roofStep=saved.roofStep;
+      if (Number.isInteger(saved.picnicStep) && saved.picnicStep>=0 && saved.picnicStep<=4) initial.picnicStep=saved.picnicStep;
+      if (typeof saved.helpedHaru==='boolean') initial.helpedHaru=saved.helpedHaru;
+      if (typeof saved.mathBreak === 'boolean') initial.mathBreak = saved.mathBreak;
+      if (typeof saved.pudding === 'boolean') initial.pudding = saved.pudding;
+      if (typeof saved.drops === 'boolean') initial.drops = saved.drops;
       if (typeof saved.sharedPage === 'boolean') initial.sharedPage = saved.sharedPage;
       if (typeof saved.walkWithMio === 'boolean') initial.walkWithMio = saved.walkWithMio;
       if (saved.star === 0 || saved.star === 1) initial.star = saved.star;
