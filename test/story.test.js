@@ -111,10 +111,10 @@ test('Весь сюжет с нуля, все чтения введены, ош�
     assert.equal(decks(progress).kana.length, chapters.slice(0,i+1).flatMap(c=>c.pages).filter(p=>p.kana).length);
   }
   assert.equal(activeChapter(progress), -1);
-  assert.equal(progress.completed.length, 13);
-  assert.equal(progress.xp,2800);
-  assert.equal(progress.yen,1635);
-  assert.equal(decks(progress).words.length, 80);
+  assert.equal(progress.completed.length, 14);
+  assert.equal(progress.xp,2950);
+  assert.equal(progress.yen,1715);
+  assert.equal(decks(progress).words.length, 83);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -587,7 +587,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -1313,5 +1313,36 @@ test('30 мая · обе благодарности, личная страни�
     assert.equal(decks(resumed).kana.filter(([k])=>k==='で').length,1);
     review(app,resumed)('covers');
     assert.match(app.innerHTML,/Карточка 1 из 4/);
+  }
+});
+
+test('6 июня · обе покупки, метка навеса, сохранение и повторение у Гэна',()=>{
+  const {pages}=chapters[20];
+  assert.ok(pages.every(p=>p.day===66 && p.time.startsWith('6 июня')));
+  assert.equal(pages.map(p=>p.kana).join(''),'ばびぶべぼ');
+  assert.equal(pages.filter(p=>p.rule).length,5);
+  for(const option of [0,1]){
+    const old=previewProgress(20),app=screen();
+    delete old.milkPage;
+    old.picture=1;
+    const player=storage(old);
+    assert.equal(player.milkPage,0);
+    player.milkPage=pages.findIndex(p=>p.puddingChoice);
+    chapter(app,player,()=>{},()=>{});
+    app.click('pick',option);
+    app.click('pause');
+    const resumed=loadProgress();
+    assert.equal(resumed.pudding,Boolean(option));
+    chapter(app,resumed,()=>{},()=>{});
+    assert.ok(app.innerHTML.includes(option?'ложку':'Монетки'));
+    app.click('pause');
+    resumed.milkPage=pages.findIndex(p=>p.duckChoice);
+    chapter(app,resumed,()=>{},()=>{});
+    app.click('pick',1-option);
+    app.click('pause');
+    const done=loadProgress();
+    assert.deepEqual([done.drops,done.picture,done.yen],[!option,1,120]);
+    review(app,done)('milk');
+    assert.match(app.innerHTML,/Карточка 1 из 3/);
   }
 });

@@ -1,3 +1,4 @@
+import { milk } from './milk.js';
 import { covers } from './covers.js';
 import { prints } from './prints.js';
 import { lunch } from './lunch.js';
@@ -158,6 +159,7 @@ chapters.push({title:mayTitle,key:'mayPage',quest:'may',topic:'Контроль�
 chapters.push({title:'Чужой обед',key:'lunchPage',quest:'lunch',lesson:'ga',pages:lunch});
 chapters.push({title:'Фотография с закрытыми глазами',key:'printsPage',quest:'prints',lesson:'za',pages:prints});
 chapters.push({title:'Две похожие тетради',key:'coversPage',quest:'covers',lesson:'da',pages:covers});
+chapters.push({title:'За молоком',key:'milkPage',quest:'milk',lesson:'ba',pages:milk});
 const script = chapters.flatMap(c => c.pages);
 const vocabulary = new Map(script.filter(p => p.word).map(p=>['w:'+p.word,p]));
 // The map points to the next scene, even when two chapters share a day.
@@ -260,7 +262,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   let solved = false;
   function show() {
     const base = questions[index - start];
-    const p = base.detour && progress.walkWithMio ? {...base,...base.detour} : base.shared && progress.sharedPage ? {...base,...base.shared} : base;
+    const p = base.detour && progress.walkWithMio ? {...base,...base.detour} : base.shared && progress.sharedPage ? {...base,...base.shared} : base.pudding && progress.pudding ? {...base,...base.pudding} : base;
     if (!replay && p.meet && finishQuest(progress, 'mio', 30, 25)) {
       feedback = 'Новое знакомство · Мио · +30 XP · +25 ¥';
       persist();
@@ -311,7 +313,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     const choices = p.answers || p.choice || p.envelope;
     const builder = p.rule ? puzzle(p, selected, solved, drills) : '';
     const buttons = (p.reflection && progress.reflections.length<5) || (p.rule && !solved) ? '' : choices && !solved
-      ? choices.map((answer, i) => `<button class="answer" data-pick="${i}">${answer}</button>`).join('')
+      ? choices.map((answer, i) => `<button class="answer${p.rack?' umbrella-pick':''}" data-pick="${i}">${p.rack ? ('<span class="sticker-name">'+answer+'</span>'+(i===3?'<i class="book-fish"></i>':['★','☂','♫','','☾'][i])) : answer}</button>`).join('')
       : `<button class="primary" data-forward>${replay ? (p === drills.at(-1) ? 'В дневник' : 'Следующая фраза') : p.next} →</button>`;
     app.innerHTML = `<main class="story content-shell">
       <div class="location-heading"><button class="back" data-pause>← ${preview ? 'Главы' : replay ? 'Дневник' : 'Меню'}</button><span>Глава ${current+1} · ${title}</span>
@@ -328,6 +330,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.drop ? '<div class="bridge-print" role="img" aria-label="Красный мост в капле воды"></div>' : ''}
           ${p.retryScene && missed && !solved ? '<div class="print-recap"><div class="bridge-print"></div><span>«Ух ты!» <button class="listen" data-listen="すごい">▶ すごい！</button></span><i class="paper-mail"></i><span>«Хорошая идея» <button class="listen" data-listen="いいね">▶ いいね。</button></span></div>' : ''}
           ${p.envelope ? '<div class="paper-mail">'+(solved ? p.envelope[p.correct] : '？')+'</div>' : ''}
+          ${p.milk ? '<div class="carton" role="img" aria-label="Пачка молока"></div>' : ''}
+          ${p.duck ? '<div class="duck-map">⌂ · · · '+(progress.drops?'☂ ':'')+'<span>Утка · Навес Гэна</span></div>' : ''}
           ${p.covers ? '<div class="twin-books" role="img" aria-label="Слева рыбка, справа звезда"><i><span class="book-fish"></span></i><i>★</i></div>' : ''}
           ${p.handover ? '<div class="twin-books" role="img" aria-label="Передача тетради"><i>'+(p.word?'★':'<span class="book-fish"></span>')+'</i> → 🤲</div>' : ''}
           ${p.bento ? '<div class="lunch-boxes" role="img" aria-label="Две одинаковые коробки с синими резинками"><i></i><i></i></div>' : ''}
@@ -357,7 +361,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${basket.length && p.scene === 'grocery' ? `<div class="basket">Корзина · ${basket.length}/3 ${basket.map(q=>picture(q.buy)).join('')}</div>` : ''}
           ${reviewCount ? `<small>${p.pause}</small><button class="secondary" data-mini="begin">Повторить · ${reviewCount}</button>` : ''}
           <div role="status">${feedback}</div><div role="alert">${warning}</div>
-          ${may && p.answers && !solved ? `<div class="may-options ${p.kind==='Слова'?'words':''}" ${p.hear?'lang="ja"':''}>${buttons}</div>` : buttons}
+          ${may && p.answers && !solved ? `<div class="may-options ${p.kind==='Слова'?'words':''}" ${p.hear?'lang="ja"':''}>${buttons}</div>` : p.rack && !solved ? `<div class="umbrella-rack">${buttons}</div>` : buttons}
           ${notes ? `<details><summary>Моя тетрадь</summary><p>${notes}</p></details>` : ''}
         </section>
       </div></main>`;
@@ -534,6 +538,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       progress.may.bun=Number(button.dataset.pick);
       section[index-start+1]=maySection(progress)[index-start+1];
     }
+    else if (p.puddingChoice) progress.pudding = button.dataset.pick === '1';
+    else if (p.duckChoice) progress.drops = button.dataset.pick === '1';
     else if (p.shareChoice) progress.sharedPage = button.dataset.pick === '1';
     else if (p.lampChoice) progress.walkWithMio = button.dataset.pick === '1';
     else if (p.favoriteChoice) progress.favorite = Number(button.dataset.pick);
@@ -547,7 +553,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     index++;
     progress[key] = index - start;
     progress.furthest = Math.max(progress.furthest, index);
-    feedback = p.choice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice && !p.shareChoice ? reply : '';
+    feedback = p.choice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice && !p.shareChoice && !p.puddingChoice && !p.duckChoice ? reply : '';
     if (script[index].scene === 'park' && finishQuest(progress, 'park')) feedback = 'На карте открыт парк.';
     solved = false;
     persist();
