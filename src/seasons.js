@@ -35,9 +35,9 @@ export function costume(canvas, sheet, pose) {
   const {seasonLook='spring',street} = canvas.closest('[data-season-look]')?.dataset || {};
   const d=canvas.dataset;
   const who = d.haru!=null ? 3 : d.ren!=null ? 4 : d.uniform!=null ? Number(d.uniform) : 2;
-  if (Number(d.row)===3 || (seasonLook==='spring' && who!==0)) return null;
+  const teacher = Number(d.row)===3;
   const winter = seasonLook==='winter' && street==='true';
-  const key = [who,pose,seasonLook,winter].join(':');
+  const key = teacher ? 'teacher:'+pose : [who,pose,seasonLook,winter].join(':');
   if (cache.has(key)) return cache.get(key);
   const cell = document.createElement('canvas');
   cell.width=cell.height=627;
@@ -45,18 +45,24 @@ export function costume(canvas, sheet, pose) {
   ctx.drawImage(sheet,pose%2*627,Math.floor(pose/2)*627,627,627,0,0,627,627);
   const image=ctx.getImageData(0,0,627,627);
   const px=image.data;
-  const [cx,cy] = necks[who][who===2||who===3 ? pose : 0];
+  const [cx,cy] = teacher ? [0,0] : necks[who][who===2||who===3 ? pose : 0];
   const summer = seasonLook==='summer';
   const tint = (summer?linen:winter?ice:wool)[who];
   for(let y=0;y<627;y++) for(let x=0;x<627;x++){
     const i=4*(627*y+x);
-    if(!px[i+3]) continue;
+    // Remove the translucent matte before tinting, once per cached cell.
+    // Keep fine ink like glasses intact. Do not recolour the teacher.
+    if (px[i+3]<132) { px[i+3]=0; continue; }
+    px[i+3]=255;
+    if (teacher) continue;
     const r=px[i],g=px[i+1],b=px[i+2];
     // Match Koto's school portrait to her indigo bob and violet eyes.
     if(who===0 && y<315 && r<156 && g<105 && b>=g-6 && r-g<58) {
       px[i]=r*.78; px[i+1]=g*.94; px[i+2]=Math.min(190,b*1.46+8);
     }
     if(seasonLook==='spring' || y<(who===2 ? cy-8 : cy-32)) continue;
+    // The open book in Mio's reading pose shares the pale uniform colours.
+    if (who===2 && pose===1 && y>399 && x>358-(y-399)*.40 && y>492-.16*x) continue;
     // Extend Haru's short sleeves over the exposed forearms in cold weather.
     if(who===3 && !summer && r>132 && r-g>27 && b>65 && g-b<75 &&
        (pose===0 ? (y>442 && x<144 || y>512 && x>402) : (x<193 && y>143 || x>475 && y>412))) {
@@ -73,7 +79,7 @@ export function costume(canvas, sheet, pose) {
     for(let k=0;k<3;k++) px[i+k]=tint[k]*shade;
   }
   ctx.putImageData(image,0,0);
-  if(winter) {
+  if(winter && !teacher) {
     ctx.translate(cx,cy);
     ctx.scale(1.16,1);
     ctx.lineJoin='round';

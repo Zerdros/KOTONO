@@ -1168,3 +1168,25 @@ test('3 мая · обе звезды, первая ошибка, подсказ
     assert.equal(loadProgress().yen,170);
   }
 });
+
+test('Контуры Юи и Кото · зазоры между прядями прозрачны, глаза и воротник целы',async()=>{
+  const {cleanOutline}=await import('../src/actors.js');
+  for(const row of [0,1]){
+    const pixels=new Uint8ClampedArray(444*444*4);
+    const offset=(x,y)=>(y*444+x)*4;
+    const gaps=row ? [[112,247],[312,201],[381,155]] : [[76,205],[333,166],[191,254]];
+    const highlights=[[212,164],[220,301]];
+    for(const [x,y] of [...gaps,...highlights]){
+      for(let v=-7;v<=7;v++)for(let u=-7;u<=7;u++){
+        const frame=Math.max(Math.abs(u),Math.abs(v))===7;
+        pixels.set(frame?[28,21,40,241]:[171,178,192,238],offset(x+u,y+v));
+      }
+    }
+    cleanOutline(pixels,row);
+    for(const [x,y] of gaps){
+      assert.equal(pixels[offset(x,y)+3],0);
+      assert.equal(pixels[offset(x-7,y)+3],255);
+    }
+    for(const [x,y] of highlights)assert.equal(pixels[offset(x,y)+3],255);
+  }
+});

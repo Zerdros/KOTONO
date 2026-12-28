@@ -22,7 +22,7 @@ const faces = {
   ],
 };
 
-function eyelid(ctx, points, skin, amount) {
+export function eyelid(ctx, points, skin, amount, actor = false) {
   const x = points.filter((_, i) => i % 2 === 0);
   const y = points.filter((_, i) => i % 2 === 1);
   const left = Math.min(...x), right = Math.max(...x);
@@ -35,11 +35,16 @@ function eyelid(ctx, points, skin, amount) {
   const mid = (left + right) / 2;
   const edge = top + height * (.08 + .58 * amount);
   const bend = height * (amount * .65 - .4);
+  if (actor) {
+    ctx.translate(mid, edge);
+    ctx.transform(1,-.12,0,1,0,0);
+    ctx.translate(-mid,-edge);
+  }
   // Upper and lower lids meet on one curve; keep the lashes on the moving edge.
   ctx.fillStyle = skin;
   ctx.beginPath();
-  ctx.moveTo(left, top);
-  ctx.lineTo(right, top);
+  ctx.moveTo(left, top - height);
+  ctx.lineTo(right, top - height);
   ctx.lineTo(right, edge);
   ctx.quadraticCurveTo(mid, edge + bend, left, edge);
   ctx.fill();
@@ -47,8 +52,8 @@ function eyelid(ctx, points, skin, amount) {
   ctx.beginPath();
   ctx.moveTo(left, bottom - 1);
   ctx.quadraticCurveTo(mid, bottom + bend - 1, right, bottom - 1);
-  ctx.lineTo(right, top + height);
-  ctx.lineTo(left, top + height);
+  ctx.lineTo(right, top + 2 * height);
+  ctx.lineTo(left, top + 2 * height);
   ctx.fill();
   ctx.strokeStyle = '#29182e';
   ctx.lineWidth = Math.max(2, height * .13);
@@ -59,7 +64,7 @@ function eyelid(ctx, points, skin, amount) {
   ctx.restore();
 }
 
-function blink(time, offset) {
+export function blink(time, offset) {
   const cycle = (time + 1.57 * offset + 2.2) % (3.85 + offset * .39);
   if (cycle >= .24) return 0;
   const fraction = Math.min(1, cycle / .075, (.24 - cycle) / .12);

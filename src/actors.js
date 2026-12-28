@@ -99,7 +99,6 @@ const cache = new Map();
 const mio = new Image();
 const uniforms = new Image();
 const classmates = new Image();
-const classmateEyes = [[[211,157,243,191],[280,149,319,183]],[],[[248,160,278,188],[320,149,360,182]]];
 function sprite(canvas) {
   if (canvas.dataset.haru != null || canvas.dataset.ren != null) {
     if (!classmates.src) classmates.src = './assets/classmates.webp';
@@ -115,42 +114,64 @@ function sprite(canvas) {
   return mio;
 }
 
-// Eye rectangles in each 627px cell stay inside the glasses.
+// Pose-specific contours follow the original lashes, below the eyebrows.
+// Coordinates are local to each atlas cell. A smiling pose already has shut eyes.
+const kotoEyes = [
+  ['#fcd9b3', [174,163,193,148,204,144,223,144,233,154,231,186,222,193,189,190,177,181], [268,150,277,137,292,134,309,138,308,157,296,181,275,183]],
+  ['#fcd9b3', [174,165,193,153,214,151,233,156,230,187,218,194,188,189,176,181], [268,150,284,137,298,136,309,140,304,169,294,181,272,183]],
+  null,
+  ['#fcd9b3', [174,165,186,150,204,139,220,140,235,151,231,189,221,194,190,193,176,181], [268,145,279,132,292,129,306,137,306,158,294,184,270,186]],
+];
+const yuiEyes = [
+  ['#fdd7b2', [121,174,132,157,147,155,162,165,165,193,158,202,136,201,122,188], [193,155,206,141,222,139,245,148,250,156,240,182,219,192,201,187]],
+  ['#fdd7b2', [121,175,131,160,145,158,162,165,164,197,138,200,122,189], [192,152,212,141,228,142,250,147,243,173,228,189,198,188]],
+  null,
+  ['#fdd7b2', [120,172,130,151,144,146,160,156,165,188,155,201,132,195], [191,148,205,133,227,132,249,147,248,165,232,187,205,187]],
+];
 const mioEyes = [
-  [[276,214,318,262],[382,195,410,242]],
-  [[292,242,331,280],[378,245,404,281]],
-  [],
-  [[278,201,323,252],[379,185,407,233]],
+  ['#fccba4', [263,238,275,213,298,200,318,202,330,217,321,258,292,267,273,255], [380,205,394,185,414,185,429,201,417,234,390,245,380,227]],
+  ['#fccba4', [275,251,289,230,312,226,338,237,325,267,305,283,281,278], [376,263,387,243,407,235,421,243,400,281,377,289]],
+  null,
+  ['#fccba4', [266,225,282,199,305,191,326,202,325,241,309,256,284,251,268,241], [373,191,388,174,407,172,419,188,414,228,384,237]],
 ];
 const uniformEyes = [
-  [[265,177,308,220],[370,176,405,217]],
-  [[209,193,248,237],[298,169,342,214]],
-  [[241,141,276,167],[314,128,352,153]],
-  [],
+  ['#fcc09d', [261,192,282,176,304,173,322,180,315,219,280,220,263,209], [370,181,386,172,405,172,417,180,408,213,373,216]],
+  ['#fcbc9a', [198,212,212,196,229,194,249,201,251,232,225,238,206,230], [292,176,308,165,332,162,349,174,345,209,308,213]],
+  ['#fcbb91', [234,155,254,139,270,140,274,163,261,170,236,169], [308,136,326,124,346,124,357,132,353,152,318,155]],
+  null,
 ];
+const classmateEyes = [
+  ['#fec298', [207,167,217,154,230,151,249,162,240,191,220,193], [274,157,289,141,309,140,330,155,320,181,285,186]],
+  null,
+  ['#fdc9a8', [231,167,249,157,267,157,272,184,244,191], [305,152,320,140,347,138,359,146,350,175,315,177]],
+];
+
+function blinkPair(ctx, face, amount, eyelid) {
+  if (!face || !amount) return;
+  const [skin, left, right] = face;
+  eyelid(ctx, left, skin, amount, true);
+  eyelid(ctx, right, skin, amount, true);
+}
+
 function drawSheet(canvas, sheet, pose, eyes, time, blink, eyelid) {
   const offset = Number(canvas.dataset.row);
-  const seasonal = costume(canvas,sheet,pose);
-  const x = seasonal ? 0 : pose % 2 * 627, y = seasonal ? 0 : Math.floor(pose/2) * 627;
-  if (seasonal) sheet = seasonal;
+  sheet = costume(canvas, sheet, pose);
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0,0,444,444);
   ctx.save();
   ctx.imageSmoothingEnabled = false;
-  const lift = 4 * Math.sin(time*1.65 + offset);
+  const lift = 3 * Math.sin(time*1.65 + offset);
   ctx.translate(0,444);
   ctx.scale(444/627, (438 + lift)/610);
   ctx.translate(0,-610);
-  ctx.drawImage(sheet,x,y,627,370,0,0,627,370);
+  // Overlap one source pixel at the shoulder through the entire breath.
+  ctx.drawImage(sheet,0,0,627,371,0,0,627,371);
   ctx.save();
   ctx.translate(0,370);
   ctx.transform(1,0,0.016*Math.sin(time*2.7),1,0,0);
-  ctx.drawImage(sheet,x,y+370,627,240,0,0,627,240);
+  ctx.drawImage(sheet,0,370,627,240,0,0,627,240);
   ctx.restore();
-  const amount = blink(time,offset);
-  if (amount) for (const [l,t,r,b] of eyes[pose]) {
-    eyelid(ctx,[l,t+10,l+8,t,r-5,t,r,t+8,r-2,b,l+4,b], '#ffdbbf', amount);
-  }
+  blinkPair(ctx, eyes[pose], blink(time,offset), eyelid);
   ctx.restore();
 }
 
@@ -160,41 +181,41 @@ function surface() {
   return canvas;
 }
 
-// Split the silhouette at the shoulders and hair roots so moving a lock
-// never displaces the background or the eyes.
-function parts(row, pose) {
-  const id = row * 4 + pose;
-  if (cache.has(id)) return cache.get(id);
-  const body = surface();
-  const ctx = body.getContext('2d');
-  ctx.drawImage(atlas, Math.round(pose * 443.5), row * 444, 443, 436, 0, 0, 443, 436);
-  const pixels = ctx.getImageData(0,0,444,444);
-  // Discard the atlas matte and loose pixels. Restore ink at the outer
-  // edge where pale RGB from the original backdrop bled into the alpha.
-  const rgba = pixels.data;
+// Discard the atlas matte and loose pixels. Restore ink at the outer
+// edge where pale RGB from the original backdrop bled into the alpha.
+export function cleanOutline(rgba, row) {
   const solid = new Uint8Array(444 * 444);
   for (let i = 0; i < solid.length; i++) solid[i] = rgba[i * 4 + 3] >= 210;
-  // The gaps between individual strands can be entirely enclosed.
-  for (let y = 116; y < 237; y++) {
+  // The source has opaque grey islands trapped behind Yui's ear and
+  // inside the loose strands. Confine the colour key to hair gaps so
+  // highlights, the whites of the eyes and the hoodie cords stay intact.
+  for (let y = 116; y < 292; y++) {
     for (let x = 0; x < 444; x++) {
-      if (row ? x < 367 : (x > 92 && (x < 330 || y > 206))) continue;
-      const i = y * 444 + x;
-      const j = i * 4;
-      if (rgba[j+1] > 137 && rgba[j+2] > 149 && Math.abs(rgba[j]-rgba[j+2]) < 40) solid[i] = 0;
+      const gap = row
+        ? (x > 300 && y > 178 && y < 250) || (x < 148 && y > 221) || (x > 365 && y < 211)
+        : (x < 108 && y < 254) || (x > 316 && y < 252) ||
+          (y > 229 && y < 267 && (x < 196 || x > 249));
+      if (!gap) continue;
+      const i = y * 444 + x, j = i * 4;
+      const r=rgba[j], g=rgba[j+1], b=rgba[j+2];
+      if (g > 96 && b > 110 && r-b < 14 && Math.abs(r-g) < 30) solid[i] = 0;
     }
   }
   // Follow the light fringe inwards until the original dark contour.
   // Never touch highlights enclosed by the outline or the cropped waist.
   const fringe = [];
   function trim(i) {
-    if (!solid[i] || i >= 262 * 444) return;
+    if (!solid[i] || i >= 435 * 444) return;
+    // The light collar and book highlights meet the neck at the shoulder.
+    if (i >= 262 * 444 && i % 444 >= 154 && i % 444 <= 285) return;
     const j = i * 4;
-    if (rgba[j+1] > 94 && rgba[j+2] > 100) {
+    const pale = rgba[j+1] > 94 && rgba[j+2] > 100;
+    if (pale && rgba[j]-rgba[j+2] < 19 && Math.abs(rgba[j]-rgba[j+1]) < 36) {
       solid[i] = 0;
       fringe.push(i);
     }
   }
-  for (let i = 444; i < 262 * 444; i++) {
+  for (let i = 444; i < 435 * 444; i++) {
     if (!solid[i-1] || !solid[i+1] || !solid[i-444] || !solid[i+444]) trim(i);
   }
   while (fringe.length) {
@@ -215,6 +236,18 @@ function parts(row, pose) {
       rgba[j+2] = 52;
     }
   }
+}
+
+// Split the silhouette at the shoulders and hair roots so moving a lock
+// never displaces the background or the eyes.
+function parts(row, pose) {
+  const id = row * 4 + pose;
+  if (cache.has(id)) return cache.get(id);
+  const body = surface();
+  const ctx = body.getContext('2d');
+  ctx.drawImage(atlas, Math.round(pose * 443.5), row * 444, 443, 436, 0, 0, 443, 436);
+  const pixels = ctx.getImageData(0,0,444,444);
+  cleanOutline(pixels.data, row);
   ctx.putImageData(pixels,0,0);
   const lock = surface();
   const hair = lock.getContext('2d');
@@ -235,11 +268,6 @@ function parts(row, pose) {
   return result;
 }
 
-const eyes = [
-  [[174,145,233,191,268,136,308,184], [176,151,234,193,270,137,311,182], [], [176,139,233,194,268,131,309,185]],
-  [[123,157,166,203,194,143,249,193], [120,158,165,201,194,143,251,190], [], [121,148,165,199,194,133,249,187]],
-];
-
 export function drawActor(canvas, time, blink, eyelid) {
   const row = Number(canvas.dataset.row);
   if (!sprite(canvas).naturalWidth) return;
@@ -256,12 +284,13 @@ export function drawActor(canvas, time, blink, eyelid) {
   ctx.clearRect(0,0,444,444);
   ctx.save();
   // The head stays rigid. The shoulders lift while the waist stays anchored.
-  const lift = breath * 3;
+  ctx.imageSmoothingEnabled = false;
+  const lift = Math.round(breath * 3);
   ctx.translate(0, 8 - lift);
   ctx.save();
   const root = row ? 350 : 103;
   ctx.translate(root,130);
-  ctx.rotate(.045 * breeze);
+  ctx.rotate(.028 * breeze);
   ctx.translate(-root,-130);
   ctx.drawImage(lock,0,0);
   ctx.restore();
@@ -270,20 +299,13 @@ export function drawActor(canvas, time, blink, eyelid) {
   ctx.translate(0,263);
   ctx.scale(1,1 + lift / 173);
   // Sway the loose fabric on either side while keeping the book still.
-  const folds = 4 * wind * Math.sin(t * 3 - .5) + 2 * breeze;
+  const folds = Math.round(2 * wind * Math.sin(t * 3 - .5) + breeze);
   const left = 121, right = 320;
   ctx.drawImage(body,left,263,right-left,173,left,0,right-left,173);
   ctx.drawImage(body,0,263,left,173,folds,0,left-folds,173);
   ctx.drawImage(body,right,263,124,173,right,0,124+folds,173);
   ctx.restore();
-  const points = eyes[row][pose];
-  const amount = blink(time,row);
-  if (points.length && amount) {
-    for (let i = 0; i < 8; i += 4) {
-      const [x,y,r,b] = points.slice(i,i+4);
-      eyelid(ctx,[x,y+16,x+11,y+2,r-9,y+2,r,y+12,r-3,b,x+7,b], '#ffdbb9', amount);
-    }
-  }
+  blinkPair(ctx, (row ? yuiEyes : kotoEyes)[pose], blink(time,row), eyelid);
   ctx.restore();
 }
 
