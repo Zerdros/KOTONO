@@ -1049,3 +1049,13 @@ test('Сезон зависит от дня истории, просмотр г�
   assert.match(stage({day:244,scene:'classroom',uniform:true}),/data-street="false"/);
   assert.match(stage(chapters[15].pages.at(-1)),/data-season-look="spring"/);
 });
+
+test('К концу апреля доступны 46 базовых знаков, две формы с дакутэном и 65 слов', () => {
+  const pages = chapters.slice(0,15).flatMap(c => c.pages);
+  const known = new Set(pages.map(p => p.kana).filter(Boolean));
+  assert.deepEqual(known,new Set('あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがで'));
+  assert.equal(new Set([...pages,...chapters[15].pages].map(p => p.word).filter(Boolean)).size,65);
+  for (const p of chapters[15].pages) {
+    for (const sign of JSON.stringify(p).match(/[ぁ-ん]/gu) || []) assert.ok(known.has(sign),sign);
+  }
+});
