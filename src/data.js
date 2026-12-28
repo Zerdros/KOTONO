@@ -21,7 +21,19 @@ export const lessons = [
   { id: 'ya', title: 'Ряд я', kana: ['や','ゆ','よ'], readings: ['ya','yu','yo'], words: [['やま','yama','гора'], ['ゆめ','yume','сон'], ['よこ','yoko','сбоку']] },
   { id:'ra', title:'Ряд ра', kana:['ら','り','る','れ','ろ'], readings:['ra','ri','ru','re','ro'], words:[['そら','sora','небо'],['とり','tori','птица'],['はる','haru','весна'],['あれ','are','вон то'],['しろ','shiro','белый цвет']] },
   { id:'wa', title:'わ・を・ん', kana:['わ','を','ん'], readings:['wa','o','n'], words:[['わたし','watashi','я'],['ほん','hon','книга']] },
+  { id:'ga', title:'Ряд га', voiced:true, kana:['が','ぎ','ぐ','げ','ご'], readings:['ga','gi','gu','ge','go'], words:[
+    ['かぎ','kagi','ключ'],['ごはん','gohan','варёный рис, еда'],['たまご','tamago','яйцо'],['りんご','ringo','яблоко'],
+    ['ごめんね','gomen ne','прости'],['ありがとう','arigatō','спасибо'],
+  ] },
+  { id:'za', title:'Ряд дза', voiced:true, kana:['ざ','じ','ず','ぜ','ぞ'], readings:['za','ji','zu','ze','zo'], words:[
+    ['みず','mizu','вода'],['ちず','chizu','карта'],['かぜ','kaze','ветер'],
+    ['すごい','sugoi','ух ты!'],['いいね','ii ne','хорошая идея'],
+  ] },
+  { id:'da', title:'Ряд да', voiced:true, kana:['だ','ぢ','づ','で','ど'], readings:['da','ji','zu','de','do'], words:[
+    ['だれ','dare','кто'],['どこ','doko','где'],['どうぞ','dōzo','вот, держи'],['どうも','dōmo','спасибо за небольшую услугу'],
+  ] },
 ];
+export const basicKana = lessons.filter(l=>!l.voiced).flatMap(l=>l.kana);
 
 export const items = [
   { id:'stars', name:'Звёзды на потолок', price:100, note:'Светятся над кроватью' },

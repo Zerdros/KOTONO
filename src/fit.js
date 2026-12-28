@@ -14,6 +14,14 @@ export function fitStory(story, resumeTask = false) {
   const [prev, label, next] = pager.children;
   // Split a long test report at answer boundaries, retaining every correction.
   const report = panel.querySelector('.exam-result');
+  const corrections = report?.querySelector('details');
+  if (corrections) {
+    const rows = [...corrections.querySelectorAll('p')];
+    const list = document.createElement('p');
+    list.innerHTML = rows.map(row=>row.innerHTML).join('<br>');
+    corrections.replaceChildren(corrections.querySelector('summary'),list);
+  }
+  const updateCorrections = corrections && bindBook(corrections);
   if (report) {
     const rows = [...report.querySelectorAll(':scope > div')];
     const after = report.nextElementSibling;
@@ -32,7 +40,7 @@ export function fitStory(story, resumeTask = false) {
     prev.disabled = i === 0;
     label.textContent = (i+1)+' / '+pages.length;
     next.hidden = i === pages.length-1;
-    next.textContent = pages[i+1]?.some(el=>el.matches('.puzzle,.picks')) ? 'Задание ›' : 'Далее ›';
+    next.textContent = pages[i+1]?.some(el=>el.matches('.puzzle,.may-options,.picks')) ? 'Задание ›' : 'Далее ›';
   }
   pager.onclick = event => {
     event.stopPropagation();
@@ -40,7 +48,7 @@ export function fitStory(story, resumeTask = false) {
   };
   function layout() {
     if (!story.isConnected) return;
-    const current = pages[index]?.find(el=>el.matches('.puzzle,.picks,.next-bar,.print-window'));
+    const current = pages[index]?.find(el=>el.matches('.puzzle,.may-options,.picks,.next-bar,.print-window'));
     pages.length = 0;
     pager.remove();
     nodes.forEach(el=>{el.hidden=false;});
@@ -74,7 +82,7 @@ export function fitStory(story, resumeTask = false) {
     pages.push(page);
     if (pages.length===1) pager.remove();
     const result = pages.findIndex(group=>group.some(el=>el.matches('[role=status]:not(:empty)')));
-    const task = result>=0 ? result : pages.findIndex(group=>group.some(el=>el.matches('.puzzle,.picks,.print-window')));
+    const task = result>=0 ? result : pages.findIndex(group=>group.some(el=>el.matches('.puzzle,.may-options,.picks,.print-window')));
     const target = current ? pages.findIndex(group=>group.includes(current)) : -1;
     display(target>=0 ? target : resumeTask && task>=0 ? task : Math.min(index,pages.length-1));
     resumeTask=false;
@@ -88,6 +96,7 @@ export function fitStory(story, resumeTask = false) {
       size=now;
       layout();
       updateBook?.();
+      updateCorrections?.();
     });
     observer.observe(story);
   }

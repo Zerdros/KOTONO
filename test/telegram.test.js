@@ -49,14 +49,14 @@ test('На старом клиенте доступны запуск и раск
   assert.equal(count,2);
 });
 
-test('Переход через тестовое меню к каждой сцене всех 16 глав не меняет сохранения',async()=>{
+test('Переход через тестовое меню к каждой сцене всех 20 глав не меняет сохранения',async()=>{
   globalThis.Image=class {};
   globalThis.window={scrollTo(){}};
   let writes=0;
   globalThis.localStorage={getItem:()=>null,setItem:()=>writes++};
   const {openAdmin}=await import('../src/admin.js');
   const {chapters}=await import('../src/chapter.js');
-  assert.equal(chapters.length,16);
+  assert.equal(chapters.length,20);
   const handlers=new Set();
   let select, submit;
   const input={value:'test',focus(){}};
