@@ -3,6 +3,12 @@ import { decor } from './room.js';
 // The atlas contains four poses per actor. Coordinates below are local to a cell.
 const book = 0, thinking = 1, happy = 2, surprised = 3;
 const reactions = {
+  'Ещё пять минут': thinking,
+  'Мы уже здесь были': surprised,
+  'Пятая звезда': surprised,
+  'Та самая скамейка': happy,
+  'Пока тёплая': happy,
+  'Мама идёт первой': happy,
   'Чужая страница': surprised,
   'Девочка в очках': surprised,
   'Мио': happy,
@@ -55,7 +61,7 @@ export function stage(page, solved, feedback, progress) {
   const look = `data-season-look="${season}" data-street="${street}"`;
   const room = progress && ['home','morning','desk','evening'].includes(page.scene) ? decor(progress) : '';
   const duo = !page.solo && ['tram','classroom','bridge','meeting','hill','return','grocery','park','library'].includes(page.scene);
-  const outdoor = (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
+  const outdoor = (page.leg && street) || (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (page.scene === 'hill' ? 2 : 3) : Number(night);
   const backdrop = ['tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)

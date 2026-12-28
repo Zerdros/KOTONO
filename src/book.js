@@ -54,4 +54,4 @@ function story() {
   return pages;
 }
 export const book = story();
-export const bookplate = () => '<section class="panel bookplate"><b>★★★★★</b><h3>Путеводитель по городу</h3><p>Кому вернуть · <strong lang="ja">こと</strong></p><p>Первый читатель __________</p></section>';
+export const bookplate = (signed=false) => `<section class="panel bookplate"><b>★★★★★</b><h3>Путеводитель по городу</h3><p>Кому вернуть · <strong lang="ja">こと</strong></p><p>Первый читатель ${signed?'· Мама Кото':'__________'}</p></section>`;

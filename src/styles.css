@@ -1448,3 +1448,29 @@ progress::-moz-progress-bar {
   .lineup figure { width:33.33%; }
   .season-tabs button { font-size:12px; padding:8px; }
 }
+
+/* May walk */
+.cover-16 { background: url(../assets/park.webp) center / cover; }
+.may-leg { display:flex; align-items:center; gap:9px; color:#56356b; font-weight:750; font-size:14px; }
+.may-leg i { height:7px; background:#eddeeb; border-radius:5px; flex:1; }
+.may-leg .filled { background:#db5584; }
+.may-hear { background:#ffebf0; border-radius:12px; padding:14px; text-align:center; }
+.may-hear details { font-size:18px; }
+.may-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.may-options .answer { font-size:21px; padding:10px 5px; min-height:53px; overflow-wrap:anywhere; }
+.may-options.words .answer { font-size:16px; }
+.may-options[lang=ja] .answer { font-size:30px; }
+.may-score { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; text-align:center; }
+.may-score div { background:#fff; border-radius:9px; padding:8px 0; font-size:14px; }
+.may-score b { display:block; color:#8c305d; }
+.bun { margin:12px auto 4px; background:#ffbd55; width:108px; height:56px; position:relative;
+  border:4px solid #673746; border-radius:55% 55% 36% 36% / 80% 80% 37% 37%;
+  box-shadow:inset 0 -9px #dc733e,inset 0 -14px #f59839,0 6px #ebc6b6; }
+.bun i { position:absolute; width:9px; height:24px; background:#ffefb4; left:45%; top:1px;
+  transform:skew(-22deg);border-radius:50%;box-shadow:22px 4px #ffefb4,-22px 4px #ffefb4; }
+.bun::before { content:''; position:absolute; width:4px; height:12px; top:-21px;left:46%;
+  background:#cc8885;box-shadow:-15px 4px #cc8885,15px 4px #cc8885; }
+@media (prefers-reduced-motion:no-preference) {
+  .bun::before { animation:warm-bread 2.4s infinite ease-out; }
+  @keyframes warm-bread { from {opacity:0;transform:translateY(7px)} 40% {opacity:.85} to {opacity:0;transform:translateY(-7px)} }
+}

@@ -3,7 +3,7 @@ import { favorites } from './firstDay.js';
 import { practiceSets } from './grammar.js';
 import { restoreMemory } from './memory.js';
 const saveKey = 'kotono-town:v1';
-const defaults = () => ({ story: "home", page: 0, walkPage: 0, umbrellaPage: 0, eveningPage: 0, groceryPage: 0, examPage: 0, libraryPage: 0, sentencePage: 0, pondPage: 0, bridgePage: 0, firstDayPage: 0, speechPage: 0, questionsPage: 0, rainPage: 0, tramPage: 0, bookPage: 0, reflections: [], grammar: {}, memory: {}, furthest: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], owned: [], displayed: [] });
+const defaults = () => ({ story: "home", page: 0, walkPage: 0, umbrellaPage: 0, eveningPage: 0, groceryPage: 0, examPage: 0, libraryPage: 0, sentencePage: 0, pondPage: 0, bridgePage: 0, firstDayPage: 0, speechPage: 0, questionsPage: 0, rainPage: 0, tramPage: 0, bookPage: 0, mayPage: 0, reflections: [], grammar: {}, memory: {}, furthest: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], owned: [], displayed: [] });
 
 export function loadProgress(storage) {
   const initial = defaults();
@@ -25,6 +25,13 @@ export function loadProgress(storage) {
         initial.exam = { seed: saved.exam.seed, picks: saved.exam.picks.slice(0,20) };
         if (Number.isSafeInteger(saved.examPage) && saved.examPage >= 0)
           initial.examPage = Math.min(saved.examPage, initial.exam.picks.length + 1);
+      }
+      if (Number.isInteger(saved.may?.seed) && saved.may.seed>=0 && saved.may.seed<=0xffffffff) {
+        const first=Object.fromEntries(Object.entries(saved.may.first || {}).filter(([id,v])=>
+          /^[kw]:[ぁ-ん]+$/u.test(id) ? Number.isInteger(v) && v>=0 && v<4 :
+          /^may[A-Za-z]+$/.test(id) && typeof v==='boolean'));
+        initial.may={seed:saved.may.seed,first,bun:saved.may.bun===1?1:0};
+        if (Number.isSafeInteger(saved.mayPage) && saved.mayPage>=0) initial.mayPage=saved.mayPage;
       }
       // The old paths had identical page numbers. Keep the bookmark and rewards.
       if ((initial.umbrellaPage >= 2 || initial.quests.includes('umbrella')) && !initial.quests.includes('park')) initial.quests.push('park');

@@ -1,3 +1,4 @@
+import { mayPages, mayReport, mayTitle } from './may.js';
 import { book, bookplate } from './book.js';
 import { tram, reflection, stars } from './tram.js';
 import { rain } from './rain.js';
@@ -148,6 +149,9 @@ chapters.push(
   { title:'Чья это книга?', key:'bookPage', quest:'book', topic:'Тема высказывания · は', pages:book },
 );
 export const topic = c => c.topic || lessons.find(l => l.id === c.lesson).title;
+const april = chapters.flatMap(c=>c.pages);
+const maySection = progress => mayPages(april,{...progress.may,star:progress.star});
+chapters.push({title:mayTitle,key:'mayPage',quest:'may',topic:'Контрольная · 46 знаков',pages:mayPages(april,{seed:1})});
 const script = chapters.flatMap(c => c.pages);
 const vocabulary = new Map(script.filter(p => p.word).map(p=>['w:'+p.word,p]));
 // The map points to the next scene, even when two chapters share a day.
@@ -181,6 +185,16 @@ export function notebook(progress) {
   }).filter(Boolean).join('<br>');
 }
 
+export function mayMistakes(progress) {
+  if (!progress.quests.includes('may') || !progress.may) return [];
+  return maySection(progress).filter(p=>p.card && Number.isInteger(progress.may.first[p.card]) &&
+    progress.may.first[p.card]!==p.correct).map(p=>p.card);
+}
+export function savedMay(progress) {
+  if (!progress.quests.includes('may') || !progress.may) return '';
+  return '<section class="panel padded"><h2>3 мая · '+mayTitle+'</h2>'+mayReport(maySection(progress),progress.may)+'</section>';
+}
+
 export function examMistakes(progress) {
   if (!progress.quests.includes('exam') || progress.exam?.picks.length !== 20) return [];
   return examPages(studied, progress.exam.seed)
@@ -202,7 +216,12 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   const current = replay ? chapters.findIndex(c => c.quest === replay) : activeChapter(progress);
   if (current < 0) return onFinish();
   const { key, title, lesson, quest, pages, personalize } = chapters[current];
-  const section = personalize ? personalize(progress) : pages;
+  const may = quest==='may' && !replay;
+  if (may && !progress.may) {
+    progress.may={seed:Math.floor(Math.random()*4294967296),first:{}};
+    persist();
+  }
+  const section = quest==='may' ? maySection(progress) : personalize ? personalize(progress) : pages;
   const exam = quest === 'exam';
   if (exam && !progress.exam) {
     progress.exam = { seed: Math.floor(Math.random() * 4294967296), picks: [] };
@@ -260,7 +279,15 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       persist();
     }
     const time = p.time || (quest === 'sentences' ? (p.scene === 'atlas' ? 'Вечер · Морской атлас' : 'Вечер · Комната Кото') : exam ? 'После обеда · Контрольная' : scenes[p.scene]);
-    const answer = exam && p.answers ? progress.exam.picks[index-start-1] : undefined;
+    const answer = may && p.card ? progress.may.first[p.card] : exam && p.answers ? progress.exam.picks[index-start-1] : undefined;
+    if (may && p.answers && Number.isInteger(answer)) {
+      solved = true;
+      feedback = (answer===p.correct?'Верно! ':'Правильный ответ — ')+p.card.slice(2)+' · '+p.reading;
+    }
+    if (may && p.rule && !solved && progress.grammar[p.rule]) {
+      selected=progress.grammar[p.rule].phrase.split(' ');
+      solved=true;
+    }
     if (exam) {
       solved = Number.isInteger(answer);
       feedback = solved ? (answer === p.correct ? 'Верно! ' : 'Правильный ответ — ') + p.answers[p.correct] : '';
@@ -271,7 +298,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     const messages = p.chat ? `<div class="messages">${sent ? `<div class="out"><b>Кото</b>${sent}。</div>` : ""}${p.chat.map(([who,msg]) =>
       `<div class="${who === 'Кото' ? 'out' : ''}"><b>${who}</b>${msg}</div>`).join('')}
       ${solved && p.sendShopping ? '<div class="out"><b>Кото · Отправлено</b>あした — завтра. Пойдём за покупками?</div>' : ''}</div>` : '';
-    const notes = exam ? null : notebook(progress);
+    const notes = exam || may ? null : notebook(progress);
     const changed = previousScene !== p.scene;
     previousScene = p.scene;
     const choices = p.answers || p.choice;
@@ -285,9 +312,14 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       ${preview ? `<div class="qa-status">Тест · Сцена ${index-start+1} из ${length} · Без сохранения</div>` : ''}
       <progress value="${replay ? drills.indexOf(p)+1 : index - start + 1}" max="${replay ? drills.length : length}" aria-label="Прогресс главы"></progress>
       <div class="location-grid">
-        <div class="scene interior ${p.scene} ${changed ? 'arrival' : ''}">${stage(p, solved && (!exam || answer === p.correct), feedback, progress)}${current === 1 && p.scene !== 'morning' ? petals() : ''}</div>
+        <div class="scene interior ${p.scene} ${changed ? 'arrival' : ''}">${stage(p, solved && (!(exam || may) || !p.answers || answer === p.correct), feedback, progress)}${current === 1 && p.scene !== 'morning' ? petals() : ''}</div>
         <section class="panel location-panel">
           <div class="eyebrow">${time}</div><h2>${p.title}</h2>
+          ${may && p.leg && (p.card || p.rule) ? `<div class="may-leg">Конверт ${p.leg} из 3 ${[1,2,3].map(n=>'<i class="'+(n<=p.leg?'filled':'')+'"></i>').join('')}</div>` : ''}
+          ${p.hear ? `<div class="may-hear"><button class="listen" data-listen="${p.hear}">▶ Послушать</button><details><summary>Показать чтение</summary>${p.reading}</details></div>` : ''}
+          ${may && p.result ? mayReport(section,progress.may) : ''}
+          ${p.signed ? bookplate(true) : ''}
+          ${p.pastry ? '<div class="bun" role="img" aria-label="Горячая булочка из пекарни"><i></i></div>' : ''}
           ${p.kana || p.word ? `<div class="flash">${picture(p.word)}<strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}<button class="listen" data-listen="${p.kana || p.word}">▶ Послушать</button></div>` : ''}
           ${p.prompt ? `<div class="flash"><strong lang="ja">${p.prompt}</strong></div>` : ''}
           ${exam && index === start + length - 1 ? examResult(questions,progress.exam.picks) : ''}
@@ -311,7 +343,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.rule && solved ? `<button class="listen" data-listen="${selected.join('')}${selected.at(-1)==='か'?'？':''}">▶ Послушать фразу</button>` : ''}
           ${basket.length && p.scene === 'grocery' ? `<div class="basket">Корзина · ${basket.length}/3 ${basket.map(q=>picture(q.buy)).join('')}</div>` : ''}
           ${reviewCount ? `<small>${p.pause}</small><button class="secondary" data-mini="begin">Повторить · ${reviewCount}</button>` : ''}
-          <div role="status">${feedback}</div><div role="alert">${warning}</div>${buttons}
+          <div role="status">${feedback}</div><div role="alert">${warning}</div>
+          ${may && p.answers && !solved ? `<div class="may-options ${p.kind==='Слова'?'words':''}" ${p.hear?'lang="ja"':''}>${buttons}</div>` : buttons}
           ${notes ? `<details><summary>Моя тетрадь</summary><p>${notes}</p></details>` : ''}
         </section>
       </div></main>`;
@@ -336,7 +369,11 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     }
     if (button.dataset.listen) {
       const status = app.querySelector('[role=status]');
-      const unavailable = () => { status.textContent = 'Для озвучки нужен японский голос в настройках устройства.'; };
+      const audioPage=questions[index-start];
+      const unavailable = () => {
+        status.textContent = audioPage.hear ? 'Выбери знак для звука «'+audioPage.reading+'».' :
+          'Для озвучки нужен японский голос в настройках устройства.';
+      };
       const synth = globalThis.speechSynthesis;
       if (!synth || !globalThis.SpeechSynthesisUtterance) return unavailable();
       const voices = synth.getVoices();
@@ -401,6 +438,10 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     if (p.rule && !solved) {
       const { tile, build } = button.dataset;
       feedback = '';
+      if (may && (build==='hint' || (build==='check' && selected.length===tileCount(p)))) {
+        progress.may.first[p.rule] ??= build==='check' && !mistake(p,selected);
+        persist();
+      }
       if (p.tokens.includes(tile)) {
         const swap = alternative(p,tile,selected);
         if (selected.includes(tile)) selected.splice(selected.indexOf(tile),1);
@@ -415,7 +456,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
         if (feedback) missed = true;
         else {
           solved = true;
-          progress.grammar[p.rule] = { phrase: selected.join(' '), help: missed };
+          progress.grammar[p.rule] = { phrase: selected.join(' '), help: may ? !progress.may.first[p.rule] : missed };
           persist();
         }
       }
@@ -438,6 +479,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     }
     if (p.answers && !solved) {
       solved = Number(button.dataset.pick) === p.correct;
+      if (may) progress.may.first[p.card] ??= Number(button.dataset.pick);
       if (exam) progress.exam.picks[index-start-1] = Number(button.dataset.pick);
       if (!missed && p.card) {
         grade(progress, p.card, solved);
@@ -468,7 +510,11 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       onFinish([reward, warning].filter(Boolean).join(' · '));
       return;
     }
-    if (p.favoriteChoice) progress.favorite = Number(button.dataset.pick);
+    if (p.bunChoice) {
+      progress.may.bun=Number(button.dataset.pick);
+      section[index-start+1]=maySection(progress)[index-start+1];
+    }
+    else if (p.favoriteChoice) progress.favorite = Number(button.dataset.pick);
     else if (p.starChoice) progress.star = Number(button.dataset.pick);
     else if (p.choice) progress.picture = Number(button.dataset.pick);
     missed = false;
@@ -479,7 +525,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     index++;
     progress[key] = index - start;
     progress.furthest = Math.max(progress.furthest, index);
-    feedback = p.choice && !p.favoriteChoice && !p.starChoice ? reply : '';
+    feedback = p.choice && !p.bunChoice && !p.favoriteChoice && !p.starChoice ? reply : '';
     if (script[index].scene === 'park' && finishQuest(progress, 'park')) feedback = 'На карте открыт парк.';
     solved = false;
     persist();

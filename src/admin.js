@@ -42,6 +42,7 @@ export function openAdmin(app, onExit) {
         <div class="eyebrow">Глава ${i+1} · ${c.pages.length} сцен</div><h2>${c.title}</h2>
         <select aria-label="Сцена главы ${i+1}">${c.pages.map((p,j) =>
           `<option value="${j}">${j+1}. ${p.title}</option>`).join('')}</select>
+        ${c.quest==='may' ? '<select aria-label="Пятая звезда" data-star><option>У остановки</option><option>У фотолаборатории</option></select>' : ''}
         ${c.personalize ? `<select aria-label="Выбор Кото" data-favorite>${favorites.map(([,ru],j)=>`<option value="${j}">${ru}</option>`).join('')}</select>` : ''}
         <button class="primary" data-launch="${i}">Открыть главу ${i+1}</button></section>`).join('')}</div>`);
   }
@@ -78,6 +79,8 @@ export function openAdmin(app, onExit) {
       const page = Number(button.parentElement.querySelector('select').value);
       const progress = previewProgress(n,page);
       const favorite = button.parentElement.querySelector('[data-favorite]');
+      const star=button.parentElement.querySelector('[data-star]');
+      if (star) progress.star=star.selectedIndex;
       if (favorite) progress.favorite = Number(favorite.value);
       stopChapter = chapter(app, progress, list, list, true);
       window.scrollTo(0,0);

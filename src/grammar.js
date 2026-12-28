@@ -1,3 +1,4 @@
+import { mayDrills, mayTitle } from './may.js';
 import { book } from './book.js';
 import { tram } from './tram.js';
 import { rain } from './rain.js';
@@ -70,6 +71,7 @@ export const practiceSets = progress => [
   { quest:'rain', title:'Сухая скамейка', drills:rain.filter(p=>p.rule) },
   { quest:'photo', title:'В окне трамвая', drills:tram.filter(p=>p.rule) },
   { quest:'book', title:'Чья это книга?', drills:book.filter(p=>p.rule) },
+  { quest:'may', title:mayTitle, drills:mayDrills },
 ];
 export function mistake(p, tokens) {
   if (p.answersInOrder.includes(tokens.join(' '))) return '';

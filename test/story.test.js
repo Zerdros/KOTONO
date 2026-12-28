@@ -9,6 +9,8 @@ const { chapter, activeChapter, chapters, savedExam } = await import('../src/cha
 const { decks, review } = await import('../src/review.js');
 const { previewProgress, checkCode } = await import('../src/admin.js');
 const { examPages } = await import('../src/exam.js');
+const {mayPages,mayReport} = await import('../src/may.js');
+const april=chapters.slice(0,16).flatMap(c=>c.pages);
 const studied = chapters.slice(0,5).flatMap(c => c.pages);
 const { menu } = await import('../src/menu.js');
 
@@ -42,7 +44,7 @@ test('Весь сюжет с нуля, все чтения введены, ош�
     start();
     assert.equal(progress.quests.includes('grocery'), i >= 4);
     const exam = section.quest === 'exam';
-    const pages = exam ? examPages(studied,progress.exam.seed) : section.pages;
+    const pages = exam ? examPages(studied,progress.exam.seed) : section.quest==='may' ? mayPages(april,{...progress.may,star:progress.star}) : section.pages;
     for (const [j, page] of pages.entries()) {
       assert.equal(progress[section.key], j);
       assert.ok(app.innerHTML.includes(page.title));
@@ -77,7 +79,7 @@ test('Весь сюжет с нуля, все чтения введены, ош�
       if (page.answers) {
         assert.ok(cards.has(page.card), page.title);
         app.click('pick', (page.correct + 1) % page.answers.length);
-        if (exam) {
+        if (exam || section.quest==='may') {
           assert.ok(app.innerHTML.includes('Правильный ответ'));
           assert.ok(!app.innerHTML.includes('data-pick'));
         } else {
@@ -104,8 +106,8 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 10);
-  assert.equal(progress.xp,2250);
-  assert.equal(progress.yen,1345);
+  assert.equal(progress.xp,2350);
+  assert.equal(progress.yen,1395);
   assert.equal(decks(progress).words.length, 65);
   assert.ok(menu(progress).includes('В город'));
 });
@@ -230,6 +232,7 @@ test('Закладка на итогах, назад и выход не заве
   const app = screen();
   for (const [i,c] of chapters.entries()) {
     const last = previewProgress(i,c.pages.length-1);
+    if (c.quest === "may") last.may = { seed: 1, first: {} };
     if (c.quest === "exam") last.exam = { seed: 1, picks: Array(20).fill(0) };
     const progress = storage(last);
     chapter(app,progress,()=>{},()=>{});
@@ -578,7 +581,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -957,8 +960,8 @@ test('Глава 16 · старое сохранение, выходные и о
     assert.match(app.innerHTML,/Первый читатель _+/);
     app.click();
     app.click();
-    assert.equal(activeChapter(loadProgress()),-1);
-    assert.equal(storyDay(loadProgress()),27);
+    assert.equal(activeChapter(loadProgress()),16);
+    assert.equal(storyDay(loadProgress()),32);
   }
 });
 
@@ -1057,5 +1060,111 @@ test('К концу апреля доступны 46 базовых знаков
   assert.equal(new Set([...pages,...chapters[15].pages].map(p => p.word).filter(Boolean)).size,65);
   for (const p of chapters[15].pages) {
     for (const sign of JSON.stringify(p).match(/[ぁ-ん]/gu) || []) assert.ok(known.has(sign),sign);
+  }
+});
+
+test('Майские конверты · 46 разных знаков, однозначный звук и девять известных слов', async()=>{
+  const {lessons}=await import('../src/data.js');
+  const expected=new Set(lessons.flatMap(l=>l.kana));
+  const words=new Set(april.filter(p=>p.word).map(p=>p.word));
+  const orders=new Set();
+  for(let seed=0;seed<60;seed++){
+    const run=mayPages(april,{seed});
+    const kana=run.filter(p=>p.kind==='Знаки');
+    const chosen=run.filter(p=>p.kind==='Слова').map(p=>p.prompt);
+    assert.deepEqual(new Set(kana.map(p=>p.card.slice(2))),expected);
+    assert.deepEqual([1,2,3].map(n=>kana.filter(p=>p.leg===n).length),[16,15,15]);
+    assert.equal(kana.filter(p=>p.hear).length,23);
+    assert.equal(new Set(chosen).size,9);
+    assert.ok(chosen.every(w=>words.has(w)));
+    assert.equal(run.filter(p=>p.rule).length,6);
+    for(const p of run.filter(p=>p.answers)){
+      assert.equal(new Set(p.answers).size,4);
+      assert.equal(p.answers[p.correct],p.hear || p.reading);
+      assert.ok(!(p.answers.includes('お') && p.answers.includes('を')));
+    }
+    orders.add(kana.map(p=>p.card).join());
+  }
+  assert.equal(orders.size,60);
+});
+
+test('3 мая · обе звезды, первая ошибка, подсказка, выход, повтор и два варианта булочки',async()=>{
+  const {mayMistakes,savedMay}=await import('../src/chapter.js');
+  for(const star of [0,1]){
+    const old=previewProgress(16);
+    old.star=star;old.picture=1-star;
+    old.exam={seed:123,picks:Array(20).fill(0)};
+    let progress=storage(old);
+    const app=screen();
+    const open=()=>chapter(app,progress,()=>{},()=>{});
+    const reload=()=>{app.click('pause');progress=loadProgress();open()};
+    open();
+    const seed=progress.may.seed;
+    const run=mayPages(april,{seed,star});
+    const first=run.find(p=>p.answers);
+    const audio=run.find(p=>p.hear);
+    const word=run.find(p=>p.kind==='Слова');
+    for(const [i,p] of run.entries()){
+      assert.equal(progress.mayPage,i);
+      if(p.signed)assert.match(app.innerHTML,/Первый читатель · Мама Кото/);
+      if(p.title==='Пятая звезда')assert.ok(app.innerHTML.includes(star?'lab.webp':'tram.webp'));
+      if(p===audio){
+        app.click('listen',p.hear);
+        assert.ok(app.panel.textContent.includes(p.reading));
+      }
+      if(p.answers){
+        const wrong=p===first || p===word;
+        app.click('pick',(p.correct+Number(wrong))%4);
+        if(wrong){
+          reload();
+          assert.equal(progress.may.seed,seed);
+          assert.match(app.innerHTML,/Правильный ответ/);
+          assert.doesNotMatch(app.innerHTML,/data-pick/);
+          app.click('back');app.click();
+          assert.match(app.innerHTML,/Правильный ответ/);
+        }
+      }
+      if(p.rule){
+        if(p.rule==='mayTopic'){app.click('build','hint');reload()}
+        for(const t of p.answersInOrder[0].split(' '))app.click('tile',t);
+        app.click('build','check');
+        reload();
+        assert.ok(app.innerHTML.includes(p.success));
+      }
+      if(p.bunChoice){
+        app.click('pick',star);
+        reload();
+        assert.ok(app.innerHTML.includes(star?'Кото разделила':'А я думала'));
+        continue;
+      }
+      if(p.result){
+        assert.equal(savedMay(progress),'');
+        assert.ok(app.innerHTML.includes(mayReport(run,progress.may)));
+      }
+      app.click();
+    }
+    progress=loadProgress();
+    assert.equal(activeChapter(progress),-1);
+    assert.equal(progress.star,star);
+    assert.equal(progress.picture,1-star);
+    assert.equal(progress.may.bun,star);
+    assert.deepEqual(progress.exam,old.exam);
+    assert.deepEqual(mayMistakes(progress),[first.card,word.card]);
+    const report=savedMay(progress);
+    assert.match(report,/45 из 46/);
+    assert.match(report,/8 из 9/);
+    assert.match(report,/5 из 6/);
+    const action=review(app,progress);
+    action('may');
+    assert.match(app.innerHTML,/Карточка 1 из 2/);
+    action('flip');action('known');action('flip');action('known');
+    chapter(app,progress,()=>{},()=>{},false,'may');
+    for(const p of run.filter(p=>p.rule)){
+      for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+      app.click('build','check');app.click();
+    }
+    assert.equal(savedMay(loadProgress()),report);
+    assert.equal(loadProgress().xp,100);
+    assert.equal(loadProgress().yen,170);
   }
 });
