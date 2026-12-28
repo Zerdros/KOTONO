@@ -1,7 +1,6 @@
-import { lessons } from './data.js';
+import { basicKana as alphabet } from './data.js';
 
 // Keep the order of the source lists stable across saves.
-const alphabet = lessons.flatMap(l => l.kana);
 export const mayTitle = 'Мама идёт первой';
 const series = [16,15,15];
 export const mayDrills = [

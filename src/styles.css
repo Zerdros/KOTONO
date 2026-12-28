@@ -1474,3 +1474,13 @@ progress::-moz-progress-bar {
   .bun::before { animation:warm-bread 2.4s infinite ease-out; }
   @keyframes warm-bread { from {opacity:0;transform:translateY(7px)} 40% {opacity:.85} to {opacity:0;transform:translateY(-7px)} }
 }
+
+.cover-17 { background: url(../assets/classroom.webp) center / cover; }
+.lunch-boxes { display:flex; justify-content:center; gap:18px; padding:14px; }
+.lunch-boxes i {
+  width:90px; height:45px; border:3px solid #392e4e; border-radius:9px;
+  background:linear-gradient(90deg,transparent 41%,#213675 41% 44%,#62bcff 44% 54%,#213675 54% 57%,transparent 57%),
+    linear-gradient(#fff4bf 10%,#ffb976 10% 62%,#8c4244 62% 70%,#df6050 70%);
+  box-shadow:0 4px #392e4e29; transform:rotate(-5deg);
+}
+.lunch-boxes i+i { transform:rotate(5deg); }

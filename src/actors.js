@@ -3,6 +3,14 @@ import { decor } from './room.js';
 // The atlas contains four poses per actor. Coordinates below are local to a cell.
 const book = 0, thinking = 1, happy = 2, surprised = 3;
 const reactions = {
+  'Гул в животе': surprised,
+  'У окна класса': happy,
+  'Полей Боба': surprised,
+  'Обмен': happy,
+  'Пустой уголок': thinking,
+  'Пополам': thinking,
+  'Весь город в сборе': happy,
+  'До звонка': happy,
   'Ещё пять минут': thinking,
   'Мы уже здесь были': surprised,
   'Пятая звезда': surprised,
@@ -60,7 +68,7 @@ export function stage(page, solved, feedback, progress) {
   const street = ['bridge','meeting','hill','return','park','town','schoolgate','tram','covered'].includes(page.scene);
   const look = `data-season-look="${season}" data-street="${street}"`;
   const room = progress && ['home','morning','desk','evening'].includes(page.scene) ? decor(progress) : '';
-  const duo = !page.solo && ['tram','classroom','bridge','meeting','hill','return','grocery','park','library'].includes(page.scene);
+  const duo = !page.solo && (page.yui || ['tram','classroom','bridge','meeting','hill','return','grocery','park','library'].includes(page.scene));
   const outdoor = (page.leg && street) || (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (page.scene === 'hill' ? 2 : 3) : Number(night);

@@ -1,3 +1,4 @@
+import { lunch } from './lunch.js';
 import { mayPages, mayReport, mayTitle } from './may.js';
 import { book, bookplate } from './book.js';
 import { tram, reflection, stars } from './tram.js';
@@ -152,6 +153,7 @@ export const topic = c => c.topic || lessons.find(l => l.id === c.lesson).title;
 const april = chapters.flatMap(c=>c.pages);
 const maySection = progress => mayPages(april,{...progress.may,star:progress.star});
 chapters.push({title:mayTitle,key:'mayPage',quest:'may',topic:'Контрольная · 46 знаков',pages:mayPages(april,{seed:1})});
+chapters.push({title:'Чужой обед',key:'lunchPage',quest:'lunch',lesson:'ga',pages:lunch});
 const script = chapters.flatMap(c => c.pages);
 const vocabulary = new Map(script.filter(p => p.word).map(p=>['w:'+p.word,p]));
 // The map points to the next scene, even when two chapters share a day.
@@ -318,6 +320,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${may && p.leg && (p.card || p.rule) ? `<div class="may-leg">Конверт ${p.leg} из 3 ${[1,2,3].map(n=>'<i class="'+(n<=p.leg?'filled':'')+'"></i>').join('')}</div>` : ''}
           ${p.hear ? `<div class="may-hear"><button class="listen" data-listen="${p.hear}">▶ Послушать</button><details><summary>Показать чтение</summary>${p.reading}</details></div>` : ''}
           ${may && p.result ? mayReport(section,progress.may) : ''}
+          ${p.bento ? '<div class="lunch-boxes" role="img" aria-label="Две одинаковые коробки с синими резинками"><i></i><i></i></div>' : ''}
           ${p.signed ? bookplate(true) : ''}
           ${p.pastry ? '<div class="bun" role="img" aria-label="Горячая булочка из пекарни"><i></i></div>' : ''}
           ${p.kana || p.word ? `<div class="flash">${picture(p.word)}<strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}<button class="listen" data-listen="${p.kana || p.word}">▶ Послушать</button></div>` : ''}

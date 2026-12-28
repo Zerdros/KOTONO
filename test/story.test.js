@@ -105,10 +105,10 @@ test('Весь сюжет с нуля, все чтения введены, ош�
     assert.equal(decks(progress).kana.length, chapters.slice(0,i+1).flatMap(c=>c.pages).filter(p=>p.kana).length);
   }
   assert.equal(activeChapter(progress), -1);
-  assert.equal(progress.completed.length, 10);
-  assert.equal(progress.xp,2350);
-  assert.equal(progress.yen,1395);
-  assert.equal(decks(progress).words.length, 65);
+  assert.equal(progress.completed.length, 11);
+  assert.equal(progress.xp,2500);
+  assert.equal(progress.yen,1475);
+  assert.equal(decks(progress).words.length, 71);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -581,7 +581,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -845,12 +845,12 @@ test('24 апреля — старое сохранение, награда Рэ
 test('Уроки совпадают с 46 базовыми знаками, чтениями и иллюстрациями', async () => {
   const {lessons}=await import('../src/data.js');
   const {picture}=await import('../src/art.js');
-  const signs=lessons.flatMap(l=>l.kana);
+  const {basicKana:signs}=await import('../src/data.js');
   assert.equal(signs.join(''),'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん');
   for(const l of lessons){
     const pages=chapters.find(c=>c.lesson===l.id).pages;
-    assert.deepEqual(new Set(pages.filter(p=>p.kana).map(p=>p.kana)),new Set(l.kana));
-    l.kana.forEach((sign,i)=>assert.equal(pages.find(p=>p.kana===sign).sound.split(' · ')[1].split(' ')[0],l.readings[i]));
+    assert.deepEqual(new Set(pages.map(p=>p.kana||p.revisit).filter(Boolean)),new Set(l.kana));
+    l.kana.forEach((sign,i)=>assert.equal(pages.find(p=>(p.kana||p.revisit)===sign).sound.split(' · ')[1].split(' ')[0],l.readings[i]));
     for(const [w] of l.words) assert.ok(picture(w),w);
   }
   for(const p of chapters.flatMap(c=>c.pages)) {
@@ -1064,8 +1064,8 @@ test('К концу апреля доступны 46 базовых знаков
 });
 
 test('Майские конверты · 46 разных знаков, однозначный звук и девять известных слов', async()=>{
-  const {lessons}=await import('../src/data.js');
-  const expected=new Set(lessons.flatMap(l=>l.kana));
+  const {basicKana}=await import('../src/data.js');
+  const expected=new Set(basicKana);
   const words=new Set(april.filter(p=>p.word).map(p=>p.word));
   const orders=new Set();
   for(let seed=0;seed<60;seed++){
@@ -1144,7 +1144,7 @@ test('3 мая · обе звезды, первая ошибка, подсказ
       app.click();
     }
     progress=loadProgress();
-    assert.equal(activeChapter(progress),-1);
+    assert.equal(activeChapter(progress),17);
     assert.equal(progress.star,star);
     assert.equal(progress.picture,1-star);
     assert.equal(progress.may.bun,star);
@@ -1189,4 +1189,40 @@ test('Контуры Юи и Кото · зазоры между прядями 
     }
     for(const [x,y] of highlights)assert.equal(pixels[offset(x,y)+3],255);
   }
+});
+
+test('15 мая · старое сохранение, карточки за обедом и повтор без второй награды',()=>{
+  const old=previewProgress(17);
+  delete old.lunchPage;
+  old.may={seed:431,first:{'k:あ':0},bun:1};
+  const progress=storage(old), app=screen();
+  assert.equal(activeChapter(progress),17);
+  assert.equal(progress.lunchPage,0);
+  assert.equal(decks(progress).words.length,65);
+  const pages=chapters[17].pages;
+  assert.equal(pages.map(p=>p.kana||p.revisit).join(''),'がぎぐげご');
+  assert.ok(pages.every(p=>p.day===44 && p.time.startsWith('15 мая')));
+  progress.lunchPage=pages.findIndex(p=>p.word==='ありがとう');
+  saveProgress(progress);
+  const resumed=loadProgress();
+  assert.equal(resumed.lunchPage,progress.lunchPage);
+  assert.equal(decks(resumed).kana.filter(([k])=>k==='が').length,1);
+  assert.deepEqual(decks(resumed).words.slice(-6).map(([w])=>w),['かぎ','ごはん','たまご','りんご','ごめんね','ありがとう']);
+  resumed.lunchPage=pages.length-1;
+  chapter(app,resumed,()=>{},()=>{});
+  app.click();
+  const after=loadProgress();
+  assert.ok(after.quests.includes('lunch'));
+  review(app,after)('lunch');
+  assert.match(app.innerHTML,/Карточка 1 из 6/);
+  chapter(app,after,()=>{},()=>{},false,'lunch');
+  for(const p of pages.filter(p=>p.rule)){
+    for(const word of p.answersInOrder[0].split(' ')) app.click('tile',word);
+    app.click('build','check');
+    assert.doesNotMatch(app.innerHTML,/undefined/);
+    app.click();
+  }
+  const done=loadProgress();
+  assert.deepEqual(done.may,old.may);
+  assert.deepEqual([done.xp,done.yen,done.lunchPage],[150,200,pages.length-1]);
 });
