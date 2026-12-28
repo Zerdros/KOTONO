@@ -1,3 +1,4 @@
+import { bus, busProps } from './bus.js';
 import { tanabata, festivalTask } from './tanabata.js';
 import { picnic, picnicPages, order, sequenceButtons } from './picnic.js';
 import { parcel, photos } from './parcel.js';
@@ -166,7 +167,8 @@ chapters.push({title:'За молоком',key:'milkPage',quest:'milk',lesson:'b
 chapters.push({title:'Коробка от бабушки',key:'parcelPage',quest:'parcel',lesson:'pa',pages:parcel});
 chapters.push({title:'Пикник у окна',key:'picnicPage',quest:'picnic',topic:'Частица を · Действия',pages:picnic,personalize:picnicPages});
 chapters.push({title:'Полоска лицом внутрь',key:'tanabataPage',quest:'tanabata',topic:'Маленькие ゃ・ゅ・ょ',pages:tanabata});
-const counting = [['いち','ити'],['に','ни'],['さん','сан'],['よん','ён'],['ご','го'],['ろく','року'],['なな','нана'],['はち','хати']];
+chapters.push({title:'На одну остановку раньше',key:'busPage',quest:'bus',topic:'Часы · Частица に',pages:bus});
+const counting = [['いち','ити'],['に','ни'],['さん','сан'],['よん','ён'],['ご','го'],['ろく','року'],['なな','нана'],['はち','хати'],['きゅう','кюу'],['じゅう','дзюу']];
 function numberCards(pair) {
   const offset=(pair-1)*2;
   return '<div class="phrase-list">'+counting.slice(offset,offset+2).map(([ja,reading],i)=>
@@ -373,6 +375,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.intro ? introduction(progress, p.rehearse) : ''}
           ${messages}<p>${p.text}</p>
           ${festivalTask(p,solved,taps)}
+          ${busProps(p,!!feedback && !solved)}
+          ${p.recording ? `<div class="bus-play"><button class="listen" data-listen="${p.recording}">▶ Слушать Норико</button><details><summary>Субтитры</summary><span lang="ja">${p.recording}</span></details></div>` : ''}
           ${p.sequence ? sequenceButtons(p.sequence,progress.picnicStep) : ''}
           ${p.omelet ? '<div class="picnic-egg" role="img" aria-label="Два ломтика омлета"></div>' : ''}
           ${p.routeTest ? '<div class="picnic-route">Галерея ─ '+(p.scene==='library'?'☂':'?')+' · · · Библиотека</div>' : ''}
@@ -429,6 +433,12 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       };
       const unavailable = () => {
         markListening('text');
+        if (audioPage.recording) {
+          const captions=app.querySelector('.bus-play details');
+          if (captions && status.isConnected) captions.open=true;
+          status.textContent='Голос недоступен. Прочитай субтитры.';
+          return;
+        }
         status.textContent = audioPage.hear ? 'Выбери знак для звука «'+audioPage.reading+'».' :
           'Для озвучки нужен японский голос в настройках устройства.';
       };
@@ -436,7 +446,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       if (!synth || !globalThis.SpeechSynthesisUtterance) return unavailable();
       const voices = synth.getVoices();
       const voice = voices.find(v => /^ja(-|_|$)/i.test(v.lang));
-      if (voices.length && !voice) return unavailable();
+      if ((voices.length || audioPage.recording) && !voice) return unavailable();
       synth.cancel();
       // Kana-only voices can mistake the topic marker for the start of a word.
       const phrase = button.dataset.listen;

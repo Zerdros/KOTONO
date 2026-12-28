@@ -3,6 +3,13 @@ import { decor } from './room.js';
 // The atlas contains four poses per actor. Coordinates below are local to a cell.
 const book = 0, thinking = 1, happy = 2, surprised = 3;
 const reactions = {
+  'Девятый щелчок': surprised,
+  'Не та строчка': surprised,
+  'Можно с ночёвкой?': thinking,
+  'Нашёлся стул': happy,
+  'Пять пассажиров и багаж': happy,
+  'А если ещё раз?': thinking,
+  'Первый ответ': happy,
   'Две заколки': surprised,
   'Кривая звёздочка': happy,
   'Кто зовёт первым?': thinking,
@@ -96,18 +103,18 @@ const reactions = {
 
 export function stage(page, solved, feedback, progress) {
   const season = seasonFor(page.day);
-  const street = ['arcade','bridge','meeting','hill','return','park','town','schoolgate','tram','covered'].includes(page.scene);
+  const street = ['stop','arcade','bridge','meeting','hill','return','park','town','schoolgate','tram','covered'].includes(page.scene);
   const look = `data-season-look="${season}" data-street="${street}"`;
   const room = progress && ['home','morning','desk','evening'].includes(page.scene) ? decor(progress,page.atLamp) : '';
   const duo = !page.solo && (page.yui || ['tram','classroom','bridge','meeting','hill','return','grocery','park','library'].includes(page.scene));
-  const outdoor = page.scene==='arcade' || (page.leg && street) || (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
+  const outdoor = ['stop','arcade'].includes(page.scene) || (page.leg && street) || (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (['hill','arcade'].includes(page.scene) ? 2 : 3) : Number(night);
   const backdrop = ['boutique','yui','tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
     ? `background:url(./assets/${page.scene}.webp) center / cover`
     : `background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%`;
   if (page.atLamp) return `<div class="stage" ${look} style="${backdrop}">${room}</div>`;
-  const foliage = page.scene==='arcade' ? '<i class="summer-leaves" aria-hidden="true"></i>' : '';
+  const foliage = ['arcade','stop'].includes(page.scene) ? '<i class="summer-leaves" aria-hidden="true"></i>' : '';
   if (page.panorama) return `<div class="stage outside" ${look} style="${backdrop}">${foliage}</div>`;
   if (page.teacher) return `<div class="stage teacher" ${look} style="${backdrop}">
     <canvas class="actor" width="444" height="444" data-row="3" data-uniform="${page.teacher === 'laugh' || solved ? 3 : 2}" data-pose="0" aria-label="Кэй Акияма"></canvas></div>`;

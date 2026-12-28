@@ -5,7 +5,7 @@ import { cardId, dueCards, introduce, grade } from '../src/memory.js';
 
 globalThis.Image = class {};
 globalThis.window = { scrollTo() {} };
-const { chapter, activeChapter, chapters, savedExam } = await import('../src/chapter.js');
+const { chapter, activeChapter, chapters, savedExam, storyDay } = await import('../src/chapter.js');
 const { decks, review } = await import('../src/review.js');
 const { previewProgress, checkCode } = await import('../src/admin.js');
 const { examPages } = await import('../src/exam.js');
@@ -120,9 +120,9 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 15);
-  assert.equal(progress.xp,3300);
-  assert.equal(progress.yen,1895);
-  assert.equal(decks(progress).words.length, 95);
+  assert.equal(progress.xp,3400);
+  assert.equal(progress.yen,1945);
+  assert.equal(decks(progress).words.length, 100);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -595,7 +595,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -1510,4 +1510,74 @@ test('7 июля · оба ответа Ае, сохранение звезды 
     const after=loadProgress();
     assert.deepEqual([after.xp,after.yen,after.toldAya],[100,170,!option]);
   }
+});
+
+test('28–29 июля · кассета, билет после ошибки, рассвет и повторение без второй награды',()=>{
+  const {pages}=chapters[24], app=screen(), old=previewProgress(24);
+  delete old.busPage;
+  const player=storage(old);
+  assert.equal(player.busPage,0);
+  assert.equal(storyDay(player),118);
+  assert.deepEqual(pages.filter(p=>p.recording).map(p=>p.recording),['ごじにいきます。','うみにいきます。']);
+  player.busPage=pages.findIndex(p=>p.recording);
+  chapter(app,player,()=>{},()=>{});
+  for(const p of pages.filter(p=>p.recording)){
+    assert.ok(app.innerHTML.includes('Субтитры'));
+    assert.ok(!app.innerHTML.includes('bus-ticket'));
+    app.click('pick',1-p.correct);
+    assert.ok(app.innerHTML.includes('05:00 · Отправление'));
+    app.click('pick',p.correct);
+    app.click();
+  }
+  app.click('pause');
+  player.busPage=pages.findIndex(p=>p.day===119)-1;
+  chapter(app,player,()=>{},()=>{});
+  assert.equal(storyDay(player),118);
+  app.click();app.click('pause');
+  const next=loadProgress();
+  assert.equal(storyDay(next),119);
+  chapter(app,next,()=>{},()=>{});
+  assert.match(app.innerHTML,/04:30 · Рассвет/);
+  app.click('back');
+  assert.equal(storyDay(next),118);
+  app.click('pause');
+  next.busPage=pages.length-1;
+  chapter(app,next,()=>{},()=>{});
+  app.click();
+  const done=loadProgress();
+  assert.equal(storyDay(done),119);
+  review(app,done)('bus');
+  assert.match(app.innerHTML,/Карточка 1 из 5/);
+  chapter(app,done,()=>{},()=>{},false,'bus');
+  for(const p of pages.filter(p=>p.rule)){
+    if(p.rule==='busTime')assert.match(app.innerHTML,/во сколько/);
+    if(p.rule==='busSea')assert.match(app.innerHTML,/куда/);
+    for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+    app.click('build','check');app.click();
+  }
+  assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);
+});
+
+test('Кассета Норико · японский голос и автоматические субтитры',t=>{
+  const app=screen(), player=storage(previewProgress(24));
+  const spoken=[], status={isConnected:true}, captions={open:false};
+  app.querySelector=selector=>selector==='.bus-play details'?captions:status;
+  globalThis.SpeechSynthesisUtterance=class {constructor(text){this.text=text;}};
+  globalThis.speechSynthesis={cancel(){},getVoices:()=>[{lang:'ja-JP'}],speak:s=>spoken.push(s.text)};
+  t.after(()=>{delete globalThis.SpeechSynthesisUtterance;delete globalThis.speechSynthesis;});
+  const pages=chapters[24].pages;
+  player.busPage=pages.findIndex(p=>p.recording);
+  chapter(app,player,()=>{},()=>{});
+  for(const p of pages.filter(p=>p.recording)){
+    assert.ok(app.innerHTML.includes('data-listen="'+p.recording+'"'));
+    app.click('listen',p.recording);
+    assert.equal(captions.open,false);
+    app.click('pick',p.correct);app.click();
+  }
+  assert.deepEqual(spoken,['ごじにいきます。','うみにいきます。']);
+  app.click('back');
+  globalThis.speechSynthesis.getVoices=()=>[{lang:'ru-RU'}];
+  app.click('listen','うみにいきます。');
+  assert.equal(captions.open,true);
+  assert.equal(spoken.length,2);
 });

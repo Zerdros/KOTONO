@@ -1617,3 +1617,42 @@ progress::-moz-progress-bar {
   @keyframes paper-wind {to {transform:rotate(-12deg)}}
   @keyframes festival-light {from {opacity:.78} to {opacity:1}}
 }
+
+/* Рейс к морю */
+.cover-24 {background:linear-gradient(#704a8533,#ed944956),url(../assets/tram.webp) 72% center / cover}
+.bedtime .stage::before,.daybreak .stage::before {content:"";position:absolute;inset:0;animation:none;background:linear-gradient(#34366a99,#ffaf8166)}
+.bedtime .stage::before {background:linear-gradient(#120e3c88,transparent)}
+.phone.daybreak .stage {filter:saturate(.7) brightness(1.2)}
+.phone.daybreak .stage::before {background:linear-gradient(#7695d2ac,#ffceb955 48%,transparent)}
+.bus-time {width:fit-content;margin:6px auto;padding:7px 15px;background:#272345;color:#acf8dc;border:4px solid #625477;border-radius:10px;font:700 21px monospace;letter-spacing:1px}
+.bus-ticket {display:grid;gap:4px;padding:12px 20px;margin:8px auto;width:min(100%,300px);border:2px dashed #b86843;border-radius:6px;background:linear-gradient(90deg,#ff9269 9px,#fff0ca 9px);color:#542f48;font-size:15px}
+.bus-ticket b {font-variant-numeric:tabular-nums}
+.bus-play {display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.bus-play details {text-align:center}
+.bus-play summary {cursor:pointer;text-decoration:underline}
+.bus-play span {display:block;font-size:21px}
+.bus-tape {position:relative;width:130px;height:76px;border:5px solid #372b53;margin:8px auto;background:linear-gradient(#faa74c 20%,#fff5d5 20% 65%,#544981 65%);border-radius:8px}
+.bus-tape::before,.bus-tape::after {content:"";position:absolute;top:13px;left:15px;width:25px;height:25px;border:6px dashed #40385f;border-radius:50%;background:#c9b8cb}
+.bus-tape::after {left:auto;right:15px}
+.bus-beats,.bus-shots {display:flex;gap:6px;justify-content:center;margin:10px 0}
+.bus-beats span {text-align:center;font-size:26px;border-bottom:6px dotted #ae3466;width:36px}
+.bus-beats span:nth-child(-n+2) {background:#ffe5a0;border-radius:7px}
+.bus-shots i {flex:1;max-width:84px;aspect-ratio:4/5;background:url(../assets/tram.webp) center / auto 130%;box-shadow:0 2px 3px #44294955;border:3px solid white;transform:rotate(-4deg);position:relative;overflow:hidden}
+.bus-shots i:nth-child(even) {transform:rotate(5deg)}
+.bus-shots i:last-child::after {content:"";position:absolute;bottom:-14%;right:-6%;width:40%;height:44%;border-radius:50%;background:#f69753;border:3px solid #fff}
+@media (prefers-reduced-motion:no-preference) {
+  .bus-tape::before,.bus-tape::after {animation:rewind-tape 4s linear infinite}
+  @keyframes rewind-tape {to {transform:rotate(360deg)}}
+}
+.stop .stage {isolation:isolate}
+.stop .stage::after {
+  content:"";position:absolute;inset:20% -8% 2% auto;width:52%;
+  background:url(../assets/morning-bus.svg) bottom right / contain no-repeat;
+}
+.stop .actor {z-index:1}
+.stop .summer-leaves {background:#84af42;mask-image:radial-gradient(ellipse 75% 22% at 13% 0,#000 73%,transparent),radial-gradient(ellipse 13% 40% at 0 26%,#000 60%,transparent)}
+.bus-shots i {filter:brightness(.8) saturate(.72)}
+@media (prefers-reduced-motion:no-preference) {
+  .stop.arrival .stage::after {animation:bus-arrive 1.4s ease-out}
+  @keyframes bus-arrive {from {transform:translateX(40%)}}
+}
