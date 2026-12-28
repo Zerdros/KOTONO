@@ -97,6 +97,7 @@ test('Весь сюжет с нуля, все чтения введены, ош�
         assert.equal(progress.xp, xp);
       }
       if (page.reflection) for (let n=0;n<5;n++) app.click('reflect',n);
+      if (page.sequence) for(const step of [1,2,3,0]) app.click('step',step);
       if (page.trace) for(let k=0;k<4;k++)app.click('trace',k);
       if (page.envelope || page.match) {
         app.click('pick',1-page.correct);
@@ -113,9 +114,9 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 15);
-  assert.equal(progress.xp,3100);
-  assert.equal(progress.yen,1795);
-  assert.equal(decks(progress).words.length, 87);
+  assert.equal(progress.xp,3200);
+  assert.equal(progress.yen,1845);
+  assert.equal(decks(progress).words.length, 91);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -588,7 +589,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -1413,5 +1414,51 @@ test('16 июня · сохранение кальки, два ответа ма
     }
     const after=loadProgress();
     assert.deepEqual([after.xp,after.yen,after.mathBreak],[150,200,Boolean(option)]);
+  }
+});
+
+test('Пикник сохраняет выбор Хару и маршрут, а повторение не дублирует награду',()=>{
+  const {pages,personalize}=chapters[22];
+  assert.ok(pages.every(p=>p.day===87 && p.time.startsWith('27 июня')));
+  for(const favorite of [0,1,2]) for(const option of [0,1]){
+    const old=previewProgress(22),app=screen();
+    delete old.picnicStep;
+    delete old.picnicPage;
+    const player=storage({...old,favorite,picture:1});
+    assert.equal(player.picnicPage,0);
+    player.picnicPage=pages.findIndex(p=>p.wordGame);
+    chapter(app,player,()=>{},()=>{});
+    app.click('pick',option);app.click('pause');
+    const resumed=loadProgress();
+    assert.equal(resumed.helpedHaru,option===0);
+    assert.equal(resumed.picture,1);
+    chapter(app,resumed,()=>{},()=>{});
+    assert.ok(app.innerHTML.includes(option?'терпеливо ждала':'показала на почтовый'));
+    app.click('pause');
+    resumed.picnicPage=pages.findIndex(p=>p.title==='Подсказка на повороте');
+    chapter(app,resumed,()=>{},()=>{});
+    assert.ok(app.innerHTML.includes(['Ая вынула','Сота постучал','Акари достала'][favorite]));
+    app.click('pause');
+    resumed.picnicPage=pages.findIndex(p=>p.sequence);
+    chapter(app,resumed,()=>{},()=>{});
+    app.click('step',0);
+    assert.equal(resumed.picnicStep,0);
+    app.click('step',1);app.click('step',2);app.click('pause');
+    const end=loadProgress();
+    assert.equal(end.picnicStep,2);
+    chapter(app,end,()=>{},()=>{});
+    app.click('step',3);app.click('step',0);app.click();
+    app.click();app.click('pick',1);app.click();app.click();app.click();
+    const done=loadProgress();
+    assert.ok(done.quests.includes('picnic'));
+    review(app,done)('picnic');
+    assert.match(app.innerHTML,/Карточка 1 из 4/);
+    chapter(app,done,()=>{},()=>{},false,'picnic');
+    for(const p of personalize(done).filter(p=>p.rule)){
+      for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+      app.click('build','check');app.click();
+    }
+    const after=loadProgress();
+    assert.deepEqual([after.xp,after.yen,after.favorite],[100,170,favorite]);
   }
 });

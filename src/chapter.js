@@ -1,3 +1,4 @@
+import { picnic, picnicPages, order, sequenceButtons } from './picnic.js';
 import { parcel, photos } from './parcel.js';
 import { milk } from './milk.js';
 import { covers } from './covers.js';
@@ -162,6 +163,7 @@ chapters.push({title:'Фотография с закрытыми глазами'
 chapters.push({title:'Две похожие тетради',key:'coversPage',quest:'covers',lesson:'da',pages:covers});
 chapters.push({title:'За молоком',key:'milkPage',quest:'milk',lesson:'ba',pages:milk});
 chapters.push({title:'Коробка от бабушки',key:'parcelPage',quest:'parcel',lesson:'pa',pages:parcel});
+chapters.push({title:'Пикник у окна',key:'picnicPage',quest:'picnic',topic:'Частица を · Действия',pages:picnic,personalize:picnicPages});
 const counting = [['いち','ити'],['に','ни'],['さん','сан'],['よん','ён'],['ご','го'],['ろく','року'],['なな','нана'],['はち','хати']];
 function numberCards(pair) {
   const offset=(pair-1)*2;
@@ -271,7 +273,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   let solved = false;
   function show() {
     const base = questions[index - start];
-    const p = base.detour && progress.walkWithMio ? {...base,...base.detour} : base.shared && progress.sharedPage ? {...base,...base.shared} : base.pudding && progress.pudding ? {...base,...base.pudding} : base.rest && progress.mathBreak ? {...base,...base.rest} : base;
+    const p = base.detour && progress.walkWithMio ? {...base,...base.detour} : base.shared && progress.sharedPage ? {...base,...base.shared} : base.pudding && progress.pudding ? {...base,...base.pudding} : base.rest && progress.mathBreak ? {...base,...base.rest} : base.helped && progress.helpedHaru ? {...base,text:base.helped} : base;
     if (!replay && p.meet && finishQuest(progress, 'mio', 30, 25)) {
       feedback = 'Новое знакомство · Мио · +30 XP · +25 ¥';
       persist();
@@ -322,7 +324,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     previousScene = p.scene;
     const choices = p.answers || p.choice || p.envelope || p.match;
     const builder = p.rule ? puzzle(p, selected, solved, drills) : '';
-    const buttons = (p.trace && progress.roofStep<4) || (p.reflection && progress.reflections.length<5) || (p.rule && !solved) ? '' : choices && !solved
+    const buttons = (p.sequence && progress.picnicStep<order.length) || (p.trace && progress.roofStep<4) || (p.reflection && progress.reflections.length<5) || (p.rule && !solved) ? '' : choices && !solved
       ? choices.map((answer, i) => `<button class="answer${p.rack?' umbrella-pick':''}" data-pick="${i}">${p.rack ? ('<span class="sticker-name">'+answer+'</span>'+(i===3?'<i class="book-fish"></i>':['★','☂','♫','','☾'][i])) : answer}</button>`).join('')
       : `<button class="primary" data-forward>${replay ? (p === drills.at(-1) ? 'В дневник' : 'Следующая фраза') : p.next} →</button>`;
     app.innerHTML = `<main class="story content-shell">
@@ -367,6 +369,9 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.roster ? `<div class="roster"><b>1-Б</b><span lang="ja">こと</span><span lang="ja">ゆい</span><span lang="ja">${p.together || solved ? 'みお' : '···'}</span></div>` : ''}
           ${p.intro ? introduction(progress, p.rehearse) : ''}
           ${messages}<p>${p.text}</p>
+          ${p.sequence ? sequenceButtons(p.sequence,progress.picnicStep) : ''}
+          ${p.omelet ? '<div class="picnic-egg" role="img" aria-label="Два ломтика омлета"></div>' : ''}
+          ${p.routeTest ? '<div class="picnic-route">Галерея ─ '+(p.scene==='library'?'☂':'?')+' · · · Библиотека</div>' : ''}
           ${p.compare ? compareQuestions(p) : ''}
           ${p.illustration ? '<div class="flash">'+picture(p.illustration)+'</div>' : ''}
           ${p.bookplate ? bookplate() : ''}
@@ -476,6 +481,15 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       return;
     }
     const p = questions[index - start];
+    if (p.sequence && progress.picnicStep<order.length) {
+      if (Number(button.dataset.step)===order[progress.picnicStep]) {
+        progress.picnicStep++;
+        persist();
+        feedback=progress.picnicStep===order.length?'Всё по порядку. Можно отнести карту Эми.':'';
+      } else feedback=['Начни с подготовки альбома.','Кто понёс альбом?','Что случилось с листами?','Чем Юи дополнила карту?'][progress.picnicStep];
+      show();
+      return;
+    }
     if (p.trace && progress.roofStep<4) {
       if (Number(button.dataset.trace)===progress.roofStep) {
         progress.roofStep++;
@@ -579,6 +593,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       progress.may.bun=Number(button.dataset.pick);
       section[index-start+1]=maySection(progress)[index-start+1];
     }
+    else if (p.wordGame) progress.helpedHaru = button.dataset.pick === '0';
     else if (p.helpChoice) progress.mathBreak = button.dataset.pick === '1';
     else if (p.puddingChoice) progress.pudding = button.dataset.pick === '1';
     else if (p.duckChoice) progress.drops = button.dataset.pick === '1';
@@ -595,7 +610,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     index++;
     progress[key] = index - start;
     progress.furthest = Math.max(progress.furthest, index);
-    feedback = p.choice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice && !p.shareChoice && !p.puddingChoice && !p.duckChoice && !p.helpChoice ? reply : '';
+    feedback = p.choice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice && !p.shareChoice && !p.puddingChoice && !p.duckChoice && !p.helpChoice && !p.wordGame ? reply : '';
     if (script[index].scene === 'park' && finishQuest(progress, 'park')) feedback = 'На карте открыт парк.';
     solved = false;
     persist();
