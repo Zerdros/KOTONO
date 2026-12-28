@@ -1,3 +1,4 @@
+import { covers } from './covers.js';
 import { prints } from './prints.js';
 import { lunch } from './lunch.js';
 import { mayPages, mayReport, mayTitle } from './may.js';
@@ -156,6 +157,7 @@ const maySection = progress => mayPages(april,{...progress.may,star:progress.sta
 chapters.push({title:mayTitle,key:'mayPage',quest:'may',topic:'Контрольная · 46 знаков',pages:mayPages(april,{seed:1})});
 chapters.push({title:'Чужой обед',key:'lunchPage',quest:'lunch',lesson:'ga',pages:lunch});
 chapters.push({title:'Фотография с закрытыми глазами',key:'printsPage',quest:'prints',lesson:'za',pages:prints});
+chapters.push({title:'Две похожие тетради',key:'coversPage',quest:'covers',lesson:'da',pages:covers});
 const script = chapters.flatMap(c => c.pages);
 const vocabulary = new Map(script.filter(p => p.word).map(p=>['w:'+p.word,p]));
 // The map points to the next scene, even when two chapters share a day.
@@ -258,7 +260,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   let solved = false;
   function show() {
     const base = questions[index - start];
-    const p = base.detour && progress.walkWithMio ? {...base,...base.detour} : base;
+    const p = base.detour && progress.walkWithMio ? {...base,...base.detour} : base.shared && progress.sharedPage ? {...base,...base.shared} : base;
     if (!replay && p.meet && finishQuest(progress, 'mio', 30, 25)) {
       feedback = 'Новое знакомство · Мио · +30 XP · +25 ¥';
       persist();
@@ -326,6 +328,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.drop ? '<div class="bridge-print" role="img" aria-label="Красный мост в капле воды"></div>' : ''}
           ${p.retryScene && missed && !solved ? '<div class="print-recap"><div class="bridge-print"></div><span>«Ух ты!» <button class="listen" data-listen="すごい">▶ すごい！</button></span><i class="paper-mail"></i><span>«Хорошая идея» <button class="listen" data-listen="いいね">▶ いいね。</button></span></div>' : ''}
           ${p.envelope ? '<div class="paper-mail">'+(solved ? p.envelope[p.correct] : '？')+'</div>' : ''}
+          ${p.covers ? '<div class="twin-books" role="img" aria-label="Слева рыбка, справа звезда"><i><span class="book-fish"></span></i><i>★</i></div>' : ''}
+          ${p.handover ? '<div class="twin-books" role="img" aria-label="Передача тетради"><i>'+(p.word?'★':'<span class="book-fish"></span>')+'</i> → 🤲</div>' : ''}
           ${p.bento ? '<div class="lunch-boxes" role="img" aria-label="Две одинаковые коробки с синими резинками"><i></i><i></i></div>' : ''}
           ${p.signed ? bookplate(true) : ''}
           ${p.pastry ? '<div class="bun" role="img" aria-label="Горячая булочка из пекарни"><i></i></div>' : ''}
@@ -493,7 +497,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       return;
     }
     if (p.answers && !solved) {
-      solved = Number(button.dataset.pick) === p.correct;
+      const pick = Number(button.dataset.pick);
+      solved = pick === p.correct || pick === p.also;
       if (may) progress.may.first[p.card] ??= Number(button.dataset.pick);
       if (exam) progress.exam.picks[index-start-1] = Number(button.dataset.pick);
       if (!missed && p.card) {
@@ -502,10 +507,10 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       }
       if (!solved) missed = true;
       const entry = vocabulary.get(p.card);
-      const answer = p.answers[p.correct];
+      const answer = p.answers[solved ? pick : p.correct];
       const details = entry ? [entry.word, entry.reading, entry.meaning || entry.title]
         .filter(v => !answer.toLowerCase().includes(v.toLowerCase())) : [];
-      feedback = solved ? ['Верно! ' + answer, ...details].join(' · ') : p.hint;
+      feedback = solved && p.also !== undefined ? 'Верно! '+answer+' — здесь подходят и どうも, и ありがとう.' : solved ? ['Верно! ' + answer, ...details].join(' · ') : p.hint;
       show();
       return;
     }
@@ -529,6 +534,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       progress.may.bun=Number(button.dataset.pick);
       section[index-start+1]=maySection(progress)[index-start+1];
     }
+    else if (p.shareChoice) progress.sharedPage = button.dataset.pick === '1';
     else if (p.lampChoice) progress.walkWithMio = button.dataset.pick === '1';
     else if (p.favoriteChoice) progress.favorite = Number(button.dataset.pick);
     else if (p.starChoice) progress.star = Number(button.dataset.pick);
@@ -541,7 +547,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     index++;
     progress[key] = index - start;
     progress.furthest = Math.max(progress.furthest, index);
-    feedback = p.choice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice ? reply : '';
+    feedback = p.choice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice && !p.shareChoice ? reply : '';
     if (script[index].scene === 'park' && finishQuest(progress, 'park')) feedback = 'На карте открыт парк.';
     solved = false;
     persist();

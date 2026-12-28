@@ -3,6 +3,11 @@ import { decor } from './room.js';
 // The atlas contains four poses per actor. Coordinates below are local to a cell.
 const book = 0, thinking = 1, happy = 2, surprised = 3;
 const reactions = {
+  'Из-под обложки': surprised,
+  'Три раза': happy,
+  'Можно посмотреть?': thinking,
+  'Чашка с отбитым ушком': happy,
+  'Четыре строки': happy,
   'Ух ты!': surprised,
   'Край кадра': thinking,
   'Смазанная Кото': happy,
@@ -79,7 +84,7 @@ export function stage(page, solved, feedback, progress) {
   const outdoor = (page.leg && street) || (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (page.scene === 'hill' ? 2 : 3) : Number(night);
-  const backdrop = ['tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
+  const backdrop = ['yui','tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
     ? `background:url(./assets/${page.scene}.webp) center / cover`
     : `background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%`;
   if (page.panorama) return `<div class="stage outside" ${look} style="${backdrop}"></div>`;

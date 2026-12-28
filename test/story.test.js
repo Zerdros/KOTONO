@@ -111,10 +111,10 @@ test('Весь сюжет с нуля, все чтения введены, ош�
     assert.equal(decks(progress).kana.length, chapters.slice(0,i+1).flatMap(c=>c.pages).filter(p=>p.kana).length);
   }
   assert.equal(activeChapter(progress), -1);
-  assert.equal(progress.completed.length, 12);
-  assert.equal(progress.xp,2650);
-  assert.equal(progress.yen,1555);
-  assert.equal(decks(progress).words.length, 76);
+  assert.equal(progress.completed.length, 13);
+  assert.equal(progress.xp,2800);
+  assert.equal(progress.yen,1635);
+  assert.equal(decks(progress).words.length, 80);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -587,7 +587,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -1282,5 +1282,36 @@ test('27 мая · старое сохранение, две развязки, �
     }
     const after=loadProgress();
     assert.deepEqual([after.xp,after.yen,after.walkWithMio],[150,200,Boolean(option)]);
+  }
+});
+
+test('30 мая · обе благодарности, личная страница и повторение без дубликата で',()=>{
+  const {pages}=chapters[19],app=screen();
+  assert.ok(pages.every(p=>p.day===59 && p.time.startsWith('30 мая')));
+  assert.equal(pages.map(p=>p.kana||p.revisit).join(''),'だぢづでど');
+  assert.equal(pages.filter(p=>p.rule).length,5);
+  for(const shared of [false,true]){
+    const old=previewProgress(19);
+    delete old.coversPage;
+    old.walkWithMio=!shared;
+    const player=storage(old);
+    assert.equal(player.coversPage,0);
+    player.coversPage=pages.findIndex(p=>p.shareChoice);
+    chapter(app,player,()=>{},()=>{});
+    app.click('pick',Number(shared));
+    app.click('pause');
+    const resumed=loadProgress();
+    assert.equal(resumed.sharedPage,shared);
+    assert.equal(resumed.walkWithMio,!shared);
+    chapter(app,resumed,()=>{},()=>{});
+    assert.ok(app.innerHTML.includes(shared?'Три раза':'В другой раз'));
+    app.click('pause');
+    resumed.coversPage=pages.findIndex(p=>p.also!==undefined);
+    chapter(app,resumed,()=>{},()=>{});
+    app.click('pick',shared?2:0);
+    assert.ok(app.innerHTML.includes(shared?'Верно! ありがとう':'Верно! どうも'));
+    assert.equal(decks(resumed).kana.filter(([k])=>k==='で').length,1);
+    review(app,resumed)('covers');
+    assert.match(app.innerHTML,/Карточка 1 из 4/);
   }
 });

@@ -29,6 +29,9 @@ export const lessons = [
     ['みず','mizu','вода'],['ちず','chizu','карта'],['かぜ','kaze','ветер'],
     ['すごい','sugoi','ух ты!'],['いいね','ii ne','хорошая идея'],
   ] },
+  { id:'da', title:'Ряд да', voiced:true, kana:['だ','ぢ','づ','で','ど'], readings:['da','ji','zu','de','do'], words:[
+    ['だれ','dare','кто'],['どこ','doko','где'],['どうぞ','dōzo','вот, держи'],['どうも','dōmo','спасибо за небольшую услугу'],
+  ] },
 ];
 export const basicKana = lessons.filter(l=>!l.voiced).flatMap(l=>l.kana);
 

@@ -1523,3 +1523,9 @@ progress::-moz-progress-bar {
 }
 .print-recap { display:grid; grid-template-columns:38% auto; align-items:center; gap:8px; }
 .print-recap .paper-mail { width:80%; height:58px; }
+
+.cover-19 { background:url(../assets/yui.webp) center / cover; }
+.twin-books { display:flex; justify-content:center; gap:18px; align-items:center; font-size:24px; padding:12px; }
+.twin-books i { display:grid; place-items:center; width:74px; height:88px; border:3px solid #342645; border-left:9px solid #364b83; border-radius:4px; background:#87dbff; color:#344679; font: bold 20px sans-serif; box-shadow:0 4px #9386b1; transform:rotate(-5deg); }
+.twin-books i+i { transform:rotate(5deg); color:#ffdf49; text-shadow:1px 2px #794525; font-size:33px; }
+.book-fish { width:38px; height:26px; background:radial-gradient(circle at 76% 44%,#201530 2px,transparent 3px),linear-gradient(90deg,#f65c45 47%,#fff5cd 47% 56%,#f65c45 56%); clip-path:polygon(0 15%,28% 42%,38% 20%,49% 20%,49% 0,68% 18%,81% 18%,100% 48%,100% 60%,81% 82%,49% 82%,49% 100%,32% 74%,28% 62%,0 90%); }
