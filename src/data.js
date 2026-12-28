@@ -35,6 +35,9 @@ export const lessons = [
   { id:'ba', title:'Ряд ба', voiced:true, kana:['ば','び','ぶ','べ','ぼ'], readings:['ba','bi','bu','be','bo'], words:[
     ['かばん','kaban','сумка'],['べんとう','bentō','обед с собой'],['すみません','sumimasen','извините'],
   ] },
+  { id:'pa', title:'Ряд па', voiced:true, kana:['ぱ','ぴ','ぷ','ぺ','ぽ'], readings:['pa','pi','pu','pe','po'], words:[
+    ['ただいま','tadaima','я дома'],['おかえり','okaeri','с возвращением'],['えんぴつ','enpitsu','карандаш'],['さんぽ','sanpo','прогулка'],
+  ] },
 ];
 export const basicKana = lessons.filter(l=>!l.voiced).flatMap(l=>l.kana);
 

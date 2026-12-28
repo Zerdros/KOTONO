@@ -3,6 +3,10 @@ import { decor } from './room.js';
 // The atlas contains four poses per actor. Coordinates below are local to a cell.
 const book = 0, thinking = 1, happy = 2, surprised = 3;
 const reactions = {
+  'Появилось окно': surprised,
+  'Одна короткая черта': happy,
+  'Девочка у мастерской': thinking,
+  'Кривая утка': happy,
   'Чего-то не хватает': surprised,
   'Теперь точно всё': happy,
   'Оборот открытки': thinking,

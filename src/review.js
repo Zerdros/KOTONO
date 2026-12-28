@@ -78,7 +78,7 @@ export function review(app, progress) {
       index++;
       open = false;
     } else {
-      const chapterSet = { library:'atlas', pond:'pond', bridge:'bridgeTrip', classroom:'firstDay', covered:'rain', lab:'photo', lunch:'lunch', prints:'prints', covers:'covers', milk:'milk' }[action];
+      const chapterSet = { library:'atlas', pond:'pond', bridge:'bridgeTrip', classroom:'firstDay', covered:'rain', lab:'photo', lunch:'lunch', prints:'prints', covers:'covers', milk:'milk', parcel:'parcel' }[action];
       if (action === 'may') cards = all.filter(c => mayErrors.has(cardId(c)));
       else if (action === 'exam') cards = all.filter(c => mistakes.has(cardId(c)));
       else if (chapterSet) {
