@@ -1574,3 +1574,46 @@ progress::-moz-progress-bar {
 .picnic-rain .stage::after {backdrop-filter:hue-rotate(134deg) saturate(.55);content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(108deg, transparent 44%, #dbfcffaa 46% 49%, transparent 51%) 0 0 / 41px 19px;mask-image:linear-gradient(to right,#000,transparent 58%)}
 .picnic-rain .actor {z-index:1}
 @media (prefers-reduced-motion:no-preference) { .picnic-rain .stage::after {animation:rain-fall .6s linear infinite} }
+
+/* 7 июля — огни над торговой улицей */
+.cover-23 {background:url(../assets/boutique.webp) center / cover}
+.arcade .actor {z-index:1}
+.arcade .stage {isolation:isolate}
+.summer-leaves {
+  position:absolute; inset:0; mix-blend-mode:color; background:#83a93c;
+  mask-image:
+    radial-gradient(ellipse 66% 25% at 0 0,#000 76%,transparent),
+    radial-gradient(ellipse 20% 27% at 0 18%,#000 55%,transparent),
+    radial-gradient(ellipse 11% 18% at 38% 30%,#000 46%,transparent),
+    radial-gradient(ellipse 11% 9% at 46% 50%,#000 58%,transparent),
+    radial-gradient(ellipse 7% 7% at 64% 45%,#000 50%,transparent),
+    radial-gradient(ellipse 9% 6% at 78% 39%,#000 42%,transparent);
+}
+.arcade.dusk .summer-leaves {background:#48735c}
+.arcade .stage::after {
+  content:""; position:absolute; inset:3% -5% auto; height:12%;
+  background:
+    linear-gradient(#433046 0 0) 50% 0 / 100% 3px no-repeat,
+    radial-gradient(ellipse 23% 47% at 50% 49%, #fff8ac 30%, #ffb84c 51%, #eb4850 61% 85%, #53203b 88% 95%, transparent 98%) 50% 0 / 100% 100%;
+  background-size:12.5% 3px,12.5% 100%;
+  background-repeat:repeat-x;
+  transform:rotate(-4deg); image-rendering:pixelated; opacity:.85;
+}
+.arcade.dusk .stage::after {opacity:1;filter:drop-shadow(0 3px 6px #ffae36)}
+.arcade.dusk .stage::before {background:linear-gradient(#2b1c62dd,#63265488 55%,#2c163dbb)}
+.beat-pad {display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;text-align:center;padding:10px;background:#ffeac4;border:2px solid #61415b;border-radius:12px}
+.beat-pad strong {font-size:30px}
+.beat-pad span {color:#b13666;font-size:21px}
+.hairpins {font-size:26px;text-align:center;color:#ffbe28;text-shadow:1px 2px #6b3359}
+.paper-star {width:64px;aspect-ratio:1;margin:8px auto;background:conic-gradient(from 25deg,#f9809a,#ffb9cf 18%,#ffea93 18% 38%,#e96891 38% 58%,#ffca91 58% 78%,#f887af 78%);clip-path:polygon(50% 0,67% 30%,100% 38%,76% 65%,81% 100%,50% 84%,16% 100%,23% 64%,0 35%,34% 30%)}
+.wish-branch {position:relative;width:min(100%,290px);height:105px;margin:auto;background:linear-gradient(169deg,transparent 36%,#487445 36% 40%,transparent 40%),linear-gradient(150deg,#cff4ef,#ffedbb);border-radius:8px}
+.wish-branch i {position:absolute;top:48%;left:21%;width:18px;height:48px;background:#76d3ff;border:2px solid #374976;transform-origin:top;transform:rotate(8deg);box-shadow:inset 0 6px #fff8}
+.wish-branch i:nth-child(2) {top:18%;left:77%;background:#a2e68e}
+.wish-branch i:nth-child(3) {top:32%;left:51%;background:#ffa7be}
+@media (prefers-reduced-motion:no-preference) {
+  .wish-branch i {animation:paper-wind 2.4s ease-in-out infinite alternate}
+  .wish-branch i:nth-child(2) {animation-delay:-1s}
+  .arcade.dusk .stage::after {animation:festival-light 3s ease-in-out infinite alternate}
+  @keyframes paper-wind {to {transform:rotate(-12deg)}}
+  @keyframes festival-light {from {opacity:.78} to {opacity:1}}
+}

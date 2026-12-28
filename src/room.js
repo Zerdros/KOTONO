@@ -20,10 +20,12 @@ export function album(p) {
     <small>${next ? 'Следующая запись · '+(levelOf(p.xp)<next[0]?'уровень '+next[0]+' · ещё '+((next[0]-1)*100-p.xp)+' XP':'продолжай сюжет') : 'Все записи за апрель открыты'}</small></section>`;
 }
 const star = 'M0 -5H2V-2H5V0H3V2H4V5H2V4H-2V5H-4V2H-3V0H-5V-2H-2V-5Z';
-export function decor(p) {
+export function decor(p,atLamp=false) {
+  const sealed = atLamp || (p.quests?.includes('tanabata') && !p.quests.includes('binding'));
   const has = key=>p.displayed.includes(key);
-  if (!p.displayed.some(id=>['lights','stars','cat','print'].includes(id))) return '';
+  if (!sealed && !p.displayed.some(id=>['lights','stars','cat','print'].includes(id))) return '';
   return `<svg class="decor" viewBox="0 0 400 267" aria-hidden="true" shape-rendering="crispEdges">
+    ${sealed ? `<g transform="translate(245 130) scale(1.7)" fill="#ffb5d3" stroke="#812956"><title>Бумажная звезда Аи</title><path d="${star}"/><path d="M-4 -1L3 2L0 -4" fill="#ffe790" stroke-width=".6"/></g>` : ''}
     ${has('stars') ? [[41,15],[54,25],[72,12],[82,31],[99,18],[62,38]].map(([x,y])=>`<path transform="translate(${x} ${y})" fill="#ffffa6" stroke="#ad704b" d="${star}"/>`).join('') : ''}
     ${has('lights') ? `<path d="M167 19Q215 53 260 19Q307 53 353 19" fill="none" stroke="#512e50" stroke-width="2"/>${Array.from({length:12},(_,i)=>{
       const t=(i%6+.5)/6;

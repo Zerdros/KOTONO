@@ -97,6 +97,12 @@ test('Весь сюжет с нуля, все чтения введены, ош�
         assert.equal(progress.xp, xp);
       }
       if (page.reflection) for (let n=0;n<5;n++) app.click('reflect',n);
+      if (page.beat) {
+        app.click('beat','check');
+        assert.ok(app.innerHTML.includes('попробуй снова'));
+        for(let n=0;n<page.beat;n++) app.click('beat','tap');
+        app.click('beat','check');
+      }
       if (page.sequence) for(const step of [1,2,3,0]) app.click('step',step);
       if (page.trace) for(let k=0;k<4;k++)app.click('trace',k);
       if (page.envelope || page.match) {
@@ -114,9 +120,9 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 15);
-  assert.equal(progress.xp,3200);
-  assert.equal(progress.yen,1845);
-  assert.equal(decks(progress).words.length, 91);
+  assert.equal(progress.xp,3300);
+  assert.equal(progress.yen,1895);
+  assert.equal(decks(progress).words.length, 95);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -589,7 +595,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -1460,5 +1466,48 @@ test('Пикник сохраняет выбор Хару и маршрут, а 
     }
     const after=loadProgress();
     assert.deepEqual([after.xp,after.yen,after.favorite],[100,170,favorite]);
+  }
+});
+
+test('7 июля · оба ответа Ае, сохранение звезды у лампы и повторение без второй награды',async()=>{
+  const {decor}=await import('../src/room.js');
+  const {pages}=chapters[23];
+  assert.ok(pages.every(p=>p.day===97 && p.time.startsWith('7 июля')));
+  const times=pages.map(p=>p.time.split(' · ')[1]);
+  assert.deepEqual(times,[...times].sort());
+  assert.deepEqual(pages.filter(p=>p.kana).map(p=>p.voice),['きゃ','きゅ','きょ']);
+  assert.deepEqual(pages.filter(p=>p.beat).map(p=>p.beat),[2,1]);
+  for(const option of [0,1]){
+    const app=screen(),old=previewProgress(23);
+    delete old.tanabataPage;
+    const player=storage({...old,picture:1,star:0});
+    assert.equal(player.tanabataPage,0);
+    assert.ok(!decor(player).includes('Бумажная звезда Аи'));
+    player.tanabataPage=pages.findIndex(p=>p.ayaChoice);
+    chapter(app,player,()=>{},()=>{});
+    app.click('pick',option);app.click('pause');
+    const resumed=loadProgress();
+    assert.equal(resumed.toldAya,option===0);
+    assert.equal(resumed.picture,1);
+    assert.equal(resumed.star,0);
+    chapter(app,resumed,()=>{},()=>{});
+    assert.ok(app.innerHTML.includes(option?'скамейки':'последней цифры'));
+    app.click('pause');
+    resumed.tanabataPage=pages.length-2;
+    chapter(app,resumed,()=>{},()=>{});
+    app.click();
+    assert.match(app.innerHTML,/Бумажная звезда Аи/);
+    app.click();
+    const done=loadProgress();
+    assert.match(decor(done),/Бумажная звезда Аи/);
+    review(app,done)('tanabata');
+    assert.match(app.innerHTML,/Карточка 1 из 4/);
+    chapter(app,done,()=>{},()=>{},false,'tanabata');
+    for(const p of pages.filter(p=>p.rule)){
+      for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+      app.click('build','check');app.click();
+    }
+    const after=loadProgress();
+    assert.deepEqual([after.xp,after.yen,after.toldAya],[100,170,!option]);
   }
 });

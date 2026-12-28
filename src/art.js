@@ -1,6 +1,10 @@
 const icons = ['あお','いえ','かお','こえ','すし','せかい','ちかてつ','て','ねこ','いぬ','え','うえ','あか','き','いく','いけ'];
 
 const symbols = new Map([
+  ['しゃしん','<path fill="#fff2c8" d="M2 3h20v18H2Z"/><path fill="#7dd9ff" d="M4 5h16v12H4Z"/><path fill="#60ab68" d="M4 17l6-8 4 5 3-3 3 6Z"/>'],
+  ['おちゃ','<path fill="#a2e3fb" d="M3 9h18l-3 12H6Z"/><ellipse fill="#aed94a" cx="12" cy="9" rx="9" ry="3"/><path d="M9 5V1m6 4V2"/>'],
+  ['じゃあね','<path fill="#ffd6a2" d="M7 21l-5-9 2-1 4 3V4h3v6-8h3v8-6h3v7-4h3v10l-4 4Z"/><path d="M2 8V4h3"/>'],
+  ['またあした','<path fill="#fff" d="M2 4h20v17H2Z"/><path fill="#f9738f" d="M2 4h20v5H2Z"/><path fill="#ffcb52" d="M6 17h12l-3-5H9Z"/>'],
   ['いただきます','<ellipse cx="12" cy="10" rx="9" ry="6" fill="#fff"/><path fill="#fa7a61" d="M2 11h20l-6 10H8Z"/>'],
   ['ごちそうさま','<ellipse cx="12" cy="13" rx="10" ry="7" fill="#cfefff"/><ellipse cx="12" cy="13" rx="6" ry="4" fill="white"/><path d="M3 5l18 3M3 2l18 3"/>'],
   ['かきます','<path fill="white" d="M2 6h16v16H2Z"/><path fill="#ffc437" d="M7 17l1-5L18 2l4 4-10 10Z"/>'],
