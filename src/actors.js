@@ -3,6 +3,13 @@ import { decor } from './room.js';
 // The atlas contains four poses per actor. Coordinates below are local to a cell.
 const book = 0, thinking = 1, happy = 2, surprised = 3;
 const reactions = {
+  'Ух ты!': surprised,
+  'Край кадра': thinking,
+  'Смазанная Кото': happy,
+  'Между нами': thinking,
+  'Как снимает Рэн': happy,
+  'Ещё до одного фонаря': happy,
+  'Ответ с того берега': happy,
   'Гул в животе': surprised,
   'У окна класса': happy,
   'Полей Боба': surprised,
@@ -92,6 +99,7 @@ export function stage(page, solved, feedback, progress) {
     {book, thinking, happy, surprised}[page.mio];
   const actor = (row, pose) => `<canvas class="actor" width="444" height="444"
     ${(page.uniform || (season!=='spring' && street)) && row !== 2 ? `data-uniform="${row}"` : ''} data-pose="${pose}" data-row="${row}" aria-label="${['Кото','Юи','Мио'][row]}"></canvas>`;
+  if (page.mio && page.solo && page.yui) return `<div class="stage duo with-mio" ${look} style="${backdrop}">${actor(0,koto)}${actor(2,mioPose)}</div>`;
   if (page.ren) return `<div class="stage duo" ${look} style="${backdrop}">${actor(0,koto)}
     <canvas class="actor" width="444" height="444" data-row="1" data-ren data-pose="2" aria-label="Рэн"></canvas></div>`;
   if (page.haru) return `<div class="stage duo" ${look} style="${backdrop}">${actor(0,koto)}

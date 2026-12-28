@@ -97,6 +97,12 @@ test('Весь сюжет с нуля, все чтения введены, ош�
         assert.equal(progress.xp, xp);
       }
       if (page.reflection) for (let n=0;n<5;n++) app.click('reflect',n);
+      if (page.envelope) {
+        app.click('pick',1-page.correct);
+        assert.ok(app.innerHTML.includes(page.hint));
+        app.click('pick',page.correct);
+        assert.ok(app.innerHTML.includes(page.success));
+      }
       if (page.choice) app.click('pick', 0);
       else app.click();
     }
@@ -105,10 +111,10 @@ test('Весь сюжет с нуля, все чтения введены, ош�
     assert.equal(decks(progress).kana.length, chapters.slice(0,i+1).flatMap(c=>c.pages).filter(p=>p.kana).length);
   }
   assert.equal(activeChapter(progress), -1);
-  assert.equal(progress.completed.length, 11);
-  assert.equal(progress.xp,2500);
-  assert.equal(progress.yen,1475);
-  assert.equal(decks(progress).words.length, 71);
+  assert.equal(progress.completed.length, 12);
+  assert.equal(progress.xp,2650);
+  assert.equal(progress.yen,1555);
+  assert.equal(decks(progress).words.length, 76);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -581,7 +587,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -1225,4 +1231,56 @@ test('15 мая · старое сохранение, карточки за об
   const done=loadProgress();
   assert.deepEqual(done.may,old.may);
   assert.deepEqual([done.xp,done.yen,done.lunchPage],[150,200,pages.length-1]);
+});
+
+test('27 мая · старое сохранение, две развязки, возврат к выбору и повторение у Тиё',()=>{
+  const {pages}=chapters[18];
+  assert.ok(pages.every(p=>p.day===56 && p.time.startsWith('27 мая')));
+  assert.equal(pages.map(p=>p.kana).join(''),'ざじずぜぞ');
+  assert.equal(pages.filter(p=>p.envelope).length,2);
+  assert.equal(pages.filter(p=>p.rule).length,5);
+  const fork=pages.findIndex(p=>p.lampChoice);
+  assert.ok(pages.slice(fork).every(p=>!p.kana && !p.word && !p.rule && !p.answers));
+  for (const option of [0,1]) {
+    const old=previewProgress(18),app=screen();
+    delete old.printsPage;
+    old.picture=1;
+    old.star=0;
+    const player=storage(old);
+    assert.equal(player.printsPage,0);
+    assert.equal(decks(player).words.length,71);
+    player.printsPage=pages.findIndex(p=>p.retryScene);
+    chapter(app,player,()=>{},()=>{});
+    app.click('pick',0);
+    assert.match(app.innerHTML,/print-recap/);
+    app.click('pause');
+    player.printsPage=fork;
+    chapter(app,player,()=>{},()=>{});
+    app.click('pick',1-option);
+    app.click('back');
+    app.click('pick',option);
+    app.click('pause');
+    const resumed=loadProgress();
+    assert.equal(resumed.walkWithMio,Boolean(option));
+    assert.deepEqual([resumed.picture,resumed.star,resumed.printsPage],[1,0,fork+1]);
+    chapter(app,resumed,()=>{},()=>{});
+    assert.ok(app.innerHTML.includes(option?'Первый фонарь':'До завтра, Мио'));
+    app.click();
+    assert.ok(app.innerHTML.includes(option?'18:57':'18:38'));
+    assert.ok(app.innerHTML.includes(option?'Ещё до одного фонаря':'Ответ с того берега'));
+    app.click();
+    const done=loadProgress();
+    assert.ok(done.quests.includes('prints'));
+    assert.equal(done.walkWithMio,Boolean(option));
+    review(app,done)('prints');
+    assert.match(app.innerHTML,/Карточка 1 из 5/);
+    chapter(app,done,()=>{},()=>{},false,'prints');
+    for (const p of pages.filter(p=>p.rule)){
+      for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+      app.click('build','check');
+      app.click();
+    }
+    const after=loadProgress();
+    assert.deepEqual([after.xp,after.yen,after.walkWithMio],[150,200,Boolean(option)]);
+  }
 });

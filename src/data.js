@@ -25,6 +25,10 @@ export const lessons = [
     ['かぎ','kagi','ключ'],['ごはん','gohan','варёный рис, еда'],['たまご','tamago','яйцо'],['りんご','ringo','яблоко'],
     ['ごめんね','gomen ne','прости'],['ありがとう','arigatō','спасибо'],
   ] },
+  { id:'za', title:'Ряд дза', voiced:true, kana:['ざ','じ','ず','ぜ','ぞ'], readings:['za','ji','zu','ze','zo'], words:[
+    ['みず','mizu','вода'],['ちず','chizu','карта'],['かぜ','kaze','ветер'],
+    ['すごい','sugoi','ух ты!'],['いいね','ii ne','хорошая идея'],
+  ] },
 ];
 export const basicKana = lessons.filter(l=>!l.voiced).flatMap(l=>l.kana);
 

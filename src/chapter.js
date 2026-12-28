@@ -1,3 +1,4 @@
+import { prints } from './prints.js';
 import { lunch } from './lunch.js';
 import { mayPages, mayReport, mayTitle } from './may.js';
 import { book, bookplate } from './book.js';
@@ -154,6 +155,7 @@ const april = chapters.flatMap(c=>c.pages);
 const maySection = progress => mayPages(april,{...progress.may,star:progress.star});
 chapters.push({title:mayTitle,key:'mayPage',quest:'may',topic:'Контрольная · 46 знаков',pages:mayPages(april,{seed:1})});
 chapters.push({title:'Чужой обед',key:'lunchPage',quest:'lunch',lesson:'ga',pages:lunch});
+chapters.push({title:'Фотография с закрытыми глазами',key:'printsPage',quest:'prints',lesson:'za',pages:prints});
 const script = chapters.flatMap(c => c.pages);
 const vocabulary = new Map(script.filter(p => p.word).map(p=>['w:'+p.word,p]));
 // The map points to the next scene, even when two chapters share a day.
@@ -255,7 +257,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   let feedback = '';
   let solved = false;
   function show() {
-    const p = questions[index - start];
+    const base = questions[index - start];
+    const p = base.detour && progress.walkWithMio ? {...base,...base.detour} : base;
     if (!replay && p.meet && finishQuest(progress, 'mio', 30, 25)) {
       feedback = 'Новое знакомство · Мио · +30 XP · +25 ¥';
       persist();
@@ -303,7 +306,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     const notes = exam || may ? null : notebook(progress);
     const changed = previousScene !== p.scene;
     previousScene = p.scene;
-    const choices = p.answers || p.choice;
+    const choices = p.answers || p.choice || p.envelope;
     const builder = p.rule ? puzzle(p, selected, solved, drills) : '';
     const buttons = (p.reflection && progress.reflections.length<5) || (p.rule && !solved) ? '' : choices && !solved
       ? choices.map((answer, i) => `<button class="answer" data-pick="${i}">${answer}</button>`).join('')
@@ -314,12 +317,15 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       ${preview ? `<div class="qa-status">Тест · Сцена ${index-start+1} из ${length} · Без сохранения</div>` : ''}
       <progress value="${replay ? drills.indexOf(p)+1 : index - start + 1}" max="${replay ? drills.length : length}" aria-label="Прогресс главы"></progress>
       <div class="location-grid">
-        <div class="scene interior ${p.scene} ${changed ? 'arrival' : ''}">${stage(p, solved && (!(exam || may) || !p.answers || answer === p.correct), feedback, progress)}${current === 1 && p.scene !== 'morning' ? petals() : ''}</div>
+        <div class="scene interior ${p.scene} ${p.light || ''} ${changed ? 'arrival' : ''}">${stage(p, solved && (!(exam || may) || !p.answers || answer === p.correct), feedback, progress)}${current === 1 && p.scene !== 'morning' ? petals() : ''}</div>
         <section class="panel location-panel">
           <div class="eyebrow">${time}</div><h2>${p.title}</h2>
           ${may && p.leg && (p.card || p.rule) ? `<div class="may-leg">Конверт ${p.leg} из 3 ${[1,2,3].map(n=>'<i class="'+(n<=p.leg?'filled':'')+'"></i>').join('')}</div>` : ''}
           ${p.hear ? `<div class="may-hear"><button class="listen" data-listen="${p.hear}">▶ Послушать</button><details><summary>Показать чтение</summary>${p.reading}</details></div>` : ''}
           ${may && p.result ? mayReport(section,progress.may) : ''}
+          ${p.drop ? '<div class="bridge-print" role="img" aria-label="Красный мост в капле воды"></div>' : ''}
+          ${p.retryScene && missed && !solved ? '<div class="print-recap"><div class="bridge-print"></div><span>«Ух ты!» <button class="listen" data-listen="すごい">▶ すごい！</button></span><i class="paper-mail"></i><span>«Хорошая идея» <button class="listen" data-listen="いいね">▶ いいね。</button></span></div>' : ''}
+          ${p.envelope ? '<div class="paper-mail">'+(solved ? p.envelope[p.correct] : '？')+'</div>' : ''}
           ${p.bento ? '<div class="lunch-boxes" role="img" aria-label="Две одинаковые коробки с синими резинками"><i></i><i></i></div>' : ''}
           ${p.signed ? bookplate(true) : ''}
           ${p.pastry ? '<div class="bun" role="img" aria-label="Горячая булочка из пекарни"><i></i></div>' : ''}
@@ -480,6 +486,12 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       window.scrollTo(0,0);
       return;
     }
+    if (p.envelope && !solved) {
+      solved = Number(button.dataset.pick) === p.correct;
+      feedback = solved ? p.success : p.hint;
+      show();
+      return;
+    }
     if (p.answers && !solved) {
       solved = Number(button.dataset.pick) === p.correct;
       if (may) progress.may.first[p.card] ??= Number(button.dataset.pick);
@@ -517,6 +529,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       progress.may.bun=Number(button.dataset.pick);
       section[index-start+1]=maySection(progress)[index-start+1];
     }
+    else if (p.lampChoice) progress.walkWithMio = button.dataset.pick === '1';
     else if (p.favoriteChoice) progress.favorite = Number(button.dataset.pick);
     else if (p.starChoice) progress.star = Number(button.dataset.pick);
     else if (p.choice) progress.picture = Number(button.dataset.pick);
@@ -528,7 +541,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     index++;
     progress[key] = index - start;
     progress.furthest = Math.max(progress.furthest, index);
-    feedback = p.choice && !p.bunChoice && !p.favoriteChoice && !p.starChoice ? reply : '';
+    feedback = p.choice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice ? reply : '';
     if (script[index].scene === 'park' && finishQuest(progress, 'park')) feedback = 'На карте открыт парк.';
     solved = false;
     persist();
