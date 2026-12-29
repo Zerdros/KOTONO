@@ -1,3 +1,4 @@
+import { clipButton } from './voice.js';
 import { dueCards, grade, cardId } from './memory.js';
 import { saveProgress } from './state.js';
 import { lessons } from './data.js';
@@ -58,7 +59,7 @@ export function review(app, progress) {
       content = `<div>Карточка ${index + 1} из ${cards.length}</div>
         <p>${reverse ? 'Вспомни слово по-японски' : meaning ? 'Прочитай и вспомни значение' : 'Как звучит знак?'}</p>
         ${reverse ? `<h2>${meaning}</h2>` : `<strong class="reading" lang="ja">${sign}</strong>`}
-        ${open ? `<div class="solution">${reverse ? `<strong class="reading" lang="ja">${sign}</strong>` : ''}${meaning ? picture(sign) : ''}<h2>${reading}</h2><p>${meaning || ''}</p></div>
+        ${open ? `<div class="solution">${reverse ? `<strong class="reading" lang="ja">${sign}</strong>` : ''}${meaning ? picture(sign) : ''}<h2>${reading}</h2><p>${meaning || ''}</p>${clipButton(sign)}</div>
         <button class="secondary" data-review="again">Ещё раз</button>
         <button class="primary" data-review="known">Знаю →</button>` :
         '<button class="primary" data-review="flip">Показать ответ</button>'}`;
@@ -78,7 +79,7 @@ export function review(app, progress) {
       index++;
       open = false;
     } else {
-      const chapterSet = { library:'atlas', pond:'pond', bridge:'bridgeTrip', classroom:'firstDay', covered:'rain', lab:'photo', lunch:'lunch', prints:'prints', covers:'covers', milk:'milk', parcel:'parcel', picnic:'picnic' }[action];
+      const chapterSet = { library:'atlas', pond:'pond', bridge:'bridgeTrip', classroom:'firstDay', covered:'rain', lab:'photo', lunch:'lunch', prints:'prints', covers:'covers', milk:'milk', parcel:'parcel', picnic:'picnic', tanabata:'tanabata', bus:'bus' }[action];
       if (action === 'may') cards = all.filter(c => mayErrors.has(cardId(c)));
       else if (action === 'exam') cards = all.filter(c => mistakes.has(cardId(c)));
       else if (chapterSet) {

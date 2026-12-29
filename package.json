@@ -1,13 +1,13 @@
 {
   "name": "kotono-town",
-  "version": "0.3.7-telegram.1",
+  "version": "0.3.11-telegram.1",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
     "test": "node test/story.test.js && node test/telegram.test.js && node test/security.test.js",
-    "check": "node --check src/milk.js && node --check src/parcel.js && node --check src/picnic.js && node --check src/covers.js && node --check src/prints.js && node --check src/lunch.js && node --check src/may.js && node --check src/book.js && node --check src/room.js && node --check src/seasons.js && node --check src/fit.js && node --check src/mini.js && node --check src/telegram.js && node --check src/people.js && node --check src/tram.js && node --check src/rain.js && node --check src/questions.js && node --check src/speech.js && node --check src/firstDay.js && node --check src/bridge.js && node --check src/pond.js && node --check src/grammar.js && node --check src/admin.js && node --check src/exam.js && node --check src/library.js && node --check src/days.js && node --check src/memory.js && node --check src/umbrella.js && node --check src/actors.js && node --check src/motion.js && node --check src/review.js && node --check src/art.js && node --check src/menu.js && node --check src/chapter.js && node --check src/main.js && node --check src/data.js && node --check src/state.js && node --check server.js"
+    "check": "node --check src/voice.js && node --check src/voice-index.js && node --check src/bus.js && node --check src/tanabata.js && node --check src/milk.js && node --check src/parcel.js && node --check src/picnic.js && node --check src/covers.js && node --check src/prints.js && node --check src/lunch.js && node --check src/may.js && node --check src/book.js && node --check src/room.js && node --check src/seasons.js && node --check src/fit.js && node --check src/mini.js && node --check src/telegram.js && node --check src/people.js && node --check src/tram.js && node --check src/rain.js && node --check src/questions.js && node --check src/speech.js && node --check src/firstDay.js && node --check src/bridge.js && node --check src/pond.js && node --check src/grammar.js && node --check src/admin.js && node --check src/exam.js && node --check src/library.js && node --check src/days.js && node --check src/memory.js && node --check src/umbrella.js && node --check src/actors.js && node --check src/motion.js && node --check src/review.js && node --check src/art.js && node --check src/menu.js && node --check src/chapter.js && node --check src/main.js && node --check src/data.js && node --check src/state.js && node --check server.js"
   },
   "engines": { "node": ">=18" }
 }

@@ -28,9 +28,10 @@ test('Публикуемые файлы не содержат распростр
 test('Политика страницы ограничивает скрипты, отправку данных и встраивание ресурсов',()=>{
   const html=read('index.html');
   const policy=html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1].split('; ');
-  for(const name of ['default-src','connect-src','object-src','base-uri','form-action','frame-src','worker-src']) {
+  for(const name of ['default-src','object-src','base-uri','form-action','frame-src','worker-src']) {
     assert.ok(policy.includes(name+" 'none'"));
   }
+  for(const name of ['connect-src','media-src']) assert.ok(policy.includes(name+" 'self'"));
   assert.ok(policy.includes("script-src 'self' https://telegram.org/js/telegram-web-app.js"));
   assert.ok(html.includes('name="referrer" content="no-referrer"'));
   for(const name of ['server.js','test','docs','bot']) assert.ok(read('_config.yml').split('\n').includes('  - '+name));

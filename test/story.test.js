@@ -5,7 +5,7 @@ import { cardId, dueCards, introduce, grade } from '../src/memory.js';
 
 globalThis.Image = class {};
 globalThis.window = { scrollTo() {} };
-const { chapter, activeChapter, chapters, savedExam } = await import('../src/chapter.js');
+const { chapter, activeChapter, chapters, savedExam, storyDay } = await import('../src/chapter.js');
 const { decks, review } = await import('../src/review.js');
 const { previewProgress, checkCode } = await import('../src/admin.js');
 const { examPages } = await import('../src/exam.js');
@@ -97,6 +97,12 @@ test('Весь сюжет с нуля, все чтения введены, ош�
         assert.equal(progress.xp, xp);
       }
       if (page.reflection) for (let n=0;n<5;n++) app.click('reflect',n);
+      if (page.beat) {
+        app.click('beat','check');
+        assert.ok(app.innerHTML.includes('попробуй снова'));
+        for(let n=0;n<page.beat;n++) app.click('beat','tap');
+        app.click('beat','check');
+      }
       if (page.sequence) for(const step of [1,2,3,0]) app.click('step',step);
       if (page.trace) for(let k=0;k<4;k++)app.click('trace',k);
       if (page.envelope || page.match) {
@@ -114,9 +120,9 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 15);
-  assert.equal(progress.xp,3200);
-  assert.equal(progress.yen,1845);
-  assert.equal(decks(progress).words.length, 91);
+  assert.equal(progress.xp,3400);
+  assert.equal(progress.yen,1945);
+  assert.equal(decks(progress).words.length, 100);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -589,7 +595,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -1461,4 +1467,287 @@ test('Пикник сохраняет выбор Хару и маршрут, а 
     const after=loadProgress();
     assert.deepEqual([after.xp,after.yen,after.favorite],[100,170,favorite]);
   }
+});
+
+test('7 июля · оба ответа Ае, сохранение звезды у лампы и повторение без второй награды',async()=>{
+  const {decor}=await import('../src/room.js');
+  const {pages}=chapters[23];
+  assert.ok(pages.every(p=>p.day===97 && p.time.startsWith('7 июля')));
+  const times=pages.map(p=>p.time.split(' · ')[1]);
+  assert.deepEqual(times,[...times].sort());
+  assert.deepEqual(pages.filter(p=>p.kana).map(p=>p.voice),['きゃ','きゅ','きょ']);
+  assert.deepEqual(pages.filter(p=>p.beat).map(p=>p.beat),[2,1]);
+  for(const option of [0,1]){
+    const app=screen(),old=previewProgress(23);
+    delete old.tanabataPage;
+    const player=storage({...old,picture:1,star:0});
+    assert.equal(player.tanabataPage,0);
+    assert.ok(!decor(player).includes('Бумажная звезда Аи'));
+    player.tanabataPage=pages.findIndex(p=>p.ayaChoice);
+    chapter(app,player,()=>{},()=>{});
+    app.click('pick',option);app.click('pause');
+    const resumed=loadProgress();
+    assert.equal(resumed.toldAya,option===0);
+    assert.equal(resumed.picture,1);
+    assert.equal(resumed.star,0);
+    chapter(app,resumed,()=>{},()=>{});
+    assert.ok(app.innerHTML.includes(option?'скамейки':'последней цифры'));
+    app.click('pause');
+    resumed.tanabataPage=pages.length-2;
+    chapter(app,resumed,()=>{},()=>{});
+    app.click();
+    assert.match(app.innerHTML,/Бумажная звезда Аи/);
+    app.click();
+    const done=loadProgress();
+    assert.match(decor(done),/Бумажная звезда Аи/);
+    review(app,done)('tanabata');
+    assert.match(app.innerHTML,/Карточка 1 из 4/);
+    chapter(app,done,()=>{},()=>{},false,'tanabata');
+    for(const p of pages.filter(p=>p.rule)){
+      for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+      app.click('build','check');app.click();
+    }
+    const after=loadProgress();
+    assert.deepEqual([after.xp,after.yen,after.toldAya],[100,170,!option]);
+  }
+});
+
+test('28–29 июля · кассета, билет после ошибки, рассвет и повторение без второй награды',()=>{
+  const {pages}=chapters[24], app=screen(), old=previewProgress(24);
+  delete old.busPage;
+  const player=storage(old);
+  assert.equal(player.busPage,0);
+  assert.equal(storyDay(player),118);
+  assert.deepEqual(pages.filter(p=>p.recording).map(p=>p.recording),['ごじにいきます。','うみにいきます。']);
+  player.busPage=pages.findIndex(p=>p.recording);
+  chapter(app,player,()=>{},()=>{});
+  for(const p of pages.filter(p=>p.recording)){
+    assert.ok(app.innerHTML.includes('Субтитры'));
+    assert.ok(!app.innerHTML.includes('bus-ticket'));
+    app.click('pick',1-p.correct);
+    assert.ok(app.innerHTML.includes('05:00 · Отправление'));
+    app.click('pick',p.correct);
+    app.click();
+  }
+  app.click('pause');
+  player.busPage=pages.findIndex(p=>p.day===119)-1;
+  chapter(app,player,()=>{},()=>{});
+  assert.equal(storyDay(player),118);
+  app.click();app.click('pause');
+  const next=loadProgress();
+  assert.equal(storyDay(next),119);
+  chapter(app,next,()=>{},()=>{});
+  assert.match(app.innerHTML,/04:30 · Рассвет/);
+  app.click('back');
+  assert.equal(storyDay(next),118);
+  app.click('pause');
+  next.busPage=pages.length-1;
+  chapter(app,next,()=>{},()=>{});
+  app.click();
+  const done=loadProgress();
+  assert.equal(storyDay(done),119);
+  review(app,done)('bus');
+  assert.match(app.innerHTML,/Карточка 1 из 5/);
+  chapter(app,done,()=>{},()=>{},false,'bus');
+  for(const p of pages.filter(p=>p.rule)){
+    if(p.rule==='busTime')assert.match(app.innerHTML,/во сколько/);
+    if(p.rule==='busSea')assert.match(app.innerHTML,/куда/);
+    for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+    app.click('build','check');app.click();
+  }
+  assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);
+});
+
+test('Кассета Норико · японский голос и автоматические субтитры',t=>{
+  const app=screen(), player=storage(previewProgress(24));
+  const spoken=[], status={isConnected:true}, captions={open:false};
+  app.querySelector=selector=>selector==='.bus-play details'?captions:status;
+  globalThis.SpeechSynthesisUtterance=class {constructor(text){this.text=text;}};
+  globalThis.speechSynthesis={cancel(){},getVoices:()=>[{lang:'ja-JP'}],speak:s=>spoken.push(s.text)};
+  t.after(()=>{delete globalThis.SpeechSynthesisUtterance;delete globalThis.speechSynthesis;});
+  const pages=chapters[24].pages;
+  player.busPage=pages.findIndex(p=>p.recording);
+  chapter(app,player,()=>{},()=>{});
+  for(const p of pages.filter(p=>p.recording)){
+    assert.ok(app.innerHTML.includes('data-listen="'+p.recording+'"'));
+    app.click('listen',p.recording);
+    assert.equal(captions.open,false);
+    app.click('pick',p.correct);app.click();
+  }
+  assert.deepEqual(spoken,['ごじにいきます。','うみにいきます。']);
+  app.click('back');
+  globalThis.speechSynthesis.getVoices=()=>[{lang:'ru-RU'}];
+  app.click('listen','うみにいきます。');
+  assert.equal(captions.open,true);
+  assert.equal(spoken.length,2);
+});
+
+test('При смене вопроса кассета останавливается, запоздалая ошибка не раскрывает ответ',t=>{
+  const app=screen(), pages=chapters[24].pages;
+  const index=pages.findIndex(p=>p.recording);
+  const player=storage(previewProgress(24,index));
+  const notice={isConnected:true},captions={open:false,dataset:{clip:pages[index].recording}};
+  const feedback={textContent:'Ответ'};
+  app.querySelector=selector=>({
+    '.audio-notice':notice,
+    '[role=status]':feedback,
+    '.bus-play details':captions,
+    '.bus-play details[open]':captions.open?captions:null,
+  })[selector];
+  let speech,stopped=0;
+  globalThis.SpeechSynthesisUtterance=class {};
+  globalThis.speechSynthesis={
+    getVoices:()=>[{lang:'ja-JP'}],
+    speak:value=>{speech=value;},
+    cancel:()=>stopped++,
+  };
+  t.after(()=>{delete globalThis.SpeechSynthesisUtterance;delete globalThis.speechSynthesis;});
+  chapter(app,player,()=>{},()=>{});
+  app.click('listen',pages[index].recording);
+  captions.open=true;
+  app.click('pick',pages[index].correct);
+  assert.equal(stopped,1);
+  assert.match(app.innerHTML,/data-clip="[^"]+" open/);
+  app.click();
+  assert.doesNotMatch(app.innerHTML,/data-clip="[^"]+" open/);
+  captions.open=false;
+  speech.onerror({error:'synthesis-failed'});
+  assert.equal(captions.open,false);
+  globalThis.speechSynthesis.speak=()=>{throw new Error('unavailable');};
+  app.click('listen',pages[index+1].recording);
+  assert.equal(captions.open,true);
+  assert.equal(feedback.textContent,'Ответ');
+  assert.match(notice.textContent,/субтитры/);
+});
+
+test('Японская озвучка · все главы, варианты диалогов и файлы MP3',async()=>{
+  const {clips}=await import('../src/voice-index.js');
+  const {examples}=await import('../src/voice.js');
+  const {readFileSync,readdirSync}=await import('node:fs');
+  const dir=new URL('../assets/ja/',import.meta.url);
+  const files=new Set(Object.values(clips).map(id=>id+'.mp3'));
+  assert.deepEqual(files,new Set(readdirSync(dir).filter(name=>name.endsWith('.mp3'))));
+  for(const name of files){
+    const bytes=readFileSync(new URL(name,dir));
+    assert.ok(bytes.length>1000 && (bytes[0]===255 || bytes.toString('ascii',0,3)==='ID3'),name);
+  }
+  for(const [i,c] of chapters.entries()){
+    for(const favorite of [0,1,2]){
+      let audible=false;
+      for(const p of c.personalize?.({favorite})??c.pages){
+        const samples=[p.word,p.voice,p.kana,p.sample,p.recording,p.hear,...(p.lines||[]).map(l=>l[0])];
+        for(const a of p.answersInOrder||[]) samples.push(a.replaceAll(' ','')+(a.endsWith(' か')?'？':''));
+        if(p.answers){
+          assert.equal(examples(p,false),'');
+          samples.push(p.card.slice(2));
+        }
+        for(const s of samples.filter(Boolean)){
+          assert.ok(clips[s],(i+1)+' · '+s);
+          audible=true;
+        }
+      }
+      assert.ok(audible,c.title);
+    }
+  }
+  assert.equal(clips['お'],clips['を']);
+  assert.equal(clips['きゃ'],clips['ゃ']);
+  assert.notEqual(clips['きゃ'],clips['きや']);
+});
+
+test('Запись играет только по нажатию, прерывается при уходе и не требует голосов устройства',async t=>{
+  const players=[];
+  globalThis.Audio=class {
+    constructor(url){this.url=url;players.push(this);}
+    play(){this.played=true;return Promise.resolve();}
+    pause(){this.paused=true;}
+  };
+  t.after(()=>delete globalThis.Audio);
+  const app=screen(), pages=chapters[24].pages;
+  const player=storage(previewProgress(24,pages.findIndex(p=>p.recording)));
+  chapter(app,player,()=>{},()=>{});
+  assert.equal(players.length,0);
+  const button={dataset:{listen:'ごじにいきます。'},classList:{add(){},remove(){}},setAttribute(){},removeAttribute(){},hasAttribute:()=>false};
+  const play=()=>app.handle({target:{closest:()=>button}});
+  play();
+  assert.match(players[0].url,/assets\/ja\/\d+\.mp3\?v=mao-1$/);
+  assert.equal(players[0].played,true);
+  play();
+  assert.equal(players.length,1);
+  app.click('pick',1);
+  assert.equal(players[0].paused,undefined);
+  app.click('pause');
+  assert.equal(players[0].paused,true);
+});
+
+test('Запоздавшая загрузка не перебивает новую фразу и не запускает звук после выхода',async t=>{
+  const {playClip,stopClip}=await import('../src/voice.js');
+  const pending=[],started=[];
+  const oldFetch=globalThis.fetch;
+  globalThis.fetch=()=>new Promise(resolve=>pending.push(value=>resolve({ok:true,arrayBuffer:async()=>value})));
+  globalThis.Audio=class {};
+  globalThis.AudioContext=class {
+    state='running';
+    decodeAudioData(data){return data;}
+    createBufferSource(){
+      return {connect(){},disconnect(){},stop(){},start(){started.push(this.buffer);}};
+    }
+  };
+  t.after(()=>{
+    stopClip();
+    globalThis.fetch=oldFetch;
+    delete globalThis.Audio;
+    delete globalThis.AudioContext;
+  });
+  const play=listen=>playClip({dataset:{listen},classList:{add(){},remove(){}},setAttribute(){},removeAttribute(){}});
+  const tick=()=>new Promise(resolve=>setImmediate(resolve));
+  play('あ');
+  play('あお');
+  play('あお');
+  assert.equal(pending.length,2);
+  pending[1](2);
+  await tick();
+  pending[0](1);
+  await tick();
+  assert.deepEqual(started,[2]);
+  stopClip();
+  play('あか');
+  stopClip();
+  pending[2](3);
+  await tick();
+  assert.deepEqual(started,[2]);
+});
+
+test('Цельные записи сохраняют паузы и частицы, даже если в тексте есть пробелы',async()=>{
+  const {examples}=await import('../src/voice.js');
+  const buttons=page=>Array.from(examples(page,true).matchAll(/data-listen="([^"]+)"/g),m=>m[1]);
+  assert.deepEqual(buttons({text:'В ねこ の え три части.'}),['ねこのえ']);
+  assert.deepEqual(buttons({text:'«すみません。だれのかさですか»'}),['すみません。だれのかさですか。']);
+  assert.deepEqual(buttons({text:'«あ、どうも»',sample:'あ、どうも。'}),[]);
+  assert.deepEqual(buttons({text:'はい、すきです。'}),['はい、すきです。']);
+});
+
+test('При выборе другой записи звучащая фраза доигрывает, выход очищает очередь',async t=>{
+  const {playClip,stopClip}=await import('../src/voice.js');
+  const sounds=[];
+  globalThis.Audio=class {
+    constructor(url){this.url=url;sounds.push(this);}
+    play(){return Promise.resolve();}
+    pause(){this.paused=true;}
+  };
+  t.after(()=>{stopClip();delete globalThis.Audio;});
+  const play=listen=>playClip({dataset:{listen},isConnected:true,classList:{add(){},remove(){}},setAttribute(){},removeAttribute(){}});
+  play('あ');
+  await Promise.resolve();
+  play('あお');
+  play('あか');
+  assert.equal(sounds.length,1);
+  assert.ok(!sounds[0].paused);
+  sounds[0].onended();
+  assert.match(sounds[1].url,/003\.mp3/);
+  await Promise.resolve();
+  play('あ');
+  const ended=sounds[1].onended;
+  stopClip();
+  ended();
+  assert.equal(sounds.length,2);
 });

@@ -4,6 +4,24 @@ import { decor } from './room.js';
 // The atlas contains four poses per actor. Coordinates below are local to a cell.
 const book = 0, thinking = 1, happy = 2, surprised = 3;
 const reactions = {
+  'Девятый щелчок': surprised,
+  'Не та строчка': surprised,
+  'Можно с ночёвкой?': thinking,
+  'Нашёлся стул': happy,
+  'Пять пассажиров и багаж': happy,
+  'А если ещё раз?': thinking,
+  'Первый ответ': happy,
+  'Две заколки': surprised,
+  'Кривая звёздочка': happy,
+  'Кто зовёт первым?': thinking,
+  'Вторая заколка': thinking,
+  'Зонт на месте': happy,
+  'Полоска лицом внутрь': thinking,
+  'Когда зажглись фонари': surprised,
+  'Вместо узелка': happy,
+  'Завтра у ворот': surprised,
+  'До завтра': happy,
+  'До переплёта': thinking,
   'Появилось окно': surprised,
   'Одна короткая черта': happy,
   'Девочка у мастерской': thinking,
@@ -86,17 +104,19 @@ const reactions = {
 
 export function stage(page, solved, feedback, progress) {
   const season = seasonFor(page.day);
-  const street = ['bridge','meeting','hill','return','park','town','schoolgate','tram','covered'].includes(page.scene);
+  const street = ['stop','arcade','bridge','meeting','hill','return','park','town','schoolgate','tram','covered'].includes(page.scene);
   const look = `data-season-look="${season}" data-street="${street}"`;
-  const room = progress && ['home','morning','desk','evening'].includes(page.scene) ? decor(progress) : '';
+  const room = progress && ['home','morning','desk','evening'].includes(page.scene) ? decor(progress,page.atLamp) : '';
   const duo = !page.solo && (page.yui || ['tram','classroom','bridge','meeting','hill','return','grocery','park','library'].includes(page.scene));
-  const outdoor = (page.leg && street) || (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
+  const outdoor = ['stop','arcade'].includes(page.scene) || (page.leg && street) || (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
-  const background = outdoor ? (page.scene === 'hill' ? 2 : 3) : Number(night);
-  const separate = ['yui','tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene);
+  const background = outdoor ? (['hill','arcade'].includes(page.scene) ? 2 : 3) : Number(night);
+  const separate = ['boutique','yui','tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene);
   const style = separate ? `style="background-image:url(./assets/${page.scene}.webp)"` : '';
   const frame = separate ? '' : sceneFrame(background, page.scene==='desk' ? 'xMaxYMid' : 'xMidYMid', room);
-  if (page.panorama) return `<div class="stage outside" ${look} ${style}>${frame}</div>`;
+  if (page.atLamp) return `<div class="stage" ${look} ${style}>${frame}</div>`;
+  const foliage = ['arcade','stop'].includes(page.scene) ? '<i class="summer-leaves" aria-hidden="true"></i>' : '';
+  if (page.panorama) return `<div class="stage outside" ${look} ${style}>${frame}${foliage}</div>`;
   if (page.teacher) return `<div class="stage teacher" ${look} ${style}>${frame}
     <canvas class="actor" width="444" height="444" data-row="3" data-uniform="${page.teacher === 'laugh' || solved ? 3 : 2}" data-pose="0" aria-label="Кэй Акияма"></canvas></div>`;
   let koto = reactions[page.title] ?? book;
@@ -119,7 +139,7 @@ export function stage(page, solved, feedback, progress) {
   if (page.haru) return `<div class="stage duo" ${look} ${style}>${frame}${actor(0,koto)}
     <canvas class="actor" width="444" height="444" data-row="1" data-haru data-pose="${solved || page.haru==='smile' ? 1 : 0}" aria-label="Хару"></canvas></div>`;
   return `<div class="stage ${outdoor ? 'outside' : ''} ${page.mio ? 'trio' : duo ? 'duo' : ''}"
-    ${look} ${style}>${frame}
+    ${look} ${style}>${frame}${foliage}
     ${(page.scene === 'phone' && page.chat) || page.scene === 'atlas' ? '' : actor(0,koto)}${duo ? actor(1,yui) : ''}${page.mio ? actor(2,mioPose) : ''}</div>`;
 }
 

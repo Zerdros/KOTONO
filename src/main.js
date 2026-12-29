@@ -1,3 +1,6 @@
+import { playClip, stopClip, clipButton } from './voice.js';
+import { busMemory } from './bus.js';
+import { festivalMemory } from './tanabata.js';
 import { picnicMemory } from './picnic.js';
 import { parcelMemory } from './parcel.js';
 import { seasonFor } from './seasons.js';
@@ -108,9 +111,9 @@ function questCard() {
     <button class="primary" data-play>${progress.walkPage ? 'Продолжить прогулку' : 'Выйти из дома'} →</button></aside>`;
   const current = activeChapter(progress);
   if (current < 0) return `<aside class="quest-card panel"><div class="eyebrow">Все главы пройдены</div>
-    <h2>Пикник у окна</h2><p>В дневнике можно повторить фразы за столом и собрать предложения с を.</p><button class="secondary" data-nav="journal">Дневник</button>
+    <h2>На одну остановку раньше</h2><p>В дневнике остался билет к морю. Повтори время, направление и разговорные фразы.</p><button class="secondary" data-nav="journal">Дневник</button>
     <button class="primary" data-practice>Повторить →</button></aside>`;
-  const prompts = ['','','Юи зовёт в парк нарисовать открытку для мамы.', 'На кухне пахнет ужином. Маме нужна помощь.', 'Юи ждёт у продуктового магазина. Не забудь список!', 'Вспомни 10 знаков и 10 слов из первых пяти глав.', 'Юи ждёт у окна в городской библиотеке.', 'Кто нарисовал звезду на карте? Подпиши рисунок и ответь Юи.', 'Юи ждёт у пруда. Загляни под скамейку и найди синюю звезду.', 'Юи ждёт у красного моста. Возьми альбом для новой страницы путеводителя.', 'Первый день в школе. Юи и Мио ждут у моста с тремя булочками.', 'Классный час в 1-Б. Представься и расскажи о том, что любишь.', meeting(progress).plan, storyDay(progress)===9 ? (progress.rainPage < 2 ? 'После уроков верни атлас в библиотеку вместе с Юи.' : 'Обсуди с мамой новый маршрут для путеводителя.') : '17 апреля. Помоги Хару найти кед и отметь на карте сухой путь.',complete('lab') ? '24 апреля. Посмотри, кто попал в кадр Рэна.' : '24 апреля. Хару ждёт у ворот. Пора на старую остановку!', storyDay(progress)===24 ? '25 апреля. Мама ждёт ответа на вчерашний вопрос.' : '28 апреля. Подпиши путеводитель вместе с друзьями.', '3 мая. Пройди с мамой по карте и вспомни все 46 основных знаков.', '15 мая. Большая перемена в 1-Б. Чей обед достался Хару?', '27 мая. После уроков загляни к Тиё за снимками Рэна.', '30 мая. После уроков Юи зовёт Кото к себе домой.', '6 июня. После школы зайди к Гэну за молоком и загляни к Эми.', '16 июня. Забери на почте коробку от бабушки Фуми.', '27 июня. За окном ливень, а Хару зовёт на пикник.'];
+  const prompts = ['','','Юи зовёт в парк нарисовать открытку для мамы.', 'На кухне пахнет ужином. Маме нужна помощь.', 'Юи ждёт у продуктового магазина. Не забудь список!', 'Вспомни 10 знаков и 10 слов из первых пяти глав.', 'Юи ждёт у окна в городской библиотеке.', 'Кто нарисовал звезду на карте? Подпиши рисунок и ответь Юи.', 'Юи ждёт у пруда. Загляни под скамейку и найди синюю звезду.', 'Юи ждёт у красного моста. Возьми альбом для новой страницы путеводителя.', 'Первый день в школе. Юи и Мио ждут у моста с тремя булочками.', 'Классный час в 1-Б. Представься и расскажи о том, что любишь.', meeting(progress).plan, storyDay(progress)===9 ? (progress.rainPage < 2 ? 'После уроков верни атлас в библиотеку вместе с Юи.' : 'Обсуди с мамой новый маршрут для путеводителя.') : '17 апреля. Помоги Хару найти кед и отметь на карте сухой путь.',complete('lab') ? '24 апреля. Посмотри, кто попал в кадр Рэна.' : '24 апреля. Хару ждёт у ворот. Пора на старую остановку!', storyDay(progress)===24 ? '25 апреля. Мама ждёт ответа на вчерашний вопрос.' : '28 апреля. Подпиши путеводитель вместе с друзьями.', '3 мая. Пройди с мамой по карте и вспомни все 46 основных знаков.', '15 мая. Большая перемена в 1-Б. Чей обед достался Хару?', '27 мая. После уроков загляни к Тиё за снимками Рэна.', '30 мая. После уроков Юи зовёт Кото к себе домой.', '6 июня. После школы зайди к Гэну за молоком и загляни к Эми.', '16 июня. Забери на почте коробку от бабушки Фуми.', '27 июня. За окном ливень, а Хару зовёт на пикник.', '7 июля. После уроков загляни на торговую улицу. Сегодня Танабата!', storyDay(progress)===119 ? '29 июля. Встреться с друзьями у моста и поезжай к морю.' : '28 июля. Узнай у Норико, во сколько завтра отправляется автобус.'];
   const { title, key } = chapters[current];
   return `<aside class="quest-card panel"><div class="eyebrow">Глава ${String(current+1).padStart(2,'0')} · ${topic(chapters[current])}</div>
     <h2>${title}</h2><p>${prompts[current]}</p>
@@ -212,7 +215,7 @@ const readings = new Map(chapters.flatMap(c => c.pages.filter(p => p.kana).map(p
 function exerciseScreen() {
   const lesson = lessons.find(entry => entry.id === exercise.id);
   let content;
-  if (exercise.stage === 'study') content = `<h2>Запомни знаки · ${lesson.kana.length}</h2><p>На проверке выбери чтение латинскими буквами.</p><div class="kana-grid">${lesson.kana.map((kana, i) => `<div class="kana"><strong lang="ja">${kana}</strong><span>${readings.get(kana) || lesson.readings[i]}</span></div>`).join('')}</div><h3>Первые слова</h3>${lesson.words.map(([word, reading, meaning]) => `<p class="word">${picture(word)}<strong lang="ja">${word}</strong><span>${reading}</span><span>${meaning}</span></p>`).join('')}<button class="primary wide" data-action="quiz">Проверить себя →</button>`;
+  if (exercise.stage === 'study') content = `<h2>Запомни знаки · ${lesson.kana.length}</h2><p>На проверке выбери чтение латинскими буквами.</p><div class="kana-grid">${lesson.kana.map((kana, i) => `<div class="kana"><strong lang="ja">${kana}</strong><span>${readings.get(kana) || lesson.readings[i]}</span>${clipButton(kana,true)}</div>`).join('')}</div><h3>Первые слова</h3>${lesson.words.map(([word, reading, meaning]) => `<p class="word">${picture(word)}<strong lang="ja">${word} ${clipButton(word,true)}</strong><span>${reading}</span><span>${meaning}</span></p>`).join('')}<button class="primary wide" data-action="quiz">Проверить себя →</button>`;
   else if (exercise.stage === 'done') content = `<div class="success-mark">✿</div><h2>Урок завершён!</h2><p>${exercise.rewarded ? 'Ты получила 50 XP и 30 ¥.' : 'Ты повторила весь ряд.'}</p><button class="primary wide" data-nav="lessons">К урокам →</button>`;
   else {
     const correct = lesson.readings[exercise.question];
@@ -236,7 +239,7 @@ function printMemory() {
     <p>В альбом вклеили отражение моста. Два личных снимка остались в конверте Мио.</p><p>${end}</p></section>`;
 }
 function journalScreen() {
-  return `<main class="content-shell"><div class="section-heading"><div class="eyebrow">Мой дневник</div><h1>История Кото</h1></div><div class="journal-grid">${complete('picnic') ? picnicMemory(progress) : ''}${complete('parcel') ? parcelMemory(progress) : ''}${album(progress)}${complete('milk') ? '<section class="panel padded"><h2>6 июня · За молоком</h2><p>Вернулась за молоком. Гэн уже держал пачку наготове. '+(progress.pudding?'Поделилась пудингом с Юи.':'Мелочь осталась в кармане.')+'</p><div class="duck-map">⌂ · · · '+(progress.drops?'☂ ':'')+'<span>Утка · Навес Гэна</span></div></section>' : ''}${complete('covers') ? '<section class="panel padded"><h2>30 мая · У Юи</h2><p>'+(progress.sharedPage ? 'Показала Юи рисунок остановки. Она тоже дважды проходила мимо!' : 'Рисунок пока оставила себе. До сих пор не знаю, сколько печений мы съели.')+' Договорились спрашивать, прежде чем открывать чужую тетрадь.</p></section>' : ''}${complete('prints') ? printMemory() : ''}${complete('questions') ? guidePage() : ''}${introduction(progress)}${complete('speech') ? souvenir(progress) : ''}${complete('book') ? bookplate(complete('may') || progress.mayPage>0)+'<section class="panel padded"><h2>Снимок для пятерых</h2>'+reflection({reflections:[0,1,2,3,4]})+'<p>Спрятала снимок Рэна в дневник. Первую страницу путеводителя пока оставили пустой.</p></section>' : ''}${grammarNotes(progress)}${savedMay(progress)}${savedExam(progress)}<section class="panel padded"><h2>Первое утро дома</h2>${questList()}<p>${chapterDone() ? 'Глава завершена!' : 'Глава в процессе'}</p></section><section class="panel padded"><h2>Знакомства</h2>${complete('photo') ? '<p>'+stars(progress)+'</p>' : ''}${complete('ren') ? guests([15]) : ''}${complete('lab') ? guests([9]) : ''}${complete('haru') ? guests([14]) : ''}${complete('atlas') ? guests([8]) : ''}${complete('teacher') ? guests([6]) : ''}<p class="friend"><span>🌸</span><b>Юи</b><span>${complete('yui') ? 'Подруга · ♥' : 'Ещё не знакомы'}</span></p><p class="friend"><span>✎</span><b>Мио</b><span>${complete('mio') ? 'Художница · ♥' : 'Ещё не знакомы'}</span></p></section><section class="panel padded vocab"><h2>Слова из истории</h2><p>${notebook(progress)}</p><h2>Пройденные ряды</h2>${progress.completed.length ? lessons.filter(lesson => progress.completed.includes(lesson.id)).map(lesson => `<div class="kana-grid">${lesson.kana.map((kana, i) => `<div class="kana"><strong lang="ja">${kana}</strong><span>${readings.get(kana) || lesson.readings[i]}</span></div>`).join('')}</div>`).join('') : '<p>Здесь появятся символы после первого урока.</p>'}</section></div></main>`;
+  return `<main class="content-shell"><div class="section-heading"><div class="eyebrow">Мой дневник</div><h1>История Кото</h1></div><div class="journal-grid">${complete('bus') ? busMemory() : ''}${complete('tanabata') ? festivalMemory(progress) : ''}${complete('picnic') ? picnicMemory(progress) : ''}${complete('parcel') ? parcelMemory(progress) : ''}${album(progress)}${complete('milk') ? '<section class="panel padded"><h2>6 июня · За молоком</h2><p>Вернулась за молоком. Гэн уже держал пачку наготове. '+(progress.pudding?'Поделилась пудингом с Юи.':'Мелочь осталась в кармане.')+'</p><div class="duck-map">⌂ · · · '+(progress.drops?'☂ ':'')+'<span>Утка · Навес Гэна</span></div></section>' : ''}${complete('covers') ? '<section class="panel padded"><h2>30 мая · У Юи</h2><p>'+(progress.sharedPage ? 'Показала Юи рисунок остановки. Она тоже дважды проходила мимо!' : 'Рисунок пока оставила себе. До сих пор не знаю, сколько печений мы съели.')+' Договорились спрашивать, прежде чем открывать чужую тетрадь.</p></section>' : ''}${complete('prints') ? printMemory() : ''}${complete('questions') ? guidePage() : ''}${introduction(progress)}${complete('speech') ? souvenir(progress) : ''}${complete('book') ? bookplate(complete('may') || progress.mayPage>0)+'<section class="panel padded"><h2>Снимок для пятерых</h2>'+reflection({reflections:[0,1,2,3,4]})+'<p>Спрятала снимок Рэна в дневник. Первую страницу путеводителя пока оставили пустой.</p></section>' : ''}${grammarNotes(progress)}${savedMay(progress)}${savedExam(progress)}<section class="panel padded"><h2>Первое утро дома</h2>${questList()}<p>${chapterDone() ? 'Глава завершена!' : 'Глава в процессе'}</p></section><section class="panel padded"><h2>Знакомства</h2>${complete('photo') ? '<p>'+stars(progress)+'</p>' : ''}${complete('ren') ? guests([15]) : ''}${complete('lab') ? guests([9]) : ''}${complete('haru') ? guests([14]) : ''}${complete('atlas') ? guests([8]) : ''}${complete('teacher') ? guests([6]) : ''}<p class="friend"><span>🌸</span><b>Юи</b><span>${complete('yui') ? 'Подруга · ♥' : 'Ещё не знакомы'}</span></p><p class="friend"><span>✎</span><b>Мио</b><span>${complete('mio') ? 'Художница · ♥' : 'Ещё не знакомы'}</span></p></section><section class="panel padded vocab"><h2>Слова из истории</h2><p>${notebook(progress)}</p><h2>Пройденные ряды</h2>${progress.completed.length ? lessons.filter(lesson => progress.completed.includes(lesson.id)).map(lesson => `<div class="kana-grid">${lesson.kana.map((kana, i) => `<div class="kana"><strong lang="ja">${kana}</strong><span>${readings.get(kana) || lesson.readings[i]}</span>${clipButton(kana,true)}</div>`).join('')}</div>`).join('') : '<p>Здесь появятся символы после первого урока.</p>'}</section></div></main>`;
 }
 function render() {
   const view = { map: mapScreen, location: locationScreen, lessons: lessonsScreen, exercise: exerciseScreen, journal: journalScreen, room: () => room(progress) }[screen];
@@ -246,6 +249,22 @@ app.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.disabled) return;
   if (button.closest('.story, .qa')) return;
+  if (button.dataset.listen) {
+    const failed=()=>{
+      let message=app.querySelector('.clip-error');
+      if(!message){
+        message=document.createElement('span');
+        message.className='clip-error';
+        message.setAttribute('role','status');
+        button.after(message);
+      }
+      message.textContent='Не удалось воспроизвести запись. Нажми ещё раз.';
+    };
+    app.querySelector('.clip-error')?.remove();
+    if(!playClip(button,null,failed)) failed();
+    return;
+  }
+  if (!button.dataset.answer && !['flip','known','again'].includes(button.dataset.review)) stopClip();
   if (button.hasAttribute('data-admin')) {
     closeChapter = openAdmin(app, showMenu);
     return;
@@ -274,11 +293,13 @@ app.addEventListener('click', event => {
       <button class="back" data-menu>← Меню</button>
       <section class="panel exercise-panel">
         <h2>Моя тетрадь</h2>
+        <details><summary>Японская озвучка · ▶</summary><p>Нажми ▶ рядом со словом или знаком. Маленькие ゃ・ゅ・ょ звучат в сочетаниях きゃ・きゅ・きょ.</p>
+        <small>Голос · <a href="https://hub.aivis-project.com/aivm-models/a59cb814-0083-4369-8542-f51a29e72af7">AivisSpeech: まお</a> · ふつー</small></details>
         ${kana.length ? `<div class="kana-grid">${kana.map(([sign, sound]) =>
-          `<div class="kana"><strong lang="ja">${sign}</strong>${sound}</div>`).join('')}</div>`
+          `<div class="kana"><strong lang="ja">${sign}</strong>${sound}${clipButton(sign,true)}</div>`).join('')}</div>`
           : '<p>Здесь появятся первые знаки из истории Кото.</p>'}
         ${words.map(([word, reading, meaning]) =>
-          `<p class="word">${picture(word)}<strong lang="ja">${word}</strong><span>${reading}</span><span>${meaning}</span></p>`).join('')}
+          `<p class="word">${picture(word)}<strong lang="ja">${word} ${clipButton(word,true)}</strong><span>${reading}</span><span>${meaning}</span></p>`).join('')}
         <button class="primary" data-practice>Повторение →</button>
       </section></main>`;
     window.scrollTo(0,0);
@@ -359,6 +380,7 @@ function showMenu() {
   window.scrollTo(0, 0);
 }
 function restoreMenuRoute() {
+  stopClip();
   closeChapter?.();
   if (history.state?.gallery) app.innerHTML = gallery();
   else showMenu();

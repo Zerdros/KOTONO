@@ -980,7 +980,7 @@ progress::-moz-progress-bar {
   color: #933162;
   font-weight: 650;
 }
-.story [role=status]:empty {
+.story .audio-notice:empty, .story [role=status]:empty {
   display: none;
 }
 @media (max-width: 850px) {
@@ -1600,3 +1600,103 @@ progress::-moz-progress-bar {
 .picnic-rain .stage::after {backdrop-filter:hue-rotate(134deg) saturate(.55);content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(108deg, transparent 44%, #dbfcffaa 46% 49%, transparent 51%) 0 0 / 41px 19px;mask-image:linear-gradient(to right,#000,transparent 58%)}
 .picnic-rain .actor {z-index:1}
 @media (prefers-reduced-motion:no-preference) { .picnic-rain .stage::after {animation:rain-fall .6s linear infinite} }
+
+/* 7 июля — огни над торговой улицей */
+.cover-23 {background:url(../assets/boutique.webp) center / cover}
+.arcade .actor {z-index:1}
+.arcade .stage {isolation:isolate}
+.summer-leaves {
+  position:absolute; inset:0; mix-blend-mode:color; background:#83a93c;
+  mask-image:
+    radial-gradient(ellipse 66% 25% at 0 0,#000 76%,transparent),
+    radial-gradient(ellipse 20% 27% at 0 18%,#000 55%,transparent),
+    radial-gradient(ellipse 11% 18% at 38% 30%,#000 46%,transparent),
+    radial-gradient(ellipse 11% 9% at 46% 50%,#000 58%,transparent),
+    radial-gradient(ellipse 7% 7% at 64% 45%,#000 50%,transparent),
+    radial-gradient(ellipse 9% 6% at 78% 39%,#000 42%,transparent);
+}
+.arcade.dusk .summer-leaves {background:#48735c}
+.arcade .stage::after {
+  content:""; position:absolute; inset:3% -5% auto; height:12%;
+  background:
+    linear-gradient(#433046 0 0) 50% 0 / 100% 3px no-repeat,
+    radial-gradient(ellipse 23% 47% at 50% 49%, #fff8ac 30%, #ffb84c 51%, #eb4850 61% 85%, #53203b 88% 95%, transparent 98%) 50% 0 / 100% 100%;
+  background-size:12.5% 3px,12.5% 100%;
+  background-repeat:repeat-x;
+  transform:rotate(-4deg); image-rendering:pixelated; opacity:.85;
+}
+.arcade.dusk .stage::after {opacity:1;filter:drop-shadow(0 3px 6px #ffae36)}
+.arcade.dusk .stage::before {background:linear-gradient(#2b1c62dd,#63265488 55%,#2c163dbb)}
+.beat-pad {display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;text-align:center;padding:10px;background:#ffeac4;border:2px solid #61415b;border-radius:12px}
+.beat-pad strong {font-size:30px}
+.beat-pad span {color:#b13666;font-size:21px}
+.hairpins {font-size:26px;text-align:center;color:#ffbe28;text-shadow:1px 2px #6b3359}
+.paper-star {width:64px;aspect-ratio:1;margin:8px auto;background:conic-gradient(from 25deg,#f9809a,#ffb9cf 18%,#ffea93 18% 38%,#e96891 38% 58%,#ffca91 58% 78%,#f887af 78%);clip-path:polygon(50% 0,67% 30%,100% 38%,76% 65%,81% 100%,50% 84%,16% 100%,23% 64%,0 35%,34% 30%)}
+.wish-branch {position:relative;width:min(100%,290px);height:105px;margin:auto;background:linear-gradient(169deg,transparent 36%,#487445 36% 40%,transparent 40%),linear-gradient(150deg,#cff4ef,#ffedbb);border-radius:8px}
+.wish-branch i {position:absolute;top:48%;left:21%;width:18px;height:48px;background:#76d3ff;border:2px solid #374976;transform-origin:top;transform:rotate(8deg);box-shadow:inset 0 6px #fff8}
+.wish-branch i:nth-child(2) {top:18%;left:77%;background:#a2e68e}
+.wish-branch i:nth-child(3) {top:32%;left:51%;background:#ffa7be}
+@media (prefers-reduced-motion:no-preference) {
+  .wish-branch i {animation:paper-wind 2.4s ease-in-out infinite alternate}
+  .wish-branch i:nth-child(2) {animation-delay:-1s}
+  .arcade.dusk .stage::after {animation:festival-light 3s ease-in-out infinite alternate}
+  @keyframes paper-wind {to {transform:rotate(-12deg)}}
+  @keyframes festival-light {from {opacity:.78} to {opacity:1}}
+}
+
+/* Рейс к морю */
+.cover-24 {background:linear-gradient(#704a8533,#ed944956),url(../assets/tram.webp) 72% center / cover}
+.bedtime .stage::before,.daybreak .stage::before {content:"";position:absolute;inset:0;animation:none;background:linear-gradient(#34366a99,#ffaf8166)}
+.bedtime .stage::before {background:linear-gradient(#120e3c88,transparent)}
+.phone.daybreak .stage {filter:saturate(.7) brightness(1.2)}
+.phone.daybreak .stage::before {background:linear-gradient(#7695d2ac,#ffceb955 48%,transparent)}
+.bus-time {width:fit-content;margin:6px auto;padding:7px 15px;background:#272345;color:#acf8dc;border:4px solid #625477;border-radius:10px;font:700 21px monospace;letter-spacing:1px}
+.bus-ticket {display:grid;gap:4px;padding:12px 20px;margin:8px auto;width:min(100%,300px);border:2px dashed #b86843;border-radius:6px;background:linear-gradient(90deg,#ff9269 9px,#fff0ca 9px);color:#542f48;font-size:15px}
+.bus-ticket b {font-variant-numeric:tabular-nums}
+.bus-play {display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.bus-play details {text-align:center}
+.bus-play summary {cursor:pointer;text-decoration:underline}
+.bus-play span {display:block;font-size:21px}
+.bus-tape {position:relative;width:130px;height:76px;border:5px solid #372b53;margin:8px auto;background:linear-gradient(#faa74c 20%,#fff5d5 20% 65%,#544981 65%);border-radius:8px}
+.bus-tape::before,.bus-tape::after {content:"";position:absolute;top:13px;left:15px;width:25px;height:25px;border:6px dashed #40385f;border-radius:50%;background:#c9b8cb}
+.bus-tape::after {left:auto;right:15px}
+.bus-beats,.bus-shots {display:flex;gap:6px;justify-content:center;margin:10px 0}
+.bus-beats span {text-align:center;font-size:26px;border-bottom:6px dotted #ae3466;width:36px}
+.bus-beats span:nth-child(-n+2) {background:#ffe5a0;border-radius:7px}
+.bus-shots i {flex:1;max-width:84px;aspect-ratio:4/5;background:url(../assets/tram.webp) center / auto 130%;box-shadow:0 2px 3px #44294955;border:3px solid white;transform:rotate(-4deg);position:relative;overflow:hidden}
+.bus-shots i:nth-child(even) {transform:rotate(5deg)}
+.bus-shots i:last-child::after {content:"";position:absolute;bottom:-14%;right:-6%;width:40%;height:44%;border-radius:50%;background:#f69753;border:3px solid #fff}
+@media (prefers-reduced-motion:no-preference) {
+  .bus-tape::before,.bus-tape::after {animation:rewind-tape 4s linear infinite}
+  @keyframes rewind-tape {to {transform:rotate(360deg)}}
+}
+.stop .stage {isolation:isolate}
+.stop .stage::after {
+  content:"";position:absolute;inset:20% -8% 2% auto;width:52%;
+  background:url(../assets/morning-bus.svg) bottom right / contain no-repeat;
+}
+.stop .actor {z-index:1}
+.stop .summer-leaves {background:#84af42;mask-image:radial-gradient(ellipse 75% 22% at 13% 0,#000 73%,transparent),radial-gradient(ellipse 13% 40% at 0 26%,#000 60%,transparent)}
+.bus-shots i {filter:brightness(.8) saturate(.72)}
+@media (prefers-reduced-motion:no-preference) {
+  .stop.arrival .stage::after {animation:bus-arrive 1.4s ease-out}
+  @keyframes bus-arrive {from {transform:translateX(40%)}}
+}
+
+@media (max-width: 460px) {
+  .topbar {flex-wrap:wrap}
+  .topbar .stats {max-width:100%;flex-wrap:wrap}
+}
+@media (max-width: 370px) {
+  .topbar .brand {font-size:20px}
+  .topbar .brand-flower {display:none}
+}
+
+/* Японские примеры: только по нажатию */
+.clip-row {display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.clip {display:inline-flex;align-items:center;justify-content:center;gap:6px;vertical-align:middle;min-width:36px;min-height:36px;padding:4px 9px;border-radius:20px;border:2px solid #554681;background:#f7efff;color:#493771;font-weight:700;font-size:14px;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
+.clip span {font-size:17px}
+.kana .clip,.solution .clip {justify-self:center}
+.clip:focus-visible,.listen:focus-visible {outline:3px solid #aa2664;outline-offset:3px}
+button.voicing {background:#ffe5a0;color:#482948;box-shadow:0 0 0 3px #f29153}
+.clip-error {display:block;color:#933162;font-size:14px}

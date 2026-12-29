@@ -1,3 +1,6 @@
+import { clipButton } from './voice.js';
+import { bus } from './bus.js';
+import { tanabata } from './tanabata.js';
 import { picnicPages } from './picnic.js';
 import { parcel } from './parcel.js';
 import { milk } from './milk.js';
@@ -39,10 +42,15 @@ export const sentences = [
   { scene:'evening', title:'Записка для Юи', text:'Кото переписала три подсказки в свою тетрадь. の связывает слова, に указывает цель движения, а いく завершает фразу. В дневнике можно посмотреть свои ответы и ещё раз собрать предложения.', next:'Открыть карту' },
 ];
 
-const gloss = { 'を':'объект · о','かきます':'рисую','よみます':'читаю', 'さんぽ':'прогулка','えんぴつ':'карандаш', 'かばん':'сумка','べんとう':'обед с собой','かさ':'зонт', 'だれ':'кто', 'みず':'вода','ちず':'карта', 'たまご':'яйцо','りんご':'яблоко', 'わたし':'я','は':'тема · ва', 'ほん':'книга','そら':'небо', 'とり':'птица','はる':'весна','しろ':'белый','あお':'синий', 'か':'вопрос','はな':'цветы', 'あした':'завтра','はし':'мост','つき':'луна', 'こと':'Кото','です':'вежливо','ねこ':'кошка','すき':'нравится','が':'что нравится?','ほし':'звезда', 'やま':'гора', 'まち':'городок','うみ':'море','くも':'облако','と':'и', 'ふね':'лодка', 'かに':'краб', 'の':'связь', 'え':'рисунок', 'いけ':'пруд', 'に':'куда?', 'いく':'идти' };
+const gloss = { 'ごじ':'пять часов','いきます':'еду, иду', 'しゃしん':'фотография','おちゃ':'чай', 'を':'объект · о','かきます':'рисую','よみます':'читаю', 'さんぽ':'прогулка','えんぴつ':'карандаш', 'かばん':'сумка','べんとう':'обед с собой','かさ':'зонт', 'だれ':'кто', 'みず':'вода','ちず':'карта', 'たまご':'яйцо','りんご':'яблоко', 'わたし':'я','は':'тема · ва', 'ほん':'книга','そら':'небо', 'とり':'птица','はる':'весна','しろ':'белый','あお':'синий', 'か':'вопрос','はな':'цветы', 'あした':'завтра','はし':'мост','つき':'луна', 'こと':'Кото','です':'вежливо','ねこ':'кошка','すき':'нравится','が':'что нравится?','ほし':'звезда', 'やま':'гора', 'まち':'городок','うみ':'море','くも':'облако','と':'и', 'ふね':'лодка', 'かに':'краб', 'の':'связь', 'え':'рисунок', 'いけ':'пруд', 'に':'куда?', 'いく':'идти' };
+const glossFor = (word,tokens) => word==='に' && tokens.includes('ごじ') ? 'во сколько?' : gloss[word];
 function explain(tokens) {
   let rule;
-  if (tokens.includes('を')) rule = 'После того, что читаем или рисуем, ставим を (о). Затем идёт действие.' + (tokens.includes('か')?' Частица か после глагола превращает фразу в вопрос.':'');
+  if (tokens.includes('いきます')) rule = (tokens.includes('ごじ')
+    ? 'ごじ — пять часов. Частица に после точного времени отвечает на вопрос «во сколько?».'
+    : 'うみ — море. Частица に после места показывает, куда едем.') + ' いきます — вежливая форма いく.' + (tokens.includes('か')?' В конце вопроса добавляем か.':'');
+  else if (tokens.includes('しゃしん')) rule = tokens[0]+' — '+gloss[tokens[0]]+'. Частица の связывает это слово с しゃしん и уточняет, что изображено на снимке.';
+  else if (tokens.includes('を')) rule = 'После того, что читаем или рисуем, ставим を (о). Затем идёт действие.' + (tokens.includes('か')?' Частица か после глагола превращает фразу в вопрос.':'');
   else if (tokens.includes('は')) {
     rule = 'Частица は после わたし показывает, о ком речь. Читаем её «ва». ';
     if (!tokens.includes('が')) rule += 'Дальше идут имя и вежливое です. Когда понятно, кто говорит, достаточно ことです。';
@@ -66,7 +74,7 @@ function explain(tokens) {
   else if (tokens.includes('と')) rule = 'と значит «и». Оно соединяет два равноправных названия.';
   else rule = 'В конце стоит え — рисунок. Слово перед の подсказывает, что на нём изображено.';
   return `<details class="parse"><summary>Как устроена фраза</summary>
-    <div>${tokens.map(t=>`<span><b lang="ja">${t}</b><small>${gloss[t]}</small></span>`).join('')}</div>
+    <div>${tokens.map(t=>`<span><b lang="ja">${t}</b><small>${glossFor(t,tokens)}</small></span>`).join('')}</div>
     <p>${rule}</p></details>`;
 }
 
@@ -92,9 +100,12 @@ export const practiceSets = progress => [
   { quest:'milk', title:'За молоком', drills:milk.filter(p=>p.rule) },
   { quest:'parcel', title:'Коробка от бабушки', drills:parcel.filter(p=>p.rule) },
   { quest:'picnic', title:'Пикник у окна', drills:picnicPages(progress).filter(p=>p.rule) },
+  { quest:'tanabata', title:'Полоска лицом внутрь', drills:tanabata.filter(p=>p.rule) },
+  { quest:'bus', title:'На одну остановку раньше', drills:bus.filter(p=>p.rule) },
 ];
 export function mistake(p, tokens) {
   if (p.answersInOrder.includes(tokens.join(' '))) return '';
+  if (p.tokens.includes('いきます') || p.rule==='busView' || p.rule==='wishPhoto') return p.hint;
   if (p.rule==='myBook') return 'Сначала владелец わたし, затем の и сама вещь.';
   if (p.tokens.includes('を')) return p.hint;
   if (p.tokens.includes('は')) {
@@ -134,7 +145,7 @@ export function mistake(p, tokens) {
 
 export function puzzle(p, selected, solved, drills) {
   const size = tileCount(p);
-  const tile = (word, remove) => `<button class="tile" data-tile="${word}" ${!remove && selected.length === size && alternative(p, word, selected) < 0 ? 'disabled' : ''} aria-label="${remove ? 'Убрать' : alternative(p, word, selected) >= 0 ? 'Заменить частицу на' : 'Добавить'} ${word}"><span lang="ja">${word}</span>${remove || p.hideGloss ? '' : '<small>'+gloss[word]+'</small>'}</button>`;
+  const tile = (word, remove) => `<button class="tile" data-tile="${word}" ${!remove && selected.length === size && alternative(p, word, selected) < 0 ? 'disabled' : ''} aria-label="${remove ? 'Убрать' : alternative(p, word, selected) >= 0 ? 'Заменить частицу на' : 'Добавить'} ${word}"><span lang="ja">${word}</span>${remove || p.hideGloss ? '' : '<small>'+glossFor(word,p.tokens)+'</small>'}</button>`;
   return `<div class="puzzle"><small>Сборка · ${drills.indexOf(p)+1} из ${drills.length}</small>
     ${solved ? `<div class="assembled" lang="ja">${selected.join('')}${p.label ? '' : '。'}</div><p>${p.success}</p>${explain(selected)}` :
     `<div class="slots">${selected.map(w=>tile(w,true)).join('')}${'<span>·</span>'.repeat(size-selected.length)}</div>
@@ -149,7 +160,7 @@ export function grammarNotes(progress) {
     const entries = drills.filter(p => progress.grammar[p.rule]);
     if (!entries.length) return '';
     return `<section class="panel padded"><h2>Фразы · ${title}</h2>${entries.map(p=>
-      `<div><strong lang="ja">${progress.grammar[p.rule].phrase.replaceAll(' ','')}${p.label?'':'。'}</strong> — ${p.translation || p.title}
+      `<div><strong lang="ja">${progress.grammar[p.rule].phrase.replaceAll(' ','')}${p.label?'':'。'}</strong> ${clipButton(progress.grammar[p.rule].phrase.replaceAll(' ','')+(progress.grammar[p.rule].phrase.endsWith(' か')?'？':''),true)} — ${p.translation || p.title}
       <br><small>${progress.grammar[p.rule].help ? 'С помощью · стоит повторить' : 'Самостоятельно'}</small>${explain(progress.grammar[p.rule].phrase.split(' '))}</div>`).join('')}
       ${progress.quests.includes(quest) ? `<button class="secondary" data-replay="${quest}">Собрать фразы ещё раз</button>` : ''}</section>`;
   }).join('');
