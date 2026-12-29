@@ -1,3 +1,4 @@
+import { playClip, stopClip, examples, clipButton } from './voice.js';
 import { bus, busProps } from './bus.js';
 import { tanabata, festivalTask } from './tanabata.js';
 import { picnic, picnicPages, order, sequenceButtons } from './picnic.js';
@@ -253,6 +254,13 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   const questions = exam ? examPages(studied, progress.exam.seed) : section;
   const start = startOf(current);
   const length = section.length;
+  let speaking;
+  function stopVoice(stopRecording=true) {
+    if(stopRecording) stopClip();
+    if (!speaking) return;
+    speaking = null;
+    globalThis.speechSynthesis?.cancel();
+  }
   let missed = false;
   let mini = null;
   let reviewed = -1;
@@ -278,6 +286,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   let solved = false;
   function show() {
     const base = questions[index - start];
+    const keepCaptions = base.recording &&
+      app.querySelector('.bus-play details[open]')?.dataset?.clip === base.recording;
     const p = base.confession && progress.toldAya ? {...base,text:base.confession} : base.detour && progress.walkWithMio ? {...base,...base.detour} : base.shared && progress.sharedPage ? {...base,...base.shared} : base.pudding && progress.pudding ? {...base,...base.pudding} : base.rest && progress.mathBreak ? {...base,...base.rest} : base.helped && progress.helpedHaru ? {...base,text:base.helped} : base;
     if (!replay && p.meet && finishQuest(progress, 'mio', 30, 25)) {
       feedback = 'Новое знакомство · Мио · +30 XP · +25 ¥';
@@ -374,9 +384,10 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.roster ? `<div class="roster"><b>1-Б</b><span lang="ja">こと</span><span lang="ja">ゆい</span><span lang="ja">${p.together || solved ? 'みお' : '···'}</span></div>` : ''}
           ${p.intro ? introduction(progress, p.rehearse) : ''}
           ${messages}<p>${p.text}</p>
+          ${examples(p,solved,sent)}
           ${festivalTask(p,solved,taps)}
           ${busProps(p,!!feedback && !solved)}
-          ${p.recording ? `<div class="bus-play"><button class="listen" data-listen="${p.recording}">▶ Слушать Норико</button><details><summary>Субтитры</summary><span lang="ja">${p.recording}</span></details></div>` : ''}
+          ${p.recording ? `<div class="bus-play"><button class="listen" data-listen="${p.recording}">▶ Слушать Норико</button><details data-clip="${p.recording}" ${keepCaptions?'open':''}><summary>Субтитры</summary><span lang="ja">${p.recording}</span></details></div>` : ''}
           ${p.sequence ? sequenceButtons(p.sequence,progress.picnicStep) : ''}
           ${p.omelet ? '<div class="picnic-egg" role="img" aria-label="Два ломтика омлета"></div>' : ''}
           ${p.routeTest ? '<div class="picnic-route">Галерея ─ '+(p.scene==='library'?'☂':'?')+' · · · Библиотека</div>' : ''}
@@ -390,7 +401,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.rule && solved ? `<button class="listen" data-listen="${selected.join('')}${selected.at(-1)==='か'?'？':''}">▶ Послушать фразу</button>` : ''}
           ${basket.length && p.scene === 'grocery' ? `<div class="basket">Корзина · ${basket.length}/3 ${basket.map(q=>picture(q.buy)).join('')}</div>` : ''}
           ${reviewCount ? `<small>${p.pause}</small><button class="secondary" data-mini="begin">Повторить · ${reviewCount}</button>` : ''}
-          <div role="status">${feedback}</div><div role="alert">${warning}</div>
+          <div role="status">${feedback}</div><div class="audio-notice" aria-live="polite"></div><div role="alert">${warning}</div>
           ${may && p.answers && !solved ? `<div class="may-options ${p.kind==='Слова'?'words':''}" ${p.hear?'lang="ja"':''}>${buttons}</div>` : p.rack && !solved ? `<div class="umbrella-rack">${buttons}</div>` : buttons}
           ${notes ? `<details><summary>Моя тетрадь</summary><p>${notes}</p></details>` : ''}
         </section>
@@ -400,10 +411,10 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       app.querySelector('.location-panel').innerHTML = `<div class="eyebrow">Повторение · ${mini.at + 1} из ${mini.cards.length}</div>
         <h2>${meaning ? 'Прочитай и вспомни значение' : 'Как звучит знак?'}</h2>
         <div class="flash"><strong lang="ja">${sign}</strong></div>
-        ${mini.open ? `<div class="solution">${meaning ? picture(sign) : ''}<h2>${reading}</h2>${meaning || ''}</div>
+        ${mini.open ? `<div class="solution">${meaning ? picture(sign) : ''}<h2>${reading}</h2>${meaning || ''}${clipButton(sign)}</div>
         <button class="secondary" data-mini="again">Ещё раз</button><button class="primary" data-mini="known">Помню</button>` :
         '<button class="primary" data-mini="flip">Показать ответ</button>'}
-        <button class="back" data-mini="end">К истории</button>`;
+        <div class="audio-notice" aria-live="polite"></div><button class="back" data-mini="end">К истории</button>`;
     }
   }
   function handle(event) {
@@ -416,13 +427,15 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       }
       return;
     }
+    stopVoice(button.hasAttribute('data-pause') || button.hasAttribute('data-back'));
     if (button.hasAttribute('data-pause')) {
       app.removeEventListener('click', handle);
       onMenu();
       return;
     }
     if (button.dataset.listen) {
-      const status = app.querySelector('[role=status]');
+      const status = app.querySelector('.audio-notice');
+      status.textContent='';
       const audioPage=questions[index-start];
       const markListening = mode => {
         if (!may || !audioPage.hear || progress.may.first[audioPage.card] !== undefined) return;
@@ -440,25 +453,33 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           return;
         }
         status.textContent = audioPage.hear ? 'Выбери знак для звука «'+audioPage.reading+'».' :
-          'Для озвучки нужен японский голос в настройках устройства.';
+          'Не удалось воспроизвести запись. Нажми ещё раз.';
       };
+      if (playClip(button,()=>markListening('heard'),unavailable)) return;
       const synth = globalThis.speechSynthesis;
       if (!synth || !globalThis.SpeechSynthesisUtterance) return unavailable();
       const voices = synth.getVoices();
       const voice = voices.find(v => /^ja(-|_|$)/i.test(v.lang));
       if ((voices.length || audioPage.recording) && !voice) return unavailable();
-      synth.cancel();
       // Kana-only voices can mistake the topic marker for the start of a word.
       const phrase = button.dataset.listen;
       const speech = new SpeechSynthesisUtterance(phrase === 'を' ? 'お' : phrase.replace(/^わたしは/, 'わたしわ、'));
       speech.lang = 'ja-JP';
       if (voice) speech.voice = voice;
       speech.rate = 0.8;
-      if (audioPage.hear && voice) speech.onend = () => markListening('heard');
+      speaking=speech;
+      speech.onend = () => {
+        if (speaking!==speech) return;
+        speaking=null;
+        if (audioPage.hear && voice) markListening('heard');
+      };
       speech.onerror = event => {
+        if (speaking!==speech) return;
+        speaking=null;
         if (!['interrupted','canceled'].includes(event.error)) unavailable();
       };
-      synth.speak(speech);
+      try { synth.speak(speech); }
+      catch { speaking=null; unavailable(); }
       return;
     }
     const action = button.dataset.mini;
@@ -650,5 +671,5 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   if (current === 4 && finishQuest(progress, 'grocery')) persist();
   app.addEventListener('click', handle);
   show();
-  return () => app.removeEventListener('click', handle);
+  return () => { stopVoice(); app.removeEventListener('click', handle); };
 }

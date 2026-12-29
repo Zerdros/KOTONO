@@ -1,3 +1,4 @@
+import { clipButton } from './voice.js';
 import { bus } from './bus.js';
 import { tanabata } from './tanabata.js';
 import { picnicPages } from './picnic.js';
@@ -159,7 +160,7 @@ export function grammarNotes(progress) {
     const entries = drills.filter(p => progress.grammar[p.rule]);
     if (!entries.length) return '';
     return `<section class="panel padded"><h2>Фразы · ${title}</h2>${entries.map(p=>
-      `<div><strong lang="ja">${progress.grammar[p.rule].phrase.replaceAll(' ','')}${p.label?'':'。'}</strong> — ${p.translation || p.title}
+      `<div><strong lang="ja">${progress.grammar[p.rule].phrase.replaceAll(' ','')}${p.label?'':'。'}</strong> ${clipButton(progress.grammar[p.rule].phrase.replaceAll(' ','')+(progress.grammar[p.rule].phrase.endsWith(' か')?'？':''),true)} — ${p.translation || p.title}
       <br><small>${progress.grammar[p.rule].help ? 'С помощью · стоит повторить' : 'Самостоятельно'}</small>${explain(progress.grammar[p.rule].phrase.split(' '))}</div>`).join('')}
       ${progress.quests.includes(quest) ? `<button class="secondary" data-replay="${quest}">Собрать фразы ещё раз</button>` : ''}</section>`;
   }).join('');

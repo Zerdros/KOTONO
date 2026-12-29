@@ -1581,3 +1581,173 @@ test('Кассета Норико · японский голос и автома
   assert.equal(captions.open,true);
   assert.equal(spoken.length,2);
 });
+
+test('При смене вопроса кассета останавливается, запоздалая ошибка не раскрывает ответ',t=>{
+  const app=screen(), pages=chapters[24].pages;
+  const index=pages.findIndex(p=>p.recording);
+  const player=storage(previewProgress(24,index));
+  const notice={isConnected:true},captions={open:false,dataset:{clip:pages[index].recording}};
+  const feedback={textContent:'Ответ'};
+  app.querySelector=selector=>({
+    '.audio-notice':notice,
+    '[role=status]':feedback,
+    '.bus-play details':captions,
+    '.bus-play details[open]':captions.open?captions:null,
+  })[selector];
+  let speech,stopped=0;
+  globalThis.SpeechSynthesisUtterance=class {};
+  globalThis.speechSynthesis={
+    getVoices:()=>[{lang:'ja-JP'}],
+    speak:value=>{speech=value;},
+    cancel:()=>stopped++,
+  };
+  t.after(()=>{delete globalThis.SpeechSynthesisUtterance;delete globalThis.speechSynthesis;});
+  chapter(app,player,()=>{},()=>{});
+  app.click('listen',pages[index].recording);
+  captions.open=true;
+  app.click('pick',pages[index].correct);
+  assert.equal(stopped,1);
+  assert.match(app.innerHTML,/data-clip="[^"]+" open/);
+  app.click();
+  assert.doesNotMatch(app.innerHTML,/data-clip="[^"]+" open/);
+  captions.open=false;
+  speech.onerror({error:'synthesis-failed'});
+  assert.equal(captions.open,false);
+  globalThis.speechSynthesis.speak=()=>{throw new Error('unavailable');};
+  app.click('listen',pages[index+1].recording);
+  assert.equal(captions.open,true);
+  assert.equal(feedback.textContent,'Ответ');
+  assert.match(notice.textContent,/субтитры/);
+});
+
+test('Японская озвучка · все главы, варианты диалогов и файлы MP3',async()=>{
+  const {clips}=await import('../src/voice-index.js');
+  const {examples}=await import('../src/voice.js');
+  const {readFileSync,readdirSync}=await import('node:fs');
+  const dir=new URL('../assets/ja/',import.meta.url);
+  const files=new Set(Object.values(clips).map(id=>id+'.mp3'));
+  assert.deepEqual(files,new Set(readdirSync(dir).filter(name=>name.endsWith('.mp3'))));
+  for(const name of files){
+    const bytes=readFileSync(new URL(name,dir));
+    assert.ok(bytes.length>1000 && (bytes[0]===255 || bytes.toString('ascii',0,3)==='ID3'),name);
+  }
+  for(const [i,c] of chapters.entries()){
+    for(const favorite of [0,1,2]){
+      let audible=false;
+      for(const p of c.personalize?.({favorite})??c.pages){
+        const samples=[p.word,p.voice,p.kana,p.sample,p.recording,p.hear,...(p.lines||[]).map(l=>l[0])];
+        for(const a of p.answersInOrder||[]) samples.push(a.replaceAll(' ','')+(a.endsWith(' か')?'？':''));
+        if(p.answers){
+          assert.equal(examples(p,false),'');
+          samples.push(p.card.slice(2));
+        }
+        for(const s of samples.filter(Boolean)){
+          assert.ok(clips[s],(i+1)+' · '+s);
+          audible=true;
+        }
+      }
+      assert.ok(audible,c.title);
+    }
+  }
+  assert.equal(clips['お'],clips['を']);
+  assert.equal(clips['きゃ'],clips['ゃ']);
+  assert.notEqual(clips['きゃ'],clips['きや']);
+});
+
+test('Запись играет только по нажатию, прерывается при уходе и не требует голосов устройства',async t=>{
+  const players=[];
+  globalThis.Audio=class {
+    constructor(url){this.url=url;players.push(this);}
+    play(){this.played=true;return Promise.resolve();}
+    pause(){this.paused=true;}
+  };
+  t.after(()=>delete globalThis.Audio);
+  const app=screen(), pages=chapters[24].pages;
+  const player=storage(previewProgress(24,pages.findIndex(p=>p.recording)));
+  chapter(app,player,()=>{},()=>{});
+  assert.equal(players.length,0);
+  const button={dataset:{listen:'ごじにいきます。'},classList:{add(){},remove(){}},setAttribute(){},removeAttribute(){},hasAttribute:()=>false};
+  const play=()=>app.handle({target:{closest:()=>button}});
+  play();
+  assert.match(players[0].url,/assets\/ja\/\d+\.mp3\?v=mao-1$/);
+  assert.equal(players[0].played,true);
+  play();
+  assert.equal(players.length,1);
+  app.click('pick',1);
+  assert.equal(players[0].paused,undefined);
+  app.click('pause');
+  assert.equal(players[0].paused,true);
+});
+
+test('Запоздавшая загрузка не перебивает новую фразу и не запускает звук после выхода',async t=>{
+  const {playClip,stopClip}=await import('../src/voice.js');
+  const pending=[],started=[];
+  const oldFetch=globalThis.fetch;
+  globalThis.fetch=()=>new Promise(resolve=>pending.push(value=>resolve({ok:true,arrayBuffer:async()=>value})));
+  globalThis.Audio=class {};
+  globalThis.AudioContext=class {
+    state='running';
+    decodeAudioData(data){return data;}
+    createBufferSource(){
+      return {connect(){},disconnect(){},stop(){},start(){started.push(this.buffer);}};
+    }
+  };
+  t.after(()=>{
+    stopClip();
+    globalThis.fetch=oldFetch;
+    delete globalThis.Audio;
+    delete globalThis.AudioContext;
+  });
+  const play=listen=>playClip({dataset:{listen},classList:{add(){},remove(){}},setAttribute(){},removeAttribute(){}});
+  const tick=()=>new Promise(resolve=>setImmediate(resolve));
+  play('あ');
+  play('あお');
+  play('あお');
+  assert.equal(pending.length,2);
+  pending[1](2);
+  await tick();
+  pending[0](1);
+  await tick();
+  assert.deepEqual(started,[2]);
+  stopClip();
+  play('あか');
+  stopClip();
+  pending[2](3);
+  await tick();
+  assert.deepEqual(started,[2]);
+});
+
+test('Цельные записи сохраняют паузы и частицы, даже если в тексте есть пробелы',async()=>{
+  const {examples}=await import('../src/voice.js');
+  const buttons=page=>Array.from(examples(page,true).matchAll(/data-listen="([^"]+)"/g),m=>m[1]);
+  assert.deepEqual(buttons({text:'В ねこ の え три части.'}),['ねこのえ']);
+  assert.deepEqual(buttons({text:'«すみません。だれのかさですか»'}),['すみません。だれのかさですか。']);
+  assert.deepEqual(buttons({text:'«あ、どうも»',sample:'あ、どうも。'}),[]);
+  assert.deepEqual(buttons({text:'はい、すきです。'}),['はい、すきです。']);
+});
+
+test('При выборе другой записи звучащая фраза доигрывает, выход очищает очередь',async t=>{
+  const {playClip,stopClip}=await import('../src/voice.js');
+  const sounds=[];
+  globalThis.Audio=class {
+    constructor(url){this.url=url;sounds.push(this);}
+    play(){return Promise.resolve();}
+    pause(){this.paused=true;}
+  };
+  t.after(()=>{stopClip();delete globalThis.Audio;});
+  const play=listen=>playClip({dataset:{listen},isConnected:true,classList:{add(){},remove(){}},setAttribute(){},removeAttribute(){}});
+  play('あ');
+  await Promise.resolve();
+  play('あお');
+  play('あか');
+  assert.equal(sounds.length,1);
+  assert.ok(!sounds[0].paused);
+  sounds[0].onended();
+  assert.match(sounds[1].url,/003\.mp3/);
+  await Promise.resolve();
+  play('あ');
+  const ended=sounds[1].onended;
+  stopClip();
+  ended();
+  assert.equal(sounds.length,2);
+});
