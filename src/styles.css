@@ -1674,3 +1674,7 @@ progress::-moz-progress-bar {
 .clip:focus-visible,.listen:focus-visible {outline:3px solid #aa2664;outline-offset:3px}
 button.voicing {background:#ffe5a0;color:#482948;box-shadow:0 0 0 3px #f29153}
 .clip-error {display:block;color:#933162;font-size:14px}
+.cover-25 {background:url(../assets/shore.webp) center / cover}
+.scene.shore .stage {image-rendering:pixelated}
+.scene.shore-night .stage {filter:brightness(.65) saturate(.72)}
+.scene.shore-night::after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,#8296e344,transparent 58%,#23194f55)}

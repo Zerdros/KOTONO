@@ -1,4 +1,5 @@
 import { playClip, stopClip, examples, clipButton } from './voice.js';
+import { shore } from './shore.js';
 import { bus, busProps } from './bus.js';
 import { tanabata, festivalTask } from './tanabata.js';
 import { picnic, picnicPages, order, sequenceButtons } from './picnic.js';
@@ -169,6 +170,7 @@ chapters.push({title:'Коробка от бабушки',key:'parcelPage',quest
 chapters.push({title:'Пикник у окна',key:'picnicPage',quest:'picnic',topic:'Частица を · Действия',pages:picnic,personalize:picnicPages});
 chapters.push({title:'Полоска лицом внутрь',key:'tanabataPage',quest:'tanabata',topic:'Маленькие ゃ・ゅ・ょ',pages:tanabata});
 chapters.push({title:'На одну остановку раньше',key:'busPage',quest:'bus',topic:'Часы · Частица に',pages:bus});
+chapters.push({title:'Домашнее задание у моря',key:'shorePage',quest:'shore',topic:'Где и куда · で и に',pages:shore});
 const counting = [['いち','ити'],['に','ни'],['さん','сан'],['よん','ён'],['ご','го'],['ろく','року'],['なな','нана'],['はち','хати'],['きゅう','кюу'],['じゅう','дзюу']];
 function numberCards(pair) {
   const offset=(pair-1)*2;
@@ -288,7 +290,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     const base = questions[index - start];
     const keepCaptions = base.recording &&
       app.querySelector('.bus-play details[open]')?.dataset?.clip === base.recording;
-    const p = base.confession && progress.toldAya ? {...base,text:base.confession} : base.detour && progress.walkWithMio ? {...base,...base.detour} : base.shared && progress.sharedPage ? {...base,...base.shared} : base.pudding && progress.pudding ? {...base,...base.pudding} : base.rest && progress.mathBreak ? {...base,...base.rest} : base.helped && progress.helpedHaru ? {...base,text:base.helped} : base;
+    const p = base.variant && progress[base.variant] ? {...base,text:base.other} : base.confession && progress.toldAya ? {...base,text:base.confession} : base.detour && progress.walkWithMio ? {...base,...base.detour} : base.shared && progress.sharedPage ? {...base,...base.shared} : base.pudding && progress.pudding ? {...base,...base.pudding} : base.rest && progress.mathBreak ? {...base,...base.rest} : base.helped && progress.helpedHaru ? {...base,text:base.helped} : base;
     if (!replay && p.meet && finishQuest(progress, 'mio', 30, 25)) {
       feedback = 'Новое знакомство · Мио · +30 XP · +25 ¥';
       persist();
@@ -641,6 +643,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       progress.may.bun=Number(button.dataset.pick);
       section[index-start+1]=maySection(progress)[index-start+1];
     }
+    else if (p.shoreChoice) progress[p.shoreChoice] = Number(button.dataset.pick) === (p.shoreChoice==='shopFirst' ? 0 : 1);
     else if (p.ayaChoice) progress.toldAya = button.dataset.pick === '0';
     else if (p.wordGame) progress.helpedHaru = button.dataset.pick === '0';
     else if (p.helpChoice) progress.mathBreak = button.dataset.pick === '1';
@@ -659,7 +662,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     index++;
     progress[key] = index - start;
     progress.furthest = Math.max(progress.furthest, index);
-    feedback = p.choice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice && !p.shareChoice && !p.puddingChoice && !p.duckChoice && !p.helpChoice && !p.wordGame && !p.ayaChoice ? reply : '';
+    feedback = p.choice && !p.shoreChoice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice && !p.shareChoice && !p.puddingChoice && !p.duckChoice && !p.helpChoice && !p.wordGame && !p.ayaChoice ? reply : '';
     if (script[index].scene === 'park' && finishQuest(progress, 'park')) feedback = 'На карте открыт парк.';
     solved = false;
     persist();

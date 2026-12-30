@@ -103,14 +103,14 @@ const reactions = {
 
 export function stage(page, solved, feedback, progress) {
   const season = seasonFor(page.day);
-  const street = ['stop','arcade','bridge','meeting','hill','return','park','town','schoolgate','tram','covered'].includes(page.scene);
+  const street = ['shore','stop','arcade','bridge','meeting','hill','return','park','town','schoolgate','tram','covered'].includes(page.scene);
   const look = `data-season-look="${season}" data-street="${street}"`;
   const room = progress && ['home','morning','desk','evening'].includes(page.scene) ? decor(progress,page.atLamp) : '';
   const duo = !page.solo && (page.yui || ['tram','classroom','bridge','meeting','hill','return','grocery','park','library'].includes(page.scene));
   const outdoor = ['stop','arcade'].includes(page.scene) || (page.leg && street) || (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (['hill','arcade'].includes(page.scene) ? 2 : 3) : Number(night);
-  const backdrop = ['boutique','yui','tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
+  const backdrop = ['shore','boutique','yui','tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
     ? `background:url(./assets/${page.scene}.webp) center / cover`
     : `background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%`;
   if (page.atLamp) return `<div class="stage" ${look} style="${backdrop}">${room}</div>`;

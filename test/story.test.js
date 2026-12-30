@@ -120,9 +120,9 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 15);
-  assert.equal(progress.xp,3400);
-  assert.equal(progress.yen,1945);
-  assert.equal(decks(progress).words.length, 100);
+  assert.equal(progress.xp,3500);
+  assert.equal(progress.yen,1995);
+  assert.equal(decks(progress).words.length, 106);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -595,7 +595,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -1545,7 +1545,7 @@ test('28–29 июля · кассета, билет после ошибки, р
   chapter(app,next,()=>{},()=>{});
   app.click();
   const done=loadProgress();
-  assert.equal(storyDay(done),119);
+  assert.equal(storyDay(done),125);
   review(app,done)('bus');
   assert.match(app.innerHTML,/Карточка 1 из 5/);
   chapter(app,done,()=>{},()=>{},false,'bus');
@@ -1750,4 +1750,45 @@ test('При выборе другой записи звучащая фраза 
   stopClip();
   ended();
   assert.equal(sounds.length,2);
+});
+
+test('4 августа · выбор маршрута, рисунка и ответа Мио сохраняется после перезагрузки',async()=>{
+  const {shoreMemory}=await import('../src/shore.js');
+  const pages=chapters[25].pages;
+  for(const pick of [0,1]){
+    const old=previewProgress(25);
+    delete old.shorePage;
+    const player=storage(old),app=screen();
+    assert.equal(player.shorePage,0);
+    assert.equal(storyDay(player),125);
+    for(const [i,p] of pages.entries()){
+      if(!p.shoreChoice)continue;
+      player.shorePage=i;
+      chapter(app,player,()=>{},()=>{});
+      app.click('pick',1-pick);
+      app.click('back');
+      app.click('pick',pick);
+      app.click('pause');
+      const saved=loadProgress();
+      chapter(app,saved,()=>{},()=>{});
+      assert.ok(app.innerHTML.includes((p.shoreChoice==='shopFirst'?!pick:pick)?pages[i+1].other:pages[i+1].text));
+      app.click('pause');
+    }
+    player.shorePage=pages.length-1;
+    chapter(app,player,()=>{},()=>{});
+    app.click();
+    const done=loadProgress();
+    assert.equal(activeChapter(done),-1);
+    assert.match(shoreMemory(done),pick?/придвинули подушки/:/рассказала Мио/);
+    review(app,done)('shore');
+    assert.match(app.innerHTML,/Карточка 1 из 6/);
+    chapter(app,done,()=>{},()=>{},false,'shore');
+    for(const p of pages.filter(p=>p.rule)){
+      for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+      app.click('build','check');
+      assert.ok(app.innerHTML.includes(p.success));
+      app.click();
+    }
+    assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);
+  }
 });
