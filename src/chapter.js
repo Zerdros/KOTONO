@@ -1,4 +1,5 @@
 import { playClip, stopClip, examples, clipButton } from './voice.js';
+import { reflection as windowPages } from './reflection.js';
 import { matsuriPages } from './matsuri.js';
 import { shore } from './shore.js';
 import { bus, busProps } from './bus.js';
@@ -173,6 +174,7 @@ chapters.push({title:'Полоска лицом внутрь',key:'tanabataPage'
 chapters.push({title:'На одну остановку раньше',key:'busPage',quest:'bus',topic:'Часы · Частица に',pages:bus});
 chapters.push({title:'Домашнее задание у моря',key:'shorePage',quest:'shore',topic:'Где и куда · で и に',pages:shore});
 chapters.push({title:'Последний кадр лета',key:'matsuriPage',quest:'matsuri',topic:'Маленькая っ · Ритм',pages:matsuriPages({}),personalize:matsuriPages});
+chapters.push({title:'То, чего нет в кадре',key:'windowPage',quest:'window',topic:'Долгие гласные · きょう и がっこう',pages:windowPages});
 const counting = [['いち','ити'],['に','ни'],['さん','сан'],['よん','ён'],['ご','го'],['ろく','року'],['なな','нана'],['はち','хати'],['きゅう','кюу'],['じゅう','дзюу']];
 function numberCards(pair) {
   const offset=(pair-1)*2;
@@ -343,7 +345,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     previousScene = p.scene;
     const choices = p.answers || p.choice || p.envelope || p.match;
     const builder = p.rule ? puzzle(p, selected, solved, drills) : '';
-    const buttons = (p.beat && !solved) || (p.sequence && progress.picnicStep<order.length) || (p.trace && progress.roofStep<4) || (p.reflection && progress.reflections.length<5) || (p.rule && !solved) ? '' : choices && !solved
+    const buttons = ((p.beat || p.parts) && !solved) || (p.sequence && progress.picnicStep<order.length) || (p.trace && progress.roofStep<4) || (p.reflection && progress.reflections.length<5) || (p.rule && !solved) ? '' : choices && !solved
       ? choices.map((answer, i) => `<button class="answer${p.rack?' umbrella-pick':''}" data-pick="${i}">${p.rack ? ('<span class="sticker-name">'+answer+'</span>'+(i===3?'<i class="book-fish"></i>':['★','☂','♫','','☾'][i])) : answer}</button>`).join('')
       : `<button class="primary" data-forward>${replay ? (p === drills.at(-1) ? 'В дневник' : 'Следующая фраза') : p.next} →</button>`;
     app.innerHTML = `<main class="story content-shell">
@@ -390,6 +392,10 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${messages}<p>${p.text}</p>
           ${examples(p,solved,sent)}
           ${festivalTask(p,solved,taps)}
+          ${p.parts && !solved ? `<div class="mora-puzzle">
+            <strong lang="ja" aria-live="polite">${p.parts.map((_,i)=>selected[i]||'＿').join(' · ')}</strong>
+            ${p.pieces.map(piece=>`<button class="secondary" lang="ja" data-mora="${piece}">${piece}</button>`).join('')}
+            <button class="secondary" data-mora="clear">Сначала</button></div>` : ''}
           ${busProps(p,!!feedback && !solved)}
           ${p.recording ? `<div class="bus-play"><button class="listen" data-listen="${p.recording}">▶ Слушать Норико</button><details data-clip="${p.recording}" ${keepCaptions?'open':''}><summary>Субтитры</summary><span lang="ja">${p.recording}</span></details></div>` : ''}
           ${p.sequence ? sequenceButtons(p.sequence,progress.picnicStep) : ''}
@@ -521,6 +527,21 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       return;
     }
     const p = questions[index - start];
+    if (p.parts && !solved) {
+      const piece=button.dataset.mora;
+      if (piece==='clear') {
+        selected=[];
+        feedback='';
+      } else if (p.pieces.includes(piece)) {
+        if (piece===p.parts[selected.length]) {
+          selected.push(piece);
+          solved=selected.length===p.parts.length;
+          feedback=solved ? p.success : '';
+        } else feedback=p.hint;
+      }
+      show();
+      return;
+    }
     if (p.beat && !solved) {
       if (button.dataset.beat==='tap' && taps<(p.rhythm ? 4 : 3)) {
         taps++;

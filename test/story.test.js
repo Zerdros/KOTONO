@@ -97,6 +97,14 @@ test('Весь сюжет с нуля, все чтения введены, ош�
         assert.equal(progress.xp, xp);
       }
       if (page.reflection) for (let n=0;n<5;n++) app.click('reflect',n);
+      if (page.parts) {
+        app.click('mora',page.parts.at(-1));
+        assert.ok(app.innerHTML.includes(page.hint));
+        app.click('mora',page.parts[0]);
+        app.click('mora','clear');
+        for(const piece of page.parts) app.click('mora',piece);
+        assert.ok(app.innerHTML.includes(page.success));
+      }
       if (page.beat) {
         app.click('beat','check');
         assert.ok(app.innerHTML.includes('попробуй снова'));
@@ -120,9 +128,9 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 15);
-  assert.equal(progress.xp,3600);
-  assert.equal(progress.yen,2045);
-  assert.equal(decks(progress).words.length, 113);
+  assert.equal(progress.xp,3700);
+  assert.equal(progress.yen,2095);
+  assert.equal(decks(progress).words.length, 118);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -595,7 +603,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125,137]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125,137,156]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -1827,7 +1835,7 @@ test('16 августа · три встречи, два решения у ск�
       chapter(app,saved,()=>{},()=>{});
       app.click();
       const done=loadProgress();
-      assert.equal(activeChapter(done),-1);
+      assert.equal(activeChapter(done),27);
       assert.ok(matsuriMemory(done).includes(name));
       assert.match(matsuriMemory(done),pick?/перепутала/:/за руку/);
       review(app,done)('matsuri');
@@ -1841,5 +1849,62 @@ test('16 августа · три встречи, два решения у ск�
       }
       assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);
     }
+  }
+});
+
+test('4 сентября · воспоминание, долгие гласные и две работы у окна',()=>{
+  const {pages}=chapters[27];
+  const times=pages.map(p=>p.time.split(' · ')[1]);
+  assert.deepEqual(times,[...times].sort());
+  assert.deepEqual(pages.filter(p=>p.parts).map(p=>p.parts),[['きょ','う'],['が','っ','こ','う']]);
+  assert.deepEqual(pages.filter(p=>p.label).map(p=>p.answersInOrder[0]),['まつり の しゃしん','はなび の え']);
+  for(const sandalsOff of [true,false]){
+    const old={...previewProgress(27),sandalsOff};
+    delete old.windowPage;
+    const player=storage(old),app=screen();
+    assert.equal(player.windowPage,0);
+    assert.equal(storyDay(player),156);
+    player.windowPage=pages.findIndex(p=>p.variant==='sandalsOff');
+    chapter(app,player,()=>{},()=>{});
+    assert.ok(app.innerHTML.includes(sandalsOff?'твои сандалии':'протянула ей руку'));
+    app.click('pause');
+    player.windowPage=pages.findIndex(p=>p.parts?.length===4);
+    chapter(app,player,()=>{},()=>{});
+    app.click('mora','が');
+    app.click('back');
+    app.click();
+    for(const piece of ['が','っ','こ','う'])app.click('mora',piece);
+    assert.ok(app.innerHTML.includes('が · っ · こ · う'));
+    app.click();
+    app.click('pause');
+    const saved=loadProgress();
+    assert.equal(pages[saved.windowPage].rule,'windowGo');
+    saved.windowPage=pages.findIndex(p=>p.comparePrints);
+    chapter(app,saved,()=>{},()=>{});
+    assert.match(app.innerHTML,/print-pair/);
+    app.click('pick',1);
+    for(const p of pages.filter(p=>p.label)){
+      app.click();
+      for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+      app.click('build','check');
+      assert.ok(app.innerHTML.includes(p.success));
+    }
+    app.click('pause');
+    saved.windowPage=pages.length-1;
+    chapter(app,saved,()=>{},()=>{});
+    app.click();
+    const done=loadProgress();
+    assert.equal(activeChapter(done),-1);
+    assert.equal(done.grammar.windowSketch.phrase,'はなび の え');
+    review(app,done)('window');
+    assert.match(app.innerHTML,/Карточка 1 из 5/);
+    chapter(app,done,()=>{},()=>{},false,'window');
+    for(const p of pages.filter(p=>p.rule)){
+      for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+      app.click('build','check');
+      assert.ok(app.innerHTML.includes(p.success));
+      app.click();
+    }
+    assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);
   }
 });

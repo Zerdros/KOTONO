@@ -1699,3 +1699,29 @@ button.voicing {background:#ffe5a0;color:#482948;box-shadow:0 0 0 3px #f29153}
 @media (prefers-reduced-motion: reduce) {
   .scene.rockets .stage::before,.scene.rockets .stage::after {animation:none}
 }
+
+.cover-27 {background:url(../assets/snapshot.webp) center / cover}
+.scene.snapshot .stage.outside {
+  background-size:contain !important;
+  background-color:#473248 !important;
+  background-repeat:no-repeat !important;
+}
+.print-pair {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:3%;
+}
+.print-pair > :is(img,svg) {
+  width:44%; max-height:90%; object-fit:contain; background:#fff6dc;
+  border:5px solid #fff6dc; box-shadow:0 6px 12px #29182f77;
+  transform:rotate(-3deg);
+}
+.print-pair > svg {transform:rotate(3deg)}
+.mora-puzzle {
+  display:flex; flex-wrap:wrap; justify-content:center; gap:6px;
+  padding:10px; background:#fff2d6; border:2px solid #67436e; border-radius:12px;
+}
+.mora-puzzle strong {width:100%;text-align:center;font-size:1.55rem}
+.mora-puzzle .secondary {width:auto;min-width:44px;min-height:44px}
+.mora-puzzle [lang="ja"].secondary {font-size:1.25rem}
