@@ -110,7 +110,7 @@ export function stage(page, solved, feedback, progress) {
   const outdoor = ['stop','arcade'].includes(page.scene) || (page.leg && street) || (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (['hill','arcade'].includes(page.scene) ? 2 : 3) : Number(night);
-  const backdrop = ['shore','boutique','yui','tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
+  const backdrop = ['matsuri','plaster','shore','boutique','yui','tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
     ? `background:url(./assets/${page.scene}.webp) center / cover`
     : `background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%`;
   if (page.atLamp) return `<div class="stage" ${look} style="${backdrop}">${room}</div>`;
@@ -133,9 +133,10 @@ export function stage(page, solved, feedback, progress) {
   const actor = (row, pose) => `<canvas class="actor" width="444" height="444"
     ${(page.uniform || (season!=='spring' && street)) && row !== 2 ? `data-uniform="${row}"` : ''} data-pose="${pose}" data-row="${row}" aria-label="${['Кото','Юи','Мио'][row]}"></canvas>`;
   if (page.mio && page.solo && page.yui) return `<div class="stage duo with-mio" ${look} style="${backdrop}">${actor(0,koto)}${actor(2,mioPose)}</div>`;
-  if (page.ren) return `<div class="stage duo" ${look} style="${backdrop}">${actor(0,koto)}
+  const companion = page.scene === 'matsuri' ? '' : actor(0,koto);
+  if (page.ren) return `<div class="stage duo" ${look} style="${backdrop}">${companion}
     <canvas class="actor" width="444" height="444" data-row="1" data-ren data-pose="2" aria-label="Рэн"></canvas></div>`;
-  if (page.haru) return `<div class="stage duo" ${look} style="${backdrop}">${actor(0,koto)}
+  if (page.haru) return `<div class="stage duo" ${look} style="${backdrop}">${companion}
     <canvas class="actor" width="444" height="444" data-row="1" data-haru data-pose="${solved || page.haru==='smile' ? 1 : 0}" aria-label="Хару"></canvas></div>`;
   return `<div class="stage ${outdoor ? 'outside' : ''} ${page.mio ? 'trio' : duo ? 'duo' : ''}"
     ${look} style="${backdrop}">

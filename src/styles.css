@@ -1678,3 +1678,24 @@ button.voicing {background:#ffe5a0;color:#482948;box-shadow:0 0 0 3px #f29153}
 .scene.shore .stage {image-rendering:pixelated}
 .scene.shore-night .stage {filter:brightness(.65) saturate(.72)}
 .scene.shore-night::after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,#8296e344,transparent 58%,#23194f55)}
+
+.cover-26 {background:url(../assets/matsuri.webp) center / cover}
+.scene.rockets .stage::before, .scene.rockets .stage::after {
+  content:""; position:absolute; pointer-events:none; inset:auto;
+  width:29%; aspect-ratio:1; top:-3%; left:42%; color:#ffca57;
+  background:repeating-conic-gradient(currentColor 0deg 3deg,transparent 3deg 12deg);
+  mask-image:radial-gradient(circle,transparent 27%,black 31% 33%,transparent 35% 46%,black 48% 58%,transparent 61%);
+  animation:matsuri-burst 3.8s ease-out infinite both;
+}
+.scene.rockets .stage::after {
+  left:66%; top:5%; width:21%; color:#ff89bb; animation-delay:-2s;
+}
+@keyframes matsuri-burst {
+  0% {transform:scale(.06);opacity:0}
+  9% {opacity:1}
+  33% {transform:scale(.92);opacity:1}
+  66%,100% {transform:translateY(14%) scale(1.05);opacity:0}
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene.rockets .stage::before,.scene.rockets .stage::after {animation:none}
+}
