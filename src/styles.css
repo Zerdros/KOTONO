@@ -1733,3 +1733,21 @@ button.voicing {background:#ffe5a0;color:#482948;box-shadow:0 0 0 3px #f29153}
 .key-rack > span {display:grid;justify-items:center}
 .key-rack > span::before {content:"";width:15px;height:24px;border:5px solid var(--cord);border-radius:50%;margin-bottom:-7px;transform:rotate(12deg)}
 .key-rack svg {width:40px;height:40px}
+
+.cover-29 {background:url(../assets/deskmates.webp) center / cover}
+.verb-ending {font-size:clamp(23px,3vw,34px);text-align:center;letter-spacing:.04em}
+.verb-ending b {color:#96375c;background:#ffedc8;border-bottom:3px solid;margin-left:.1em}
+.draft-dots {display:flex;gap:6px;justify-content:center;padding:5px}
+.draft-dots i {width:8px;height:8px;background:#a55071;border-radius:50%}
+@media (prefers-reduced-motion:no-preference) {
+  .draft-dots i {animation:dot-pulse 1.5s ease-in-out infinite}
+  .draft-dots i:nth-child(2) {animation-delay:.2s}
+  .draft-dots i:nth-child(3) {animation-delay:.4s}
+}
+@keyframes dot-pulse {0%,55%,100% {opacity:.4} 25% {transform:translateY(-4px);opacity:1}}
+.stage.album-board {
+  background:radial-gradient(#9f6047 1px,transparent 1px) 0 0/7px 7px,#c89161;
+  border:9px ridge #884b37;display:grid;place-items:center;
+}
+.album-board img {position:absolute;width:91%;height:90%;object-fit:contain;filter:drop-shadow(3px 4px 2px #55332277)}
+.album-print {width:100%;height:auto;border-radius:8px}

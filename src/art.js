@@ -2,6 +2,11 @@ const icons = ['あお','いえ','かお','こえ','すし','せかい','ちか�
 
 const clockFace = hour => '<circle cx="12" cy="12" r="10" fill="#ffffdd"/><path fill="none" stroke-width="2" d="M12 4v8l'+(hour===5?'3 5':'0 6')+'"/>';
 const symbols = new Map([
+  ['みせます','<path fill="#fff3cd" d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="5" fill="#6db7cd"/><circle cx="12" cy="12" r="2"/>'],
+  ['みせません','<path fill="#fff3cd" d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="5" fill="#6db7cd"/><path stroke-width="3" stroke="#cf3457" d="M3 3l18 18"/>'],
+  ['よみません','<path fill="#c6a9ed" d="M4 3h16v18H4Z"/><path d="M8 3v18"/><path stroke-width="3" stroke="#cf3457" d="M2 2l20 20"/>'],
+  ['ありません','<path fill="#fff4dd" stroke-dasharray="2 2" d="M2 5h20v15H2z"/><path stroke-width="3" stroke="#cf3457" d="M6 12h12"/>'],
+  ['もしもし','<path fill="#ff95ac" d="M6 4h12v18H6zM8 1h2v3H8z"/><path fill="#beecdb" d="M8 7h8v6H8z"/><path d="M8 16h8m-8 3h8M20 6q3 3 0 6"/>'],
   ['はこ','<path fill="#ffc874" d="M2 7l10-5 10 5v11l-10 5-10-5Z"/><path fill="none" d="M2 7l10 5 10-5M12 12v11M7 5l10 5v5"/>'],
   ['ひも','<path fill="none" stroke="#246ed3" stroke-width="3" d="M3 21C0 6 22 17 20 7S2 6 9 10s10 4 11 11"/>'],
   ['まめ','<path fill="#8bd265" d="M2 20Q5 6 21 3Q19 22 2 20Z"/><g fill="#eaff92"><circle cx="7" cy="16" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="17" cy="8" r="2"/></g>'],

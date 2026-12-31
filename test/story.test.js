@@ -128,9 +128,9 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 15);
-  assert.equal(progress.xp,3800);
-  assert.equal(progress.yen,2145);
-  assert.equal(decks(progress).words.length, 123);
+  assert.equal(progress.xp,3900);
+  assert.equal(progress.yen,2195);
+  assert.equal(decks(progress).words.length, 128);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -603,7 +603,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125,137,156,170]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125,137,156,170,184]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -1960,7 +1960,7 @@ test('18 сентября · Нао, выбор у скамейки и глаг�
     chapter(app,saved,()=>{},()=>{});
     app.click();
     const done=loadProgress();
-    assert.equal(activeChapter(done),-1);
+    assert.equal(activeChapter(done),29);
     assert.match(keyMemory(done),pick?/тихо ждали/:/пошуршала/);
     review(app,done)('blueKey');
     assert.match(app.innerHTML,/Карточка 1 из 5/);
@@ -1970,6 +1970,77 @@ test('18 сентября · Нао, выбор у скамейки и глаг�
       app.click('build','check');
       assert.ok(app.innerHTML.includes(p.success));
       assert.doesNotMatch(app.innerHTML,/что нравится\?|undefined/);
+      app.click();
+    }
+    assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);
+  }
+});
+
+test('2–3 октября · сообщение, утро у окна и два варианта выставочного стенда',async()=>{
+  const {albumMemory}=await import('../src/album.js');
+  const {mistake}=await import('../src/grammar.js');
+  const {pages}=chapters[29];
+  const times=pages.map(p=>p.day+' '+p.time.split(' · ')[1]);
+  assert.deepEqual(times,[...times].sort());
+  assert.deepEqual([...new Set(pages.map(p=>p.day))],[184,185]);
+  for(const [id,bad] of [['albumPrivate','しゃしん を みせます'],['albumEmpty','しゃしん を ありません'],['albumBook','ほん を よみます']]){
+    const p=pages.find(page=>page.rule===id);
+    assert.ok(mistake(p,bad.split(' ')));
+    assert.equal(mistake(p,p.answersInOrder[0].split(' ')),'');
+  }
+  for(const ask of [0,1])for(const objects of [0,1]){
+    const old=previewProgress(29);
+    delete old.albumPage;
+    const player=storage(old),app=screen();
+    assert.equal(player.albumPage,0);
+    const i=pages.findIndex(p=>p.albumChoice==='askMio');
+    player.albumPage=i;
+    chapter(app,player,()=>{},()=>{});
+    app.click('pick',1-ask);
+    app.click('back');
+    app.click('pick',ask);
+    app.click('pause');
+    const saved=loadProgress();
+    chapter(app,saved,()=>{},()=>{});
+    assert.ok(app.innerHTML.includes(pages[i].choice[ask]));
+    app.click('pause');
+    saved.albumPage=pages.findIndex(p=>p.day===185)-1;
+    chapter(app,saved,()=>{},()=>{});
+    assert.equal(storyDay(saved),184);
+    app.click();
+    assert.equal(storyDay(saved),185);
+    app.click('back');
+    assert.equal(storyDay(saved),184);
+    app.click('pause');
+    saved.albumPage=pages.findIndex(p=>p.albumChoice==='showObjects');
+    chapter(app,saved,()=>{},()=>{});
+    app.click('pick',1-objects);
+    app.click('back');
+    app.click('pick',objects);
+    const file=objects?'belongings.webp':'silhouettes.webp';
+    assert.ok(app.innerHTML.includes(file));
+    app.click();
+    app.click('pause');
+    const next=loadProgress();
+    chapter(app,next,()=>{},()=>{});
+    assert.ok(app.innerHTML.includes('album-board'));
+    assert.ok(app.innerHTML.includes(file));
+    assert.ok(app.innerHTML.includes(pages.at(-1).text));
+    app.click();
+    const done=loadProgress();
+    assert.equal(activeChapter(done),-1);
+    assert.equal(storyDay(done),185);
+    assert.equal(done.askMio,Boolean(ask));
+    assert.equal(done.showObjects,Boolean(objects));
+    assert.ok(albumMemory(done).includes(file));
+    review(app,done)('album');
+    assert.match(app.innerHTML,/Карточка 1 из 5/);
+    chapter(app,done,()=>{},()=>{},false,'album');
+    for(const p of pages.filter(p=>p.rule)){
+      for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+      app.click('build','check');
+      assert.ok(app.innerHTML.includes(p.success));
+      assert.doesNotMatch(app.innerHTML,/undefined|связывает это слово с しゃしん/);
       app.click();
     }
     assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);

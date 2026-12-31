@@ -1,4 +1,5 @@
 import { playClip, stopClip, examples, clipButton } from './voice.js';
+import { album, albumScene } from './album.js';
 import { blueKey } from './blueKey.js';
 import { reflection as windowPages } from './reflection.js';
 import { matsuriPages } from './matsuri.js';
@@ -177,6 +178,7 @@ chapters.push({title:'Домашнее задание у моря',key:'shorePag
 chapters.push({title:'Последний кадр лета',key:'matsuriPage',quest:'matsuri',topic:'Маленькая っ · Ритм',pages:matsuriPages({}),personalize:matsuriPages});
 chapters.push({title:'То, чего нет в кадре',key:'windowPage',quest:'window',topic:'Долгие гласные · きょう и がっこう',pages:windowPages});
 chapters.push({title:'Ключ на синем шнурке',key:'blueKeyPage',quest:'blueKey',topic:'Кто и что есть · います и あります',pages:blueKey});
+chapters.push({title:'Страница, которую нельзя показывать',key:'albumPage',quest:'album',topic:'Вежливое отрицание · ません',pages:album});
 const counting = [['いち','ити'],['に','ни'],['さん','сан'],['よん','ён'],['ご','го'],['ろく','року'],['なな','нана'],['はち','хати'],['きゅう','кюу'],['じゅう','дзюу']];
 function numberCards(pair) {
   const offset=(pair-1)*2;
@@ -293,7 +295,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   let taps = 0;
   let solved = false;
   function show() {
-    const base = questions[index - start];
+    const currentPage = questions[index - start];
+    const base = quest==='album' ? albumScene(currentPage,progress) : currentPage;
     const keepCaptions = base.recording &&
       app.querySelector('.bus-play details[open]')?.dataset?.clip === base.recording;
     const p = base.variant && progress[base.variant] ? {...base,text:base.other} : base.confession && progress.toldAya ? {...base,text:base.confession} : base.detour && progress.walkWithMio ? {...base,...base.detour} : base.shared && progress.sharedPage ? {...base,...base.shared} : base.pudding && progress.pudding ? {...base,...base.pudding} : base.rest && progress.mathBreak ? {...base,...base.rest} : base.helped && progress.helpedHaru ? {...base,text:base.helped} : base;
@@ -401,6 +404,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${busProps(p,!!feedback && !solved)}
           ${p.recording ? `<div class="bus-play"><button class="listen" data-listen="${p.recording}">▶ Слушать · ${p.speaker || 'Норико'}</button><details data-clip="${p.recording}" ${keepCaptions?'open':''}><summary>Субтитры</summary><span lang="ja">${p.recording}</span></details></div>` : ''}
           ${p.sequence ? sequenceButtons(p.sequence,progress.picnicStep) : ''}
+          ${p.stem ? `<div class="verb-ending" lang="ja">${p.stem}<b>${solved?p.match[p.correct]:'…'}</b></div>` : ''}
+          ${p.draftDots ? '<div class="draft-dots" aria-hidden="true"><i></i><i></i><i></i></div>' : ''}
           ${p.keyRack ? '<div class="key-rack" aria-hidden="true">'+['#cb3847','#2d6bcc','#369562'].map(color=>`<span style="--cord:${color}">${picture('かぎ')}</span>`).join('')+'</div>' : ''}
           ${p.omelet ? '<div class="picnic-egg" role="img" aria-label="Два ломтика омлета"></div>' : ''}
           ${p.routeTest ? '<div class="picnic-route">Галерея ─ '+(p.scene==='library'?'☂':'?')+' · · · Библиотека</div>' : ''}
@@ -670,6 +675,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       progress.may.bun=Number(button.dataset.pick);
       section[index-start+1]=maySection(progress)[index-start+1];
     }
+    else if (p.albumChoice) progress[p.albumChoice]=button.dataset.pick==='1';
     else if (p.catChoice) progress.waitedForCat=button.dataset.pick==='1';
     else if (p.benchChoice) progress.sandalsOff=button.dataset.pick==='1';
     else if (p.shoreChoice) progress[p.shoreChoice] = Number(button.dataset.pick) === (p.shoreChoice==='shopFirst' ? 0 : 1);
@@ -691,7 +697,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     index++;
     progress[key] = index - start;
     progress.furthest = Math.max(progress.furthest, index);
-    feedback = p.choice && !p.catChoice && !p.benchChoice && !p.shoreChoice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice && !p.shareChoice && !p.puddingChoice && !p.duckChoice && !p.helpChoice && !p.wordGame && !p.ayaChoice ? reply : '';
+    feedback = p.choice && !p.albumChoice && !p.catChoice && !p.benchChoice && !p.shoreChoice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice && !p.shareChoice && !p.puddingChoice && !p.duckChoice && !p.helpChoice && !p.wordGame && !p.ayaChoice ? reply : '';
     if (script[index].scene === 'park' && finishQuest(progress, 'park')) feedback = 'На карте открыт парк.';
     solved = false;
     persist();
