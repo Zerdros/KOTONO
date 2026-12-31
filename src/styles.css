@@ -1751,3 +1751,16 @@ button.voicing {background:#ffe5a0;color:#482948;box-shadow:0 0 0 3px #f29153}
 }
 .album-board img {position:absolute;width:91%;height:90%;object-fit:contain;filter:drop-shadow(3px 4px 2px #55332277)}
 .album-print {width:100%;height:auto;border-radius:8px}
+
+.cover-30 {background:url(../assets/fairHall.webp) 70% center / cover}
+.scene.fairHall .stage {background-position:78% center !important}
+.scene.fair-gold .stage {filter:sepia(.26) brightness(.89)}
+.scene.fair-blue .stage {filter:brightness(.7) saturate(.78)}
+.fair-map,.tram-note {width:100%;display:block;max-height:210px;margin:6px auto}
+.tram-note {width:min(90%,310px);background:#fffcea;border-radius:4px;box-shadow:2px 3px #71445533;transform:rotate(-2deg)}
+.fair-sheet {transform:translate(-23px,-21px)}
+.aligned .fair-sheet {transform:none}
+@media (prefers-reduced-motion:no-preference) {
+  .aligned .fair-sheet {animation:fit-map .6s ease-out}
+  @keyframes fit-map {from {transform:translate(-23px,-21px)} to {transform:none}}
+}

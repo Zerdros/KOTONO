@@ -128,9 +128,9 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 15);
-  assert.equal(progress.xp,3900);
-  assert.equal(progress.yen,2195);
-  assert.equal(decks(progress).words.length, 128);
+  assert.equal(progress.xp,4000);
+  assert.equal(progress.yen,2245);
+  assert.equal(decks(progress).words.length, 133);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -603,7 +603,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125,137,156,170,184]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125,137,156,170,184,199]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -2028,8 +2028,8 @@ test('2–3 октября · сообщение, утро у окна и два
     assert.ok(app.innerHTML.includes(pages.at(-1).text));
     app.click();
     const done=loadProgress();
-    assert.equal(activeChapter(done),-1);
-    assert.equal(storyDay(done),185);
+    assert.equal(activeChapter(done),30);
+    assert.equal(storyDay(done),199);
     assert.equal(done.askMio,Boolean(ask));
     assert.equal(done.showObjects,Boolean(objects));
     assert.ok(albumMemory(done).includes(file));
@@ -2041,6 +2041,67 @@ test('2–3 октября · сообщение, утро у окна и два
       app.click('build','check');
       assert.ok(app.innerHTML.includes(p.success));
       assert.doesNotMatch(app.innerHTML,/undefined|связывает это слово с しゃしん/);
+      app.click();
+    }
+    assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);
+  }
+});
+
+test('17 октября · эфиры Акари, оба разворота, калька и повторение без новой награды',async()=>{
+  const {announcements,fairMemory}=await import('../src/onAir.js');
+  const {pages}=chapters[30];
+  const times=pages.map(p=>p.time.split(' · ')[1]);
+  assert.deepEqual(times,[...times].sort());
+  assert.equal(announcements.length,2);
+  assert.deepEqual(pages.filter(p=>p.recording).map(p=>p.recording),announcements.flatMap(line=>[line,line]));
+  assert.match(announcements[0],/さんじに、きょうしつで.*ねこのえ/);
+  assert.match(announcements[1],/しゃしんをみせません。よじに、こうどうで/);
+  for(const line of announcements)assert.ok(fairMemory.includes('data-listen="'+line+'"'));
+  for(const showObjects of [false,true]){
+    const old={...previewProgress(30),showObjects};
+    delete old.airPage;
+    const player=storage(old),app=screen();
+    assert.equal(player.airPage,0);
+    assert.equal(storyDay(player),199);
+    player.airPage=pages.findIndex(p=>p.festivalSpread);
+    chapter(app,player,()=>{},()=>{});
+    assert.ok(app.innerHTML.includes(showObjects?'belongings.webp':'silhouettes.webp'));
+    app.click('pause');
+    for(const [i,p] of pages.entries()){
+      if(!p.recording && !p.tracing)continue;
+      player.airPage=i;
+      chapter(app,player,()=>{},()=>{});
+      if(p.recording){
+        assert.ok(app.innerHTML.includes('data-clip="'+p.recording+'"'));
+        assert.match(app.innerHTML,/Слушать · Акари/);
+      }
+      app.click('pick',(p.correct+1)%p.match.length);
+      assert.ok(app.innerHTML.includes(p.hint));
+      app.click('pick',p.correct);
+      assert.ok(app.innerHTML.includes(p.success));
+      if(p.tracing)assert.match(app.innerHTML,/fair-map aligned/);
+      app.click();
+      app.click('back');
+      app.click('pause');
+      assert.equal(loadProgress().airPage,i);
+    }
+    player.airPage=pages.length-1;
+    chapter(app,player,()=>{},()=>{});
+    app.click();
+    const done=loadProgress();
+    assert.equal(activeChapter(done),-1);
+    assert.equal(done.showObjects,showObjects);
+    review(app,done)('onAir');
+    assert.match(app.innerHTML,/Карточка 1 из 5/);
+    chapter(app,done,()=>{},()=>{},false,'onAir');
+    for(const p of pages.filter(p=>p.rule)){
+      for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+      app.click('build','check');
+      assert.ok(app.innerHTML.includes(p.success));
+      assert.doesNotMatch(app.innerHTML,/undefined/);
+      if(p.rule==='airTime')assert.match(app.innerHTML,/во сколько/);
+      if(p.rule==='airRoom')assert.match(app.innerHTML,/куда направляемся/);
+      if(p.rule==='airMap')assert.match(app.innerHTML,/где проходит показ/);
       app.click();
     }
     assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);

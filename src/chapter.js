@@ -1,4 +1,5 @@
 import { playClip, stopClip, examples, clipButton } from './voice.js';
+import { onAir, fairScene, fairMap, tramNote } from './onAir.js';
 import { album, albumScene } from './album.js';
 import { blueKey } from './blueKey.js';
 import { reflection as windowPages } from './reflection.js';
@@ -179,6 +180,7 @@ chapters.push({title:'Последний кадр лета',key:'matsuriPage',qu
 chapters.push({title:'То, чего нет в кадре',key:'windowPage',quest:'window',topic:'Долгие гласные · きょう и がっこう',pages:windowPages});
 chapters.push({title:'Ключ на синем шнурке',key:'blueKeyPage',quest:'blueKey',topic:'Кто и что есть · います и あります',pages:blueKey});
 chapters.push({title:'Страница, которую нельзя показывать',key:'albumPage',quest:'album',topic:'Вежливое отрицание · ません',pages:album});
+chapters.push({title:'Пять минут тишины',key:'airPage',quest:'onAir',topic:'На слух · Время и место',pages:onAir});
 const counting = [['いち','ити'],['に','ни'],['さん','сан'],['よん','ён'],['ご','го'],['ろく','року'],['なな','нана'],['はち','хати'],['きゅう','кюу'],['じゅう','дзюу']];
 function numberCards(pair) {
   const offset=(pair-1)*2;
@@ -296,7 +298,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   let solved = false;
   function show() {
     const currentPage = questions[index - start];
-    const base = quest==='album' ? albumScene(currentPage,progress) : currentPage;
+    const base = quest==='album' ? albumScene(currentPage,progress) :
+      quest==='onAir' ? fairScene(currentPage,progress) : currentPage;
     const keepCaptions = base.recording &&
       app.querySelector('.bus-play details[open]')?.dataset?.clip === base.recording;
     const p = base.variant && progress[base.variant] ? {...base,text:base.other} : base.confession && progress.toldAya ? {...base,text:base.confession} : base.detour && progress.walkWithMio ? {...base,...base.detour} : base.shared && progress.sharedPage ? {...base,...base.shared} : base.pudding && progress.pudding ? {...base,...base.pudding} : base.rest && progress.mathBreak ? {...base,...base.rest} : base.helped && progress.helpedHaru ? {...base,text:base.helped} : base;
@@ -404,6 +407,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${busProps(p,!!feedback && !solved)}
           ${p.recording ? `<div class="bus-play"><button class="listen" data-listen="${p.recording}">▶ Слушать · ${p.speaker || 'Норико'}</button><details data-clip="${p.recording}" ${keepCaptions?'open':''}><summary>Субтитры</summary><span lang="ja">${p.recording}</span></details></div>` : ''}
           ${p.sequence ? sequenceButtons(p.sequence,progress.picnicStep) : ''}
+          ${p.tracing ? fairMap(solved) : ''}
+          ${p.tramNote ? tramNote : ''}
           ${p.stem ? `<div class="verb-ending" lang="ja">${p.stem}<b>${solved?p.match[p.correct]:'…'}</b></div>` : ''}
           ${p.draftDots ? '<div class="draft-dots" aria-hidden="true"><i></i><i></i><i></i></div>' : ''}
           ${p.keyRack ? '<div class="key-rack" aria-hidden="true">'+['#cb3847','#2d6bcc','#369562'].map(color=>`<span style="--cord:${color}">${picture('かぎ')}</span>`).join('')+'</div>' : ''}
