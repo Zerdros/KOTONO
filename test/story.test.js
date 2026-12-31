@@ -128,9 +128,9 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 15);
-  assert.equal(progress.xp,3700);
-  assert.equal(progress.yen,2095);
-  assert.equal(decks(progress).words.length, 118);
+  assert.equal(progress.xp,3800);
+  assert.equal(progress.yen,2145);
+  assert.equal(decks(progress).words.length, 123);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -603,7 +603,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125,137,156]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125,137,156,170]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -1894,7 +1894,7 @@ test('4 сентября · воспоминание, долгие гласны�
     chapter(app,saved,()=>{},()=>{});
     app.click();
     const done=loadProgress();
-    assert.equal(activeChapter(done),-1);
+    assert.equal(activeChapter(done),28);
     assert.equal(done.grammar.windowSketch.phrase,'はなび の え');
     review(app,done)('window');
     assert.match(app.innerHTML,/Карточка 1 из 5/);
@@ -1903,6 +1903,73 @@ test('4 сентября · воспоминание, долгие гласны�
       for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
       app.click('build','check');
       assert.ok(app.innerHTML.includes(p.success));
+      app.click();
+    }
+    assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);
+  }
+});
+
+test('18 сентября · Нао, выбор у скамейки и глаголы для вещей, растений и животных',async()=>{
+  const {keyMemory}=await import('../src/blueKey.js');
+  const {mistake}=await import('../src/grammar.js');
+  const {pages}=chapters[28];
+  const times=pages.map(p=>p.time.split(' · ')[1]);
+  assert.deepEqual(times,[...times].sort());
+  assert.deepEqual(pages.filter(p=>p.recording).map(p=>p.recording),
+    ['そうたくんはいますか？','かぎがあります。','ねこがいます。']);
+  for(const p of pages.filter(p=>p.rule)){
+    const tokens=p.answersInOrder[0].split(' ');
+    assert.equal(mistake(p,tokens),'');
+    const bad=tokens.map(t=>t==='あります'?'います':t==='います'?'あります':t);
+    assert.ok(mistake(p,bad));
+  }
+  for(const pick of [0,1]){
+    const old=previewProgress(28);
+    delete old.blueKeyPage;
+    const player=storage(old),app=screen();
+    assert.equal(player.blueKeyPage,0);
+    assert.equal(storyDay(player),170);
+    for(const [i,p] of pages.entries()){
+      if(!p.recording)continue;
+      player.blueKeyPage=i;
+      chapter(app,player,()=>{},()=>{});
+      assert.ok(app.innerHTML.includes(p.speaker));
+      assert.ok(app.innerHTML.includes('data-clip="'+p.recording+'"'));
+      assert.ok(!app.innerHTML.includes('Норико'));
+      app.click('pick',1-p.correct);
+      assert.ok(app.innerHTML.includes(p.hint));
+      app.click('pick',p.correct);
+      assert.ok(app.innerHTML.includes(p.success));
+      app.click('pause');
+    }
+    const i=pages.findIndex(p=>p.catChoice);
+    player.blueKeyPage=i;
+    chapter(app,player,()=>{},()=>{});
+    app.click('pick',1-pick);
+    app.click('back');
+    app.click('pick',pick);
+    app.click('pause');
+    const saved=loadProgress();
+    assert.equal(saved.waitedForCat,Boolean(pick));
+    chapter(app,saved,()=>{},()=>{});
+    assert.ok(app.innerHTML.includes(pick?pages[i+1].other:pages[i+1].text));
+    app.click();
+    assert.ok(app.innerHTML.includes('lap.webp'));
+    app.click('pause');
+    saved.blueKeyPage=pages.length-1;
+    chapter(app,saved,()=>{},()=>{});
+    app.click();
+    const done=loadProgress();
+    assert.equal(activeChapter(done),-1);
+    assert.match(keyMemory(done),pick?/тихо ждали/:/пошуршала/);
+    review(app,done)('blueKey');
+    assert.match(app.innerHTML,/Карточка 1 из 5/);
+    chapter(app,done,()=>{},()=>{},false,'blueKey');
+    for(const p of pages.filter(p=>p.rule)){
+      for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+      app.click('build','check');
+      assert.ok(app.innerHTML.includes(p.success));
+      assert.doesNotMatch(app.innerHTML,/что нравится\?|undefined/);
       app.click();
     }
     assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);

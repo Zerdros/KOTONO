@@ -1725,3 +1725,11 @@ button.voicing {background:#ffe5a0;color:#482948;box-shadow:0 0 0 3px #f29153}
 .mora-puzzle strong {width:100%;text-align:center;font-size:1.55rem}
 .mora-puzzle .secondary {width:auto;min-width:44px;min-height:44px}
 .mora-puzzle [lang="ja"].secondary {font-size:1.25rem}
+
+.cover-28 {background:url(../assets/beans.webp) center 70% / cover}
+.scene.beans .stage {background-position:center 83% !important}
+.scene.lap .stage {background-position:center 49% !important}
+.key-rack {display:flex;justify-content:center;gap:26px;padding:5px 0}
+.key-rack > span {display:grid;justify-items:center}
+.key-rack > span::before {content:"";width:15px;height:24px;border:5px solid var(--cord);border-radius:50%;margin-bottom:-7px;transform:rotate(12deg)}
+.key-rack svg {width:40px;height:40px}

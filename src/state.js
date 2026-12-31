@@ -3,14 +3,14 @@ import { favorites } from './firstDay.js';
 import { practiceSets } from './grammar.js';
 import { restoreMemory } from './memory.js';
 const saveKey = 'kotono-town:v1';
-const defaults = () => ({ story: "home", page: 0, walkPage: 0, umbrellaPage: 0, eveningPage: 0, groceryPage: 0, examPage: 0, libraryPage: 0, sentencePage: 0, pondPage: 0, bridgePage: 0, firstDayPage: 0, speechPage: 0, questionsPage: 0, rainPage: 0, tramPage: 0, bookPage: 0, mayPage: 0, lunchPage: 0, printsPage: 0, coversPage: 0, milkPage: 0, parcelPage: 0, picnicPage: 0, tanabataPage: 0, busPage: 0, shorePage: 0, matsuriPage: 0, windowPage: 0, picnicStep: 0, roofStep: 0, reflections: [], grammar: {}, memory: {}, furthest: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], owned: [], displayed: [] });
+const defaults = () => ({ story: "home", page: 0, walkPage: 0, umbrellaPage: 0, eveningPage: 0, groceryPage: 0, examPage: 0, libraryPage: 0, sentencePage: 0, pondPage: 0, bridgePage: 0, firstDayPage: 0, speechPage: 0, questionsPage: 0, rainPage: 0, tramPage: 0, bookPage: 0, mayPage: 0, lunchPage: 0, printsPage: 0, coversPage: 0, milkPage: 0, parcelPage: 0, picnicPage: 0, tanabataPage: 0, busPage: 0, shorePage: 0, matsuriPage: 0, windowPage: 0, blueKeyPage: 0, picnicStep: 0, roofStep: 0, reflections: [], grammar: {}, memory: {}, furthest: 0, storyDone: false, xp: 0, yen: 120, completed: [], quests: [], owned: [], displayed: [] });
 
 export function loadProgress(storage) {
   const initial = defaults();
   try {
     const saved = JSON.parse((storage ?? globalThis.localStorage).getItem(saveKey) || 'null');
     if (!saved || typeof saved !== 'object') return initial;
-    for (const key of ['xp', 'yen', 'page', 'walkPage', 'umbrellaPage', 'eveningPage', 'groceryPage', 'libraryPage', 'sentencePage', 'pondPage', 'bridgePage', 'firstDayPage', 'speechPage', 'questionsPage', 'rainPage', 'tramPage', 'bookPage', 'lunchPage', 'printsPage', 'coversPage', 'milkPage', 'parcelPage', 'picnicPage', 'tanabataPage', 'busPage', 'shorePage', 'matsuriPage', 'windowPage', 'furthest']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
+    for (const key of ['xp', 'yen', 'page', 'walkPage', 'umbrellaPage', 'eveningPage', 'groceryPage', 'libraryPage', 'sentencePage', 'pondPage', 'bridgePage', 'firstDayPage', 'speechPage', 'questionsPage', 'rainPage', 'tramPage', 'bookPage', 'lunchPage', 'printsPage', 'coversPage', 'milkPage', 'parcelPage', 'picnicPage', 'tanabataPage', 'busPage', 'shorePage', 'matsuriPage', 'windowPage', 'blueKeyPage', 'furthest']) if (Number.isSafeInteger(saved[key]) && saved[key] >= 0) initial[key] = saved[key];
     for (const key of ['completed', 'quests', 'owned', 'displayed']) if (Array.isArray(saved[key])) initial[key] = [...new Set([...initial[key], ...saved[key].filter(value => typeof value === 'string')])];
     if (saved.story === 'home') {
       initial.storyDone = saved.storyDone === true;
@@ -41,7 +41,7 @@ export function loadProgress(storage) {
       initial.picture = saved.picture;
       if (Number.isInteger(saved.roofStep) && saved.roofStep>=0 && saved.roofStep<=4) initial.roofStep=saved.roofStep;
       if (Number.isInteger(saved.picnicStep) && saved.picnicStep>=0 && saved.picnicStep<=4) initial.picnicStep=saved.picnicStep;
-      for (const k of ['shopFirst','drawHome','pillow','sandalsOff']) if(typeof saved[k]==='boolean') initial[k]=saved[k];
+      for (const k of ['shopFirst','drawHome','pillow','sandalsOff','waitedForCat']) if(typeof saved[k]==='boolean') initial[k]=saved[k];
       if (typeof saved.toldAya==='boolean') initial.toldAya=saved.toldAya;
       if (typeof saved.helpedHaru==='boolean') initial.helpedHaru=saved.helpedHaru;
       if (typeof saved.mathBreak === 'boolean') initial.mathBreak = saved.mathBreak;
