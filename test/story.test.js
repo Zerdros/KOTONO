@@ -128,9 +128,9 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 15);
-  assert.equal(progress.xp,4100);
-  assert.equal(progress.yen,2295);
-  assert.equal(decks(progress).words.length, 141);
+  assert.equal(progress.xp,4200);
+  assert.equal(progress.yen,2345);
+  assert.equal(decks(progress).words.length, 148);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -603,7 +603,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125,137,156,170,184,199,225]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125,137,156,170,184,199,225,253]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -2149,7 +2149,7 @@ test('12 ноября · два ракурса, вчера и завтра, ра
     chapter(app,player,()=>{},()=>{});
     app.click();
     const done=loadProgress();
-    assert.equal(activeChapter(done),-1);
+    assert.equal(activeChapter(done),32);
     assert.equal(done.mentionShop,mentionShop);
     assert.equal(done.quayFirst,quayFirst);
     assert.match(arrivalMemory(done),quayFirst?/маяку/:/Дочитала мангу/);
@@ -2197,5 +2197,71 @@ test('Встреча после дежурства и обещание Акар�
     chapter(app,home,()=>{},()=>{});
     assert.match(app.innerHTML,pick?/только до середины/:/до последней страницы/);
     app.click('pause');
+  }
+});
+
+test('10 декабря · приглашение Ае, обе версии календаря, зимний дневник и повторение',async()=>{
+  const {bindingMemory}=await import('../src/binding.js');
+  const {mistake,grammarNotes}=await import('../src/grammar.js');
+  const {stage}=await import('../src/actors.js');
+  const {picture}=await import('../src/art.js');
+  const {pages}=chapters[32];
+  const times=pages.map(p=>p.time.split(' · ')[1]);
+  assert.deepEqual(times,[...times].sort());
+  assert.ok(pages.every(p=>p.day===253 && p.time.startsWith('10 декабря')));
+  assert.match(stage(pages[0]),/data-season-look="winter" data-street="true"/);
+  assert.match(stage(pages.find(p=>p.scene==='kitchen')),/data-street="false"/);
+  assert.equal(pages.filter(p=>p.word).length,7);
+  for(const p of pages.filter(p=>p.word))assert.ok(picture(p.word));
+  const drills=pages.filter(p=>p.rule);
+  assert.equal(drills.length,6);
+  assert.deepEqual(pages.filter(p=>p.recording).map(p=>p.correct),[1,0,0]);
+  for(const p of drills)assert.equal(mistake(p,[]),p.hint);
+  for(const pick of [0,1]){
+    const app=screen();
+    const old={...previewProgress(32),toldAya:Boolean(pick)};
+    delete old.bindingPage;
+    const player=storage(old);
+    assert.equal(activeChapter(player),32);
+    assert.equal(player.bindingPage,0);
+    assert.equal(storyDay(player),253);
+    player.bindingPage=pages.findIndex(p=>p.storyChoice==='laceBoot');
+    chapter(app,player,()=>{},()=>{});
+    app.click('pick',1-pick);
+    app.click('back');
+    app.click('pick',pick);
+    app.click('pause');
+    const saved=loadProgress();
+    assert.equal(saved.laceBoot,Boolean(pick));
+    chapter(app,saved,()=>{},()=>{});
+    assert.match(app.innerHTML,pick?/с бантом/:/со следами на снегу/);
+    app.click('pause');
+    saved.bindingPage=pages.findIndex(p=>p.folded);
+    chapter(app,saved,()=>{},()=>{});
+    assert.match(app.innerHTML,/paper-star/);
+    app.click();
+    assert.match(app.innerHTML,/первым позвал меня/);
+    app.click();
+    assert.match(app.innerHTML,pick?/боюсь услышать отказ/:/вырезать, принести/);
+    app.click('pause');
+    saved.bindingPage=pages.length-1;
+    chapter(app,saved,()=>{},()=>{});
+    app.click();
+    const done=loadProgress();
+    assert.equal(activeChapter(done),-1);
+    assert.match(bindingMemory(done),/23 декабря/);
+    review(app,done)('binding');
+    assert.match(app.innerHTML,/Карточка 1 из 7/);
+    chapter(app,done,()=>{},()=>{},false,'binding');
+    for(const p of drills){
+      assert.doesNotMatch(app.innerHTML,/undefined/);
+      for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+      app.click('build','check');
+      assert.ok(app.innerHTML.includes(p.success));
+      assert.doesNotMatch(app.innerHTML,/undefined/);
+      app.click();
+    }
+    assert.doesNotMatch(grammarNotes(done),/undefined/);
+    assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);
   }
 });

@@ -1,4 +1,5 @@
 import { playClip, stopClip, examples, clipButton } from './voice.js';
+import { binding, boundBook, wishStrip, calendarBoots } from './binding.js';
 import { arrival, arrivalScene, routeSlip } from './arrival.js';
 import { onAir, fairScene, fairMap, tramNote } from './onAir.js';
 import { album, albumScene } from './album.js';
@@ -183,6 +184,7 @@ chapters.push({title:'Ключ на синем шнурке',key:'blueKeyPage',q
 chapters.push({title:'У меня уже есть планы',key:'albumPage',quest:'album',topic:'Вежливое отрицание · ません',pages:album});
 chapters.push({title:'Пять минут тишины',key:'airPage',quest:'onAir',topic:'На слух · Время и место',pages:onAir});
 chapters.push({title:'Одну остановку пешком',key:'arrivalPage',quest:'arrival',topic:'Вчера и завтра · ました',pages:arrival});
+chapters.push({title:'Бумага для одного экземпляра',key:'bindingPage',quest:'binding',topic:'Просьба и приглашение · をください и ませんか',pages:binding});
 const counting = [['いち','ити'],['に','ни'],['さん','сан'],['よん','ён'],['ご','го'],['ろく','року'],['なな','нана'],['はち','хати'],['きゅう','кюу'],['じゅう','дзюу']];
 function numberCards(pair) {
   const offset=(pair-1)*2;
@@ -412,6 +414,9 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.sequence ? sequenceButtons(p.sequence,progress.picnicStep) : ''}
           ${p.routeLog ? routeSlip(solved) : ''}
           ${p.tracing ? fairMap(solved) : ''}
+          ${p.boots ? calendarBoots(progress.laceBoot) : ''}
+          ${p.wishStrip ? wishStrip : ''}
+          ${p.boundBook ? boundBook : ''}
           ${p.tramNote ? tramNote : ''}
           ${p.stem ? `<div class="verb-ending" lang="ja">${p.stem}<b>${solved?p.match[p.correct]:'…'}</b></div>` : ''}
           ${p.draftDots ? '<div class="draft-dots" aria-hidden="true"><i></i><i></i><i></i></div>' : ''}
