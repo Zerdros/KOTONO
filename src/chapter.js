@@ -1,4 +1,5 @@
 import { playClip, stopClip, examples, clipButton } from './voice.js';
+import { arrival, arrivalScene, routeSlip, frameSlot } from './arrival.js';
 import { onAir, fairScene, fairMap, tramNote } from './onAir.js';
 import { album, albumScene } from './album.js';
 import { blueKey } from './blueKey.js';
@@ -181,6 +182,7 @@ chapters.push({title:'То, чего нет в кадре',key:'windowPage',ques
 chapters.push({title:'Ключ на синем шнурке',key:'blueKeyPage',quest:'blueKey',topic:'Кто и что есть · います и あります',pages:blueKey});
 chapters.push({title:'Страница, которую нельзя показывать',key:'albumPage',quest:'album',topic:'Вежливое отрицание · ません',pages:album});
 chapters.push({title:'Пять минут тишины',key:'airPage',quest:'onAir',topic:'На слух · Время и место',pages:onAir});
+chapters.push({title:'Где начало?',key:'arrivalPage',quest:'arrival',topic:'Вчера и завтра · ました',pages:arrival});
 const counting = [['いち','ити'],['に','ни'],['さん','сан'],['よん','ён'],['ご','го'],['ろく','року'],['なな','нана'],['はち','хати'],['きゅう','кюу'],['じゅう','дзюу']];
 function numberCards(pair) {
   const offset=(pair-1)*2;
@@ -299,7 +301,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   function show() {
     const currentPage = questions[index - start];
     const base = quest==='album' ? albumScene(currentPage,progress) :
-      quest==='onAir' ? fairScene(currentPage,progress) : currentPage;
+      quest==='onAir' ? fairScene(currentPage,progress) :
+      quest==='arrival' ? arrivalScene(currentPage,progress) : currentPage;
     const keepCaptions = base.recording &&
       app.querySelector('.bus-play details[open]')?.dataset?.clip === base.recording;
     const p = base.variant && progress[base.variant] ? {...base,text:base.other} : base.confession && progress.toldAya ? {...base,text:base.confession} : base.detour && progress.walkWithMio ? {...base,...base.detour} : base.shared && progress.sharedPage ? {...base,...base.shared} : base.pudding && progress.pudding ? {...base,...base.pudding} : base.rest && progress.mathBreak ? {...base,...base.rest} : base.helped && progress.helpedHaru ? {...base,text:base.helped} : base;
@@ -407,6 +410,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${busProps(p,!!feedback && !solved)}
           ${p.recording ? `<div class="bus-play"><button class="listen" data-listen="${p.recording}">▶ Слушать · ${p.speaker || 'Норико'}</button><details data-clip="${p.recording}" ${keepCaptions?'open':''}><summary>Субтитры</summary><span lang="ja">${p.recording}</span></details></div>` : ''}
           ${p.sequence ? sequenceButtons(p.sequence,progress.picnicStep) : ''}
+          ${p.routeLog ? routeSlip(solved) : ''}
+          ${p.frameSlot && solved ? frameSlot : ''}
           ${p.tracing ? fairMap(solved) : ''}
           ${p.tramNote ? tramNote : ''}
           ${p.stem ? `<div class="verb-ending" lang="ja">${p.stem}<b>${solved?p.match[p.correct]:'…'}</b></div>` : ''}
@@ -681,6 +686,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       section[index-start+1]=maySection(progress)[index-start+1];
     }
     else if (p.albumChoice) progress[p.albumChoice]=button.dataset.pick==='1';
+    else if (p.soloChoice) progress.mentionShop=button.dataset.pick==='1';
+    else if (p.bookChoice) progress.quayFirst=button.dataset.pick==='1';
     else if (p.catChoice) progress.waitedForCat=button.dataset.pick==='1';
     else if (p.benchChoice) progress.sandalsOff=button.dataset.pick==='1';
     else if (p.shoreChoice) progress[p.shoreChoice] = Number(button.dataset.pick) === (p.shoreChoice==='shopFirst' ? 0 : 1);
@@ -702,7 +709,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     index++;
     progress[key] = index - start;
     progress.furthest = Math.max(progress.furthest, index);
-    feedback = p.choice && !p.albumChoice && !p.catChoice && !p.benchChoice && !p.shoreChoice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice && !p.shareChoice && !p.puddingChoice && !p.duckChoice && !p.helpChoice && !p.wordGame && !p.ayaChoice ? reply : '';
+    feedback = p.choice && !p.albumChoice && !p.soloChoice && !p.bookChoice && !p.catChoice && !p.benchChoice && !p.shoreChoice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice && !p.shareChoice && !p.puddingChoice && !p.duckChoice && !p.helpChoice && !p.wordGame && !p.ayaChoice ? reply : '';
     if (script[index].scene === 'park' && finishQuest(progress, 'park')) feedback = 'На карте открыт парк.';
     solved = false;
     persist();

@@ -128,9 +128,9 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 15);
-  assert.equal(progress.xp,4000);
-  assert.equal(progress.yen,2245);
-  assert.equal(decks(progress).words.length, 133);
+  assert.equal(progress.xp,4100);
+  assert.equal(progress.yen,2295);
+  assert.equal(decks(progress).words.length, 141);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -603,7 +603,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125,137,156,170,184,199]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125,137,156,170,184,199,225]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -2089,7 +2089,7 @@ test('17 октября · эфиры Акари, оба разворота, к�
     chapter(app,player,()=>{},()=>{});
     app.click();
     const done=loadProgress();
-    assert.equal(activeChapter(done),-1);
+    assert.equal(activeChapter(done),31);
     assert.equal(done.showObjects,showObjects);
     review(app,done)('onAir');
     assert.match(app.innerHTML,/Карточка 1 из 5/);
@@ -2102,6 +2102,67 @@ test('17 октября · эфиры Акари, оба разворота, к�
       if(p.rule==='airTime')assert.match(app.innerHTML,/во сколько/);
       if(p.rule==='airRoom')assert.match(app.innerHTML,/куда направляемся/);
       if(p.rule==='airMap')assert.match(app.innerHTML,/где проходит показ/);
+      app.click();
+    }
+    assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);
+  }
+});
+
+test('12 ноября · два ракурса, вчера и завтра, разговор с Юи и самостоятельная прогулка',async()=>{
+  const {arrivalMemory,arrivalScene}=await import('../src/arrival.js');
+  const {mistake}=await import('../src/grammar.js');
+  const {pages}=chapters[31];
+  for(const [rule,bad] of [['arrivalYesterday','きのう えき に いきます'],['arrivalTomorrow','あした えき に いきました'],['arrivalMap','ちず を みます']]){
+    const p=pages.find(page=>page.rule===rule);
+    assert.ok(mistake(p,bad.split(' ')));
+    assert.equal(mistake(p,p.answersInOrder[0].split(' ')),'');
+  }
+  for(const mentionShop of [false,true])for(const quayFirst of [false,true]){
+    const old=previewProgress(31);
+    delete old.arrivalPage;
+    let player=storage(old);
+    const app=screen();
+    assert.equal(player.arrivalPage,0);
+    assert.equal(storyDay(player),225);
+    const times=pages.map(p=>arrivalScene(p,{quayFirst}).time.split(' · ')[1]);
+    assert.deepEqual(times,[...times].sort());
+    player.arrivalPage=pages.findIndex(p=>p.compareStop);
+    chapter(app,player,()=>{},()=>{});
+    for(const name of ['fromSchool.webp','fromTram.webp'])assert.ok(app.innerHTML.includes(name));
+    app.click('pause');
+    for(const [key,value] of [['soloChoice',mentionShop],['bookChoice',quayFirst]]){
+      const i=pages.findIndex(p=>p[key]);
+      player.arrivalPage=i;
+      chapter(app,player,()=>{},()=>{});
+      app.click('pick',Number(!value));
+      app.click('back');
+      app.click('pick',Number(value));
+      app.click('pause');
+      player=loadProgress();
+      chapter(app,player,()=>{},()=>{});
+      assert.equal(player.arrivalPage,i+1);
+      if(key==='soloChoice')assert.ok(app.innerHTML.includes(value?pages[i+1].other:pages[i+1].text));
+      else assert.ok(app.innerHTML.includes(value?'quay.webp':'oldBooks.webp'));
+      app.click('pause');
+    }
+    player.arrivalPage=pages.length-1;
+    chapter(app,player,()=>{},()=>{});
+    app.click();
+    const done=loadProgress();
+    assert.equal(activeChapter(done),-1);
+    assert.equal(done.mentionShop,mentionShop);
+    assert.equal(done.quayFirst,quayFirst);
+    assert.match(arrivalMemory(done),quayFirst?/маяку/:/второй том/);
+    assert.match(arrivalMemory(done),/みぎ →/);
+    assert.match(arrivalMemory(done),/Место для снимка/);
+    review(app,done)('arrival');
+    assert.match(app.innerHTML,/Карточка 1 из 8/);
+    chapter(app,done,()=>{},()=>{},false,'arrival');
+    for(const p of pages.filter(p=>p.rule)){
+      for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+      app.click('build','check');
+      assert.ok(app.innerHTML.includes(p.success));
+      assert.doesNotMatch(app.innerHTML,/undefined/);
       app.click();
     }
     assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);

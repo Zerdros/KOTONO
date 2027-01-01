@@ -115,18 +115,22 @@ const reactions = {
 
 export function stage(page, solved, feedback, progress) {
   const season = seasonFor(page.day);
-  const street = ['autumngate','shore','stop','arcade','bridge','meeting','hill','return','park','town','schoolgate','tram','covered'].includes(page.scene);
+  const street = ['fromTram','fromSchool','autumngate','shore','stop','arcade','bridge','meeting','hill','return','park','town','schoolgate','tram','covered'].includes(page.scene);
   const look = `data-season-look="${season}" data-street="${street}"`;
   const room = progress && ['home','morning','desk','evening'].includes(page.scene) ? decor(progress,page.atLamp) : '';
   const duo = !page.solo && (page.yui || ['tram','classroom','bridge','meeting','hill','return','grocery','park','library'].includes(page.scene));
   const outdoor = ['stop','arcade'].includes(page.scene) || (page.leg && street) || (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (['hill','arcade'].includes(page.scene) ? 2 : 3) : Number(night);
-  const backdrop = ['exhibit','fairHall','auditorium','noodles','booth','deskmates','draft','yuitwilight','silhouettes','belongings','council','beans','lap','storage','autumngate','snapshot','september','matsuri','plaster','shore','boutique','yui','tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
+  const backdrop = ['fromSchool','fromTram','oldBooks','quay','ride','exhibit','fairHall','auditorium','noodles','booth','deskmates','draft','yuitwilight','silhouettes','belongings','council','beans','lap','storage','autumngate','snapshot','september','matsuri','plaster','shore','boutique','yui','tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
     ? `background:url(./assets/${page.scene}.webp) center / cover`
     : `background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%`;
   if (page.atLamp) return `<div class="stage" ${look} style="${backdrop}">${room}</div>`;
   const foliage = ['arcade','stop'].includes(page.scene) ? '<i class="summer-leaves" aria-hidden="true"></i>' : '';
+  if (page.compareStop) return `<div class="stage stop-comparison">
+    <figure><img src="./assets/fromSchool.webp" alt="Остановка со стороны школы"><figcaption>Со стороны школы</figcaption></figure>
+    <figure><img src="./assets/fromTram.webp" alt="Остановка глазами приезжего"><figcaption>Со стороны трамвая</figcaption></figure>
+  </div>`;
   if (page.onBoard) return `<div class="stage album-board" ${look}><img src="./assets/${page.scene}.webp" alt="Разворот на выставочном стенде"></div>`;
   if (page.comparePrints) return `<div class="stage outside print-pair" style="${backdrop}">
     <img src="./assets/snapshot.webp" alt="Отпечаток Рэна с праздника">

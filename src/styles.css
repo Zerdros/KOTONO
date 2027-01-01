@@ -1764,3 +1764,22 @@ button.voicing {background:#ffe5a0;color:#482948;box-shadow:0 0 0 3px #f29153}
   .aligned .fair-sheet {animation:fit-map .6s ease-out}
   @keyframes fit-map {from {transform:translate(-23px,-21px)} to {transform:none}}
 }
+
+.cover-31 {background:url(../assets/fromSchool.webp) left center / cover}
+.stage.stop-comparison {
+  background:#47334c;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  padding:6px;gap:6px;align-items:center;
+}
+.stop-comparison figure {margin:0;position:relative}
+.stop-comparison img {display:block;width:100%;height:auto}
+.stop-comparison figcaption {text-align:center;font-size:.86rem;color:white;padding:5px 0}
+.scene:is(.fromSchool,.fromTram) .stage:not(.stop-comparison) {
+  background-size:contain !important;
+  background-repeat:no-repeat !important;
+  background-color:#47334c !important;
+}
+.route-slip,.arrival-frame {padding:10px 12px;text-align:center;border-radius:8px;margin:10px 0}
+.route-slip {background:#fff1cf;border-left:5px solid #e29b56;color:#533749}
+.route-slip div {font-size:1.35rem}
+.route-slip span {font-weight:bold;color:#185389}
+.arrival-frame {border:2px dashed #80596b;background:#fff9ed;color:#68445a}
