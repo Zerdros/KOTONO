@@ -1852,7 +1852,7 @@ test('16 августа · три встречи, два решения у ск�
   }
 });
 
-test('4 сентября · воспоминание, долгие гласные и две работы у окна',()=>{
+test('4 сентября · дежурство Юи, долгие гласные и письмо подруге',()=>{
   const {pages}=chapters[27];
   const times=pages.map(p=>p.time.split(' · ')[1]);
   assert.deepEqual(times,[...times].sort());
@@ -1866,7 +1866,7 @@ test('4 сентября · воспоминание, долгие гласны�
     assert.equal(storyDay(player),156);
     player.windowPage=pages.findIndex(p=>p.variant==='sandalsOff');
     chapter(app,player,()=>{},()=>{});
-    assert.ok(app.innerHTML.includes(sandalsOff?'твои сандалии':'протянула ей руку'));
+    assert.ok(app.innerHTML.includes(sandalsOff?'мои сандалии':'протянула Юи руку'));
     app.click('pause');
     player.windowPage=pages.findIndex(p=>p.parts?.length===4);
     chapter(app,player,()=>{},()=>{});
@@ -1879,9 +1879,9 @@ test('4 сентября · воспоминание, долгие гласны�
     app.click('pause');
     const saved=loadProgress();
     assert.equal(pages[saved.windowPage].rule,'windowGo');
-    saved.windowPage=pages.findIndex(p=>p.comparePrints);
+    saved.windowPage=pages.findIndex(p=>p.title==='Вложение');
     chapter(app,saved,()=>{},()=>{});
-    assert.match(app.innerHTML,/print-pair/);
+    assert.match(app.innerHTML,/はなびのえ/);
     app.click('pick',1);
     for(const p of pages.filter(p=>p.label)){
       app.click();
@@ -1976,7 +1976,7 @@ test('18 сентября · Нао, выбор у скамейки и глаг�
   }
 });
 
-test('2–3 октября · сообщение, утро у окна и два варианта выставочного стенда',async()=>{
+test('2–3 октября · сообщение, время для Юи и два варианта выставочного стенда',async()=>{
   const {albumMemory}=await import('../src/album.js');
   const {mistake}=await import('../src/grammar.js');
   const {pages}=chapters[29];
@@ -1993,7 +1993,7 @@ test('2–3 октября · сообщение, утро у окна и два
     delete old.albumPage;
     const player=storage(old),app=screen();
     assert.equal(player.albumPage,0);
-    const i=pages.findIndex(p=>p.albumChoice==='askMio');
+    const i=pages.findIndex(p=>p.storyChoice==='rehearse');
     player.albumPage=i;
     chapter(app,player,()=>{},()=>{});
     app.click('pick',1-ask);
@@ -2012,7 +2012,7 @@ test('2–3 октября · сообщение, утро у окна и два
     app.click('back');
     assert.equal(storyDay(saved),184);
     app.click('pause');
-    saved.albumPage=pages.findIndex(p=>p.albumChoice==='showObjects');
+    saved.albumPage=pages.findIndex(p=>p.storyChoice==='showObjects');
     chapter(app,saved,()=>{},()=>{});
     app.click('pick',1-objects);
     app.click('back');
@@ -2030,7 +2030,7 @@ test('2–3 октября · сообщение, утро у окна и два
     const done=loadProgress();
     assert.equal(activeChapter(done),30);
     assert.equal(storyDay(done),199);
-    assert.equal(done.askMio,Boolean(ask));
+    assert.equal(done.rehearse,Boolean(ask));
     assert.equal(done.showObjects,Boolean(objects));
     assert.ok(albumMemory(done).includes(file));
     review(app,done)('album');
@@ -2152,9 +2152,10 @@ test('12 ноября · два ракурса, вчера и завтра, ра
     assert.equal(activeChapter(done),-1);
     assert.equal(done.mentionShop,mentionShop);
     assert.equal(done.quayFirst,quayFirst);
-    assert.match(arrivalMemory(done),quayFirst?/маяку/:/второй том/);
+    assert.match(arrivalMemory(done),quayFirst?/маяку/:/Дочитала мангу/);
     assert.match(arrivalMemory(done),/みぎ →/);
-    assert.match(arrivalMemory(done),/Место для снимка/);
+    assert.doesNotMatch(arrivalMemory(done),/Место для снимка/);
+    assert.match(arrivalMemory(done),quayFirst?/закладкой/:/маме/);
     review(app,done)('arrival');
     assert.match(app.innerHTML,/Карточка 1 из 8/);
     chapter(app,done,()=>{},()=>{},false,'arrival');
@@ -2166,5 +2167,35 @@ test('12 ноября · два ракурса, вчера и завтра, ра
       app.click();
     }
     assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);
+  }
+});
+
+test('Встреча после дежурства и обещание Акари сохраняются при возврате',async()=>{
+  const {reflectionMemory}=await import('../src/reflection.js');
+  for(const pick of [0,1]){
+    const app=screen();
+    const meet=chapters[27].pages.findIndex(p=>p.storyChoice==='meetKiosk');
+    const player=storage(previewProgress(27,meet));
+    chapter(app,player,()=>{},()=>{});
+    app.click('pick',1-pick);
+    app.click('back');
+    app.click('pick',pick);
+    app.click('pause');
+    const saved=loadProgress();
+    assert.equal(saved.meetKiosk,Boolean(pick));
+    chapter(app,saved,()=>{},()=>{});
+    assert.match(app.innerHTML,pick?/к киоску с метлой/:/в дверях появилась Юи/);
+    assert.match(reflectionMemory(saved),pick?/у киоска/:/у двери класса/);
+    app.click('pause');
+    const scene=chapters[30].pages.findIndex(p=>p.variant==='rehearse');
+    const fair=storage({...previewProgress(30,scene),rehearse:Boolean(pick)});
+    chapter(app,fair,()=>{},()=>{});
+    assert.match(app.innerHTML,pick?/Как утром на репетиции/:/Кото постучала/);
+    app.click('pause');
+    const evening=chapters[31].pages.findIndex(p=>p.variant==='quayFirst');
+    const home=storage({...previewProgress(31,evening),quayFirst:Boolean(pick)});
+    chapter(app,home,()=>{},()=>{});
+    assert.match(app.innerHTML,pick?/только до середины/:/до последней страницы/);
+    app.click('pause');
   }
 });

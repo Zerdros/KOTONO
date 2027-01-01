@@ -1700,24 +1700,7 @@ button.voicing {background:#ffe5a0;color:#482948;box-shadow:0 0 0 3px #f29153}
   .scene.rockets .stage::before,.scene.rockets .stage::after {animation:none}
 }
 
-.cover-27 {background:url(../assets/snapshot.webp) center / cover}
-.scene.snapshot .stage.outside {
-  background-size:contain !important;
-  background-color:#473248 !important;
-  background-repeat:no-repeat !important;
-}
-.print-pair {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:3%;
-}
-.print-pair > :is(img,svg) {
-  width:44%; max-height:90%; object-fit:contain; background:#fff6dc;
-  border:5px solid #fff6dc; box-shadow:0 6px 12px #29182f77;
-  transform:rotate(-3deg);
-}
-.print-pair > svg {transform:rotate(3deg)}
+.cover-27 {background:url(../assets/september.webp) center / cover}
 .mora-puzzle {
   display:flex; flex-wrap:wrap; justify-content:center; gap:6px;
   padding:10px; background:#fff2d6; border:2px solid #67436e; border-radius:12px;
@@ -1765,7 +1748,7 @@ button.voicing {background:#ffe5a0;color:#482948;box-shadow:0 0 0 3px #f29153}
   @keyframes fit-map {from {transform:translate(-23px,-21px)} to {transform:none}}
 }
 
-.cover-31 {background:url(../assets/fromSchool.webp) left center / cover}
+.cover-31 {background:url(../assets/oldBooks.webp) left center / cover}
 .stage.stop-comparison {
   background:#47334c;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   padding:6px;gap:6px;align-items:center;
@@ -1778,8 +1761,7 @@ button.voicing {background:#ffe5a0;color:#482948;box-shadow:0 0 0 3px #f29153}
   background-repeat:no-repeat !important;
   background-color:#47334c !important;
 }
-.route-slip,.arrival-frame {padding:10px 12px;text-align:center;border-radius:8px;margin:10px 0}
+.route-slip {padding:10px 12px;text-align:center;border-radius:8px;margin:10px 0}
 .route-slip {background:#fff1cf;border-left:5px solid #e29b56;color:#533749}
 .route-slip div {font-size:1.35rem}
 .route-slip span {font-weight:bold;color:#185389}
-.arrival-frame {border:2px dashed #80596b;background:#fff9ed;color:#68445a}

@@ -41,7 +41,7 @@ export function loadProgress(storage) {
       initial.picture = saved.picture;
       if (Number.isInteger(saved.roofStep) && saved.roofStep>=0 && saved.roofStep<=4) initial.roofStep=saved.roofStep;
       if (Number.isInteger(saved.picnicStep) && saved.picnicStep>=0 && saved.picnicStep<=4) initial.picnicStep=saved.picnicStep;
-      for (const k of ['shopFirst','drawHome','pillow','sandalsOff','waitedForCat','askMio','showObjects','quayFirst','mentionShop']) if(typeof saved[k]==='boolean') initial[k]=saved[k];
+      for (const k of ['shopFirst','drawHome','pillow','sandalsOff','waitedForCat','meetKiosk','rehearse','showObjects','quayFirst','mentionShop']) if(typeof saved[k]==='boolean') initial[k]=saved[k];
       if (typeof saved.toldAya==='boolean') initial.toldAya=saved.toldAya;
       if (typeof saved.helpedHaru==='boolean') initial.helpedHaru=saved.helpedHaru;
       if (typeof saved.mathBreak === 'boolean') initial.mathBreak = saved.mathBreak;

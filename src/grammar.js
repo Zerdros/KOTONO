@@ -125,12 +125,12 @@ export const practiceSets = progress => [
   { quest:'tanabata', title:'Полоска лицом внутрь', drills:tanabata.filter(p=>p.rule) },
   { quest:'bus', title:'На одну остановку раньше', drills:bus.filter(p=>p.rule) },
   { quest:'shore', title:'Домашнее задание у моря', drills:shore.filter(p=>p.rule) },
-  { quest:'matsuri', title:'Последний кадр лета', drills:matsuriPages(progress).filter(p=>p.rule) },
-  { quest:'window', title:'То, чего нет в кадре', drills:windowPages.filter(p=>p.rule) },
+  { quest:'matsuri', title:'Салют со скамейки', drills:matsuriPages(progress).filter(p=>p.rule) },
+  { quest:'window', title:'Место у окна', drills:windowPages.filter(p=>p.rule) },
   { quest:'blueKey', title:'Ключ на синем шнурке', drills:blueKey.filter(p=>p.rule) },
-  { quest:'album', title:'Страница, которую нельзя показывать', drills:album.filter(p=>p.rule) },
+  { quest:'album', title:'У меня уже есть планы', drills:album.filter(p=>p.rule) },
   { quest:'onAir', title:'Пять минут тишины', drills:onAir.filter(p=>p.rule) },
-  { quest:'arrival', title:'Где начало?', drills:arrival.filter(p=>p.rule) },
+  { quest:'arrival', title:'Одну остановку пешком', drills:arrival.filter(p=>p.rule) },
 ];
 export function mistake(p, tokens) {
   if (p.answersInOrder.includes(tokens.join(' '))) return '';

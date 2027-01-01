@@ -122,7 +122,7 @@ export function stage(page, solved, feedback, progress) {
   const outdoor = ['stop','arcade'].includes(page.scene) || (page.leg && street) || (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (['hill','arcade'].includes(page.scene) ? 2 : 3) : Number(night);
-  const backdrop = ['fromSchool','fromTram','oldBooks','quay','ride','exhibit','fairHall','auditorium','noodles','booth','deskmates','draft','yuitwilight','silhouettes','belongings','council','beans','lap','storage','autumngate','snapshot','september','matsuri','plaster','shore','boutique','yui','tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
+  const backdrop = ['fromSchool','fromTram','oldBooks','quay','ride','exhibit','fairHall','auditorium','noodles','booth','deskmates','draft','yuitwilight','silhouettes','belongings','council','beans','lap','storage','autumngate','september','matsuri','plaster','shore','boutique','yui','tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
     ? `background:url(./assets/${page.scene}.webp) center / cover`
     : `background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%`;
   if (page.atLamp) return `<div class="stage" ${look} style="${backdrop}">${room}</div>`;
@@ -132,13 +132,6 @@ export function stage(page, solved, feedback, progress) {
     <figure><img src="./assets/fromTram.webp" alt="Остановка глазами приезжего"><figcaption>Со стороны трамвая</figcaption></figure>
   </div>`;
   if (page.onBoard) return `<div class="stage album-board" ${look}><img src="./assets/${page.scene}.webp" alt="Разворот на выставочном стенде"></div>`;
-  if (page.comparePrints) return `<div class="stage outside print-pair" style="${backdrop}">
-    <img src="./assets/snapshot.webp" alt="Отпечаток Рэна с праздника">
-    <svg viewBox="0 0 160 110" role="img" aria-label="Рисунок Мио для выставки">
-      <path d="M0 54Q26 38 39 50M121 50Q130 40 160 46" fill="none" stroke="#67436e" stroke-width="4"/>
-      <circle cx="80" cy="55" r="42" stroke="#67436e" stroke-width="4" fill="#382554"/>
-      ${Array.from({length:20},(_,i)=>`<path transform="rotate(${i*18} 80 55)" d="M80 49l2 -${i%2?24:16}m0 -5v-3" stroke="${i%2?'#ffcd56':'#ff9197'}" stroke-linecap="round" stroke-width="3"/>`).join('')}
-    </svg></div>`;
   if (page.panorama) return `<div class="stage outside" ${look} style="${backdrop}">${foliage}</div>`;
   if (page.teacher) return `<div class="stage teacher" ${look} style="${backdrop}">
     <canvas class="actor" width="444" height="444" data-row="3" data-uniform="${page.teacher === 'laugh' || solved ? 3 : 2}" data-pose="0" aria-label="Кэй Акияма"></canvas></div>`;

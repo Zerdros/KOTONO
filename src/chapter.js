@@ -1,5 +1,5 @@
 import { playClip, stopClip, examples, clipButton } from './voice.js';
-import { arrival, arrivalScene, routeSlip, frameSlot } from './arrival.js';
+import { arrival, arrivalScene, routeSlip } from './arrival.js';
 import { onAir, fairScene, fairMap, tramNote } from './onAir.js';
 import { album, albumScene } from './album.js';
 import { blueKey } from './blueKey.js';
@@ -177,12 +177,12 @@ chapters.push({title:'Пикник у окна',key:'picnicPage',quest:'picnic',
 chapters.push({title:'Полоска лицом внутрь',key:'tanabataPage',quest:'tanabata',topic:'Маленькие ゃ・ゅ・ょ',pages:tanabata});
 chapters.push({title:'На одну остановку раньше',key:'busPage',quest:'bus',topic:'Часы · Частица に',pages:bus});
 chapters.push({title:'Домашнее задание у моря',key:'shorePage',quest:'shore',topic:'Где и куда · で и に',pages:shore});
-chapters.push({title:'Последний кадр лета',key:'matsuriPage',quest:'matsuri',topic:'Маленькая っ · Ритм',pages:matsuriPages({}),personalize:matsuriPages});
-chapters.push({title:'То, чего нет в кадре',key:'windowPage',quest:'window',topic:'Долгие гласные · きょう и がっこう',pages:windowPages});
+chapters.push({title:'Салют со скамейки',key:'matsuriPage',quest:'matsuri',topic:'Маленькая っ · Ритм',pages:matsuriPages({}),personalize:matsuriPages});
+chapters.push({title:'Место у окна',key:'windowPage',quest:'window',topic:'Долгие гласные · きょう и がっこう',pages:windowPages});
 chapters.push({title:'Ключ на синем шнурке',key:'blueKeyPage',quest:'blueKey',topic:'Кто и что есть · います и あります',pages:blueKey});
-chapters.push({title:'Страница, которую нельзя показывать',key:'albumPage',quest:'album',topic:'Вежливое отрицание · ません',pages:album});
+chapters.push({title:'У меня уже есть планы',key:'albumPage',quest:'album',topic:'Вежливое отрицание · ません',pages:album});
 chapters.push({title:'Пять минут тишины',key:'airPage',quest:'onAir',topic:'На слух · Время и место',pages:onAir});
-chapters.push({title:'Где начало?',key:'arrivalPage',quest:'arrival',topic:'Вчера и завтра · ました',pages:arrival});
+chapters.push({title:'Одну остановку пешком',key:'arrivalPage',quest:'arrival',topic:'Вчера и завтра · ました',pages:arrival});
 const counting = [['いち','ити'],['に','ни'],['さん','сан'],['よん','ён'],['ご','го'],['ろく','року'],['なな','нана'],['はち','хати'],['きゅう','кюу'],['じゅう','дзюу']];
 function numberCards(pair) {
   const offset=(pair-1)*2;
@@ -305,7 +305,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       quest==='arrival' ? arrivalScene(currentPage,progress) : currentPage;
     const keepCaptions = base.recording &&
       app.querySelector('.bus-play details[open]')?.dataset?.clip === base.recording;
-    const p = base.variant && progress[base.variant] ? {...base,text:base.other} : base.confession && progress.toldAya ? {...base,text:base.confession} : base.detour && progress.walkWithMio ? {...base,...base.detour} : base.shared && progress.sharedPage ? {...base,...base.shared} : base.pudding && progress.pudding ? {...base,...base.pudding} : base.rest && progress.mathBreak ? {...base,...base.rest} : base.helped && progress.helpedHaru ? {...base,text:base.helped} : base;
+    const p = base.variant && progress[base.variant] ? {...base,text:base.other,...base.alternateScene} : base.confession && progress.toldAya ? {...base,text:base.confession} : base.detour && progress.walkWithMio ? {...base,...base.detour} : base.shared && progress.sharedPage ? {...base,...base.shared} : base.pudding && progress.pudding ? {...base,...base.pudding} : base.rest && progress.mathBreak ? {...base,...base.rest} : base.helped && progress.helpedHaru ? {...base,text:base.helped} : base;
     if (!replay && p.meet && finishQuest(progress, 'mio', 30, 25)) {
       feedback = 'Новое знакомство · Мио · +30 XP · +25 ¥';
       persist();
@@ -411,7 +411,6 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.recording ? `<div class="bus-play"><button class="listen" data-listen="${p.recording}">▶ Слушать · ${p.speaker || 'Норико'}</button><details data-clip="${p.recording}" ${keepCaptions?'open':''}><summary>Субтитры</summary><span lang="ja">${p.recording}</span></details></div>` : ''}
           ${p.sequence ? sequenceButtons(p.sequence,progress.picnicStep) : ''}
           ${p.routeLog ? routeSlip(solved) : ''}
-          ${p.frameSlot && solved ? frameSlot : ''}
           ${p.tracing ? fairMap(solved) : ''}
           ${p.tramNote ? tramNote : ''}
           ${p.stem ? `<div class="verb-ending" lang="ja">${p.stem}<b>${solved?p.match[p.correct]:'…'}</b></div>` : ''}
@@ -685,7 +684,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       progress.may.bun=Number(button.dataset.pick);
       section[index-start+1]=maySection(progress)[index-start+1];
     }
-    else if (p.albumChoice) progress[p.albumChoice]=button.dataset.pick==='1';
+    else if (p.storyChoice) progress[p.storyChoice]=button.dataset.pick==='1';
     else if (p.soloChoice) progress.mentionShop=button.dataset.pick==='1';
     else if (p.bookChoice) progress.quayFirst=button.dataset.pick==='1';
     else if (p.catChoice) progress.waitedForCat=button.dataset.pick==='1';
@@ -709,7 +708,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     index++;
     progress[key] = index - start;
     progress.furthest = Math.max(progress.furthest, index);
-    feedback = p.choice && !p.albumChoice && !p.soloChoice && !p.bookChoice && !p.catChoice && !p.benchChoice && !p.shoreChoice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice && !p.shareChoice && !p.puddingChoice && !p.duckChoice && !p.helpChoice && !p.wordGame && !p.ayaChoice ? reply : '';
+    feedback = p.choice && !p.storyChoice && !p.soloChoice && !p.bookChoice && !p.catChoice && !p.benchChoice && !p.shoreChoice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice && !p.shareChoice && !p.puddingChoice && !p.duckChoice && !p.helpChoice && !p.wordGame && !p.ayaChoice ? reply : '';
     if (script[index].scene === 'park' && finishQuest(progress, 'park')) feedback = 'На карте открыт парк.';
     solved = false;
     persist();
