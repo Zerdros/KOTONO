@@ -67,7 +67,7 @@ body {
     padding: 0;
     font-size: 0;
   }
-  .story .flash .listen::before { content: '▶'; font-size: 19px; }
+  .story .flash .listen svg { width:22px; height:22px }
   .story .flash strong:only-child { grid-column: 1/-1; }
   .story .flash:has(.pic) { grid-template-columns: auto minmax(0,1fr) 44px; }
 
@@ -139,7 +139,7 @@ body {
   .story .location-panel .flash {display:flex;align-items:center;justify-content:center;gap:6px;padding:3px}
   .story .flash strong {font-size:25px}
   .story .flash .pic {width:42px}
-  .story .flash .listen {font-size:11px;margin:0;padding:4px}
+  .story .flash .listen {font-size:0;margin:0;padding:4px}
 }
 @media (max-width:1000px), (pointer:coarse) {
   .story .location-heading:has(.story-pager) > span {display:none}
@@ -274,4 +274,29 @@ body {
   .story .picnic-order button {padding:6px;min-height:38px;font-size:14px}
   .story .picks:has(.umbrella-pick) {grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
   .story .picks .umbrella-pick {padding:2px;height:58px}
+}
+
+@media (max-width:1000px), (pointer:coarse) {
+  .story .bus-play {
+    container-type:normal; padding:7px; grid-template-columns: minmax(0,1fr) auto;
+    gap:6px 12px; align-items:center;
+  }
+  .story .bus-play .bus-tape {width:75px;height:44px;border-width:3px;grid-column:2;grid-row:1}
+  .story .bus-play .bus-tape::before,.story .bus-play .bus-tape::after {width:14px;height:14px;top:7px;left:6px;border-width:4px}
+  .story .bus-play .bus-tape::after {left:auto;right:6px}
+  .story .bus-play .tape-label {grid-row:1;grid-column:1;font-size:10px}
+  .story .wave {margin:0;height:26px}
+  .story .bus-play .listen,.story .bus-play:has(details[open]) .listen {grid-column:1;grid-row:2;min-height:38px; padding:5px;font-size:14px}
+  .story .bus-play summary {font-size:13px;padding:8px 0}
+  .story .bus-play details[open] {overflow:auto}
+  .story .bus-play details[open] span {margin-top:12px;line-height:1.55}
+  .story .study-play {font-size:15px;min-height:40px;padding:6px 10px}
+}
+
+/* Keep both views of the stop and their captions inside the available scene. */
+@media (max-width:1000px), (pointer:coarse) {
+  .story .stage.stop-comparison {grid-template-rows:minmax(0,1fr);padding:3px;gap:4px}
+  .story .stop-comparison figure {height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+  .story .stop-comparison img {height:100%;object-fit:contain;object-position:bottom}
+  .story .stop-comparison figcaption {font-size:12px;padding:2px 0}
 }

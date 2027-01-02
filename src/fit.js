@@ -1,12 +1,13 @@
 // Measure with the WebView's fonts and actual safe area. Only the current scene
 // is laid out. Moving between its panels must never advance story progress.
+const taskSelector = '.beat-pad,.mora-puzzle,.picnic-order,.parcel-photos:has([data-trace]),.puzzle,.may-options,.picks,.print-window';
 let observer;
 export function fitStory(story, resumeTask = false) {
   observer?.disconnect();
   if (!story?.getBoundingClientRect) return;
   const panel = story.querySelector('.location-panel');
   const grid = panel.parentElement;
-  const book = panel.querySelector(':scope > details');
+  const book = panel.querySelector(':scope > details:has(> p)');
   const updateBook = book && bindBook(book);
   const pager = document.createElement('div');
   pager.className = 'story-pager';
@@ -40,7 +41,7 @@ export function fitStory(story, resumeTask = false) {
     prev.disabled = i === 0;
     label.textContent = (i+1)+' / '+pages.length;
     next.hidden = i === pages.length-1;
-    next.textContent = pages[i+1]?.some(el=>el.matches('.picnic-order,.parcel-photos:has([data-trace]),.puzzle,.may-options,.picks')) ? 'Задание ›' : 'Далее ›';
+    next.textContent = pages[i+1]?.some(el=>el.matches(taskSelector)) ? 'Задание ›' : 'Далее ›';
   }
   pager.onclick = event => {
     event.stopPropagation();
@@ -48,7 +49,7 @@ export function fitStory(story, resumeTask = false) {
   };
   function layout() {
     if (!story.isConnected) return;
-    const current = pages[index]?.find(el=>el.matches('.picnic-order,.parcel-photos:has([data-trace]),.puzzle,.may-options,.picks,.next-bar,.print-window'));
+    const current = pages[index]?.find(el=>el.matches(taskSelector+',.next-bar'));
     pages.length = 0;
     pager.remove();
     nodes.forEach(el=>{el.hidden=false;});
@@ -82,7 +83,7 @@ export function fitStory(story, resumeTask = false) {
     pages.push(page);
     if (pages.length===1) pager.remove();
     const result = pages.findIndex(group=>group.some(el=>el.matches('[role=status]:not(:empty)')));
-    const task = result>=0 ? result : pages.findIndex(group=>group.some(el=>el.matches('.picnic-order,.parcel-photos:has([data-trace]),.puzzle,.may-options,.picks,.print-window')));
+    const task = result>=0 ? result : pages.findIndex(group=>group.some(el=>el.matches(taskSelector)));
     const target = current ? pages.findIndex(group=>group.includes(current)) : -1;
     display(target>=0 ? target : resumeTask && task>=0 ? task : Math.min(index,pages.length-1));
     resumeTask=false;

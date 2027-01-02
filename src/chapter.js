@@ -1,5 +1,13 @@
 import { fitStory } from './fit.js';
-import { playClip, stopClip, examples, clipButton } from './voice.js';
+import { playClip, stopClip, examples, clipButton, studyButton, listeningCard, listeningText } from './voice.js';
+import { binding, boundBook, wishStrip, calendarBoots } from './binding.js';
+import { arrival, arrivalScene, routeSlip } from './arrival.js';
+import { onAir, fairScene, fairMap, tramNote } from './onAir.js';
+import { album, albumScene } from './album.js';
+import { blueKey } from './blueKey.js';
+import { reflection as windowPages } from './reflection.js';
+import { matsuriPages } from './matsuri.js';
+import { shore } from './shore.js';
 import { bus, busProps } from './bus.js';
 import { tanabata, festivalTask } from './tanabata.js';
 import { picnic, picnicPages, order, sequenceButtons } from './picnic.js';
@@ -65,7 +73,7 @@ page('Чужой потолок', 'Кото открыла глаза. Где с
 page('За неделю до школы', '«Я Кото. Вчера мы с мамой приехали в этот городок у моря. Ровно через неделю я иду в старшую школу. Надо бы узнать, где она… Но сначала — где мои тапочки?»', 'Заглянуть под кровать');
 page('Мама', '«Один тапочек у меня на кухне! Кото, поможешь разобрать коробки в своей комнате? Найди, пожалуйста, синий альбом с рисунками. Я хочу кое-что повесить над твоим столом».', 'Открыть первую коробку');
 page('Маленькая Кото', 'Вместо альбома внутри плюшевый заяц и стопка карточек. «Мам, это я нарисовала?» — «Да! Я подписывала картинки, а ты читала. Попробуешь ещё раз?»', 'Перевернуть карточку');
-page('Как читать карточки', 'Вместе с Кото начнём с хираганы. Это одна из японских азбук. На первых карточках каждому знаку соответствует один гласный звук. Читай слева направо. Под знаком есть две подсказки для одного звука — русскими и латинскими буквами. Нажми «Послушать» и повтори вслух.', 'Рассмотреть первый знак');
+page('Как читать карточки', 'Вместе с Кото начнём с хираганы. Это одна из японских азбук. На первых карточках каждому знаку соответствует один гласный звук. Читай слева направо. Под знаком есть две подсказки для одного звука — русскими и латинскими буквами. Нажми «Послушать знак» и повтори звук вслух.', 'Рассмотреть первый знак');
 sign('い', 'и · i', 'Две отдельные черты. Произнеси короткое «и». Латинская i под знаком тоже обозначает этот звук.');
 ask('k:い', 'Две черты', 'Как звучит い?', ['а', 'и', 'о'], 1, 'Посмотри на две черты. Это «и».');
 sign('え', 'э · e', 'Короткий штрих сверху и длинная линия с изгибом внизу. Звук близок к русскому «э».');
@@ -170,6 +178,14 @@ chapters.push({title:'Коробка от бабушки',key:'parcelPage',quest
 chapters.push({title:'Пикник у окна',key:'picnicPage',quest:'picnic',topic:'Частица を · Действия',pages:picnic,personalize:picnicPages});
 chapters.push({title:'Полоска лицом внутрь',key:'tanabataPage',quest:'tanabata',topic:'Маленькие ゃ・ゅ・ょ',pages:tanabata});
 chapters.push({title:'На одну остановку раньше',key:'busPage',quest:'bus',topic:'Часы · Частица に',pages:bus});
+chapters.push({title:'Домашнее задание у моря',key:'shorePage',quest:'shore',topic:'Где и куда · で и に',pages:shore});
+chapters.push({title:'Салют со скамейки',key:'matsuriPage',quest:'matsuri',topic:'Маленькая っ · Ритм',pages:matsuriPages({}),personalize:matsuriPages});
+chapters.push({title:'Место у окна',key:'windowPage',quest:'window',topic:'Долгие гласные · きょう и がっこう',pages:windowPages});
+chapters.push({title:'Ключ на синем шнурке',key:'blueKeyPage',quest:'blueKey',topic:'Кто и что есть · います и あります',pages:blueKey});
+chapters.push({title:'У меня уже есть планы',key:'albumPage',quest:'album',topic:'Вежливое отрицание · ません',pages:album});
+chapters.push({title:'Пять минут тишины',key:'airPage',quest:'onAir',topic:'На слух · Время и место',pages:onAir});
+chapters.push({title:'Одну остановку пешком',key:'arrivalPage',quest:'arrival',topic:'Вчера и завтра · ました',pages:arrival});
+chapters.push({title:'Бумага для одного экземпляра',key:'bindingPage',quest:'binding',topic:'Просьба и приглашение · をください и ませんか',pages:binding});
 const counting = [['いち','ити'],['に','ни'],['さん','сан'],['よん','ён'],['ご','го'],['ろく','року'],['なな','нана'],['はち','хати'],['きゅう','кюу'],['じゅう','дзюу']];
 function numberCards(pair) {
   const offset=(pair-1)*2;
@@ -255,13 +271,6 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   const questions = exam ? examPages(studied, progress.exam.seed) : section;
   const start = startOf(current);
   const length = section.length;
-  let speaking;
-  function stopVoice(stopRecording=true) {
-    if(stopRecording) stopClip();
-    if (!speaking) return;
-    speaking = null;
-    globalThis.speechSynthesis?.cancel();
-  }
   let missed = false;
   let mini = null;
   let reviewed = -1;
@@ -286,10 +295,14 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   let taps = 0;
   let solved = false;
   function show() {
-    const base = questions[index - start];
-    const keepCaptions = base.recording &&
-      app.querySelector('.bus-play details[open]')?.dataset?.clip === base.recording;
-    const p = base.confession && progress.toldAya ? {...base,text:base.confession} : base.detour && progress.walkWithMio ? {...base,...base.detour} : base.shared && progress.sharedPage ? {...base,...base.shared} : base.pudding && progress.pudding ? {...base,...base.pudding} : base.rest && progress.mathBreak ? {...base,...base.rest} : base.helped && progress.helpedHaru ? {...base,text:base.helped} : base;
+    const currentPage = questions[index - start];
+    const base = quest==='album' ? albumScene(currentPage,progress) :
+      quest==='onAir' ? fairScene(currentPage,progress) :
+      quest==='arrival' ? arrivalScene(currentPage,progress) : currentPage;
+    const recording = listeningText(base);
+    const keepCaptions = recording &&
+      app.querySelector('.bus-play details[open]')?.dataset?.clip === recording;
+    const p = base.variant && progress[base.variant] ? {...base,text:base.other,...base.alternateScene} : base.confession && progress.toldAya ? {...base,text:base.confession} : base.detour && progress.walkWithMio ? {...base,...base.detour} : base.shared && progress.sharedPage ? {...base,...base.shared} : base.pudding && progress.pudding ? {...base,...base.pudding} : base.rest && progress.mathBreak ? {...base,...base.rest} : base.helped && progress.helpedHaru ? {...base,text:base.helped} : base;
     if (!replay && p.meet && finishQuest(progress, 'mio', 30, 25)) {
       feedback = 'Новое знакомство · Мио · +30 XP · +25 ¥';
       persist();
@@ -338,9 +351,11 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     const notes = exam || may ? null : notebook(progress);
     const changed = previousScene !== p.scene;
     previousScene = p.scene;
+    const check = exam || may;
+    const phrase = p.rule && solved ? selected.join('')+(selected.at(-1)==='か'?'？':'') : '';
     const choices = p.answers || p.choice || p.envelope || p.match;
     const builder = p.rule ? puzzle(p, selected, solved, drills) : '';
-    const pendingTask = (p.beat && !solved) || (p.sequence && progress.picnicStep<order.length) || (p.trace && progress.roofStep<4) || (p.reflection && progress.reflections.length<5) || (p.rule && !solved);
+    const pendingTask = ((p.beat || p.parts) && !solved) || (p.sequence && progress.picnicStep<order.length) || (p.trace && progress.roofStep<4) || (p.reflection && progress.reflections.length<5) || (p.rule && !solved);
     const canAdvance = !mini && !pendingTask && !(choices && !solved);
     const buttons = pendingTask ? '' : choices && !solved
       ? `<div class="picks ${choices.some(a=>a.length>9)?'wide-picks':''}">${choices.map((answer, i) => `<button class="answer${p.rack?' umbrella-pick':''}" data-pick="${i}">${p.rack ? ('<span class="sticker-name">'+answer+'</span>'+(i===3?'<i class="book-fish"></i>':['★','☂','♫','','☾'][i])) : answer}</button>`).join('')}</div>`
@@ -355,7 +370,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
         <section class="panel location-panel">
           <div class="eyebrow">${time}</div><h2>${p.title}</h2>
           ${may && p.leg && (p.card || p.rule) ? `<div class="may-leg">Конверт ${p.leg} из 3 ${[1,2,3].map(n=>'<i class="'+(n<=p.leg?'filled':'')+'"></i>').join('')}</div>` : ''}
-          ${p.hear ? `<div class="may-hear"><button class="listen" data-listen="${p.hear}">▶ Послушать</button><details><summary>Показать чтение</summary>${p.reading}</details></div>` : ''}
+          ${p.hear ? listeningCard(p.hear,{reading:p.reading}) : ''}
           ${may && p.result ? mayReport(section,progress.may) : ''}
           ${p.photo ? photos(p.photo,p.trace?progress.roofStep:-1) : ''}
           ${p.box ? '<div class="parcel-box" role="img" aria-label="Коробка, перевязанная шпагатом"></div>' : ''}
@@ -373,7 +388,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.bento ? '<div class="lunch-boxes" role="img" aria-label="Две одинаковые коробки с синими резинками"><i></i><i></i></div>' : ''}
           ${p.signed ? bookplate(true) : ''}
           ${p.pastry ? '<div class="bun" role="img" aria-label="Горячая булочка из пекарни"><i></i></div>' : ''}
-          ${p.kana || p.word ? `<div class="flash">${picture(p.word)}<strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}<button class="listen" aria-label="Послушать" data-listen="${p.voice || p.kana || p.word}">▶ Послушать</button></div>` : ''}
+          ${p.kana || p.word ? `<div class="flash">${picture(p.word)}<strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}${studyButton(p.voice || p.kana || p.word,p.kana?'Послушать знак':'Послушать слово')}</div>` : ''}
           ${p.prompt ? `<div class="flash"><strong lang="ja">${p.prompt}</strong></div>` : ''}
           ${exam && index === start + length - 1 ? examResult(questions,progress.exam.picks) : ''}
           ${p.found && !replay ? `<div class="folds" aria-label="Рисунок · ${p.found} из 5">${clues.map((word,i) => `<span>${i<p.found ? picture(word) : '·'}</span>`).join('')}</div>` : ''}
@@ -387,11 +402,25 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.roster ? `<div class="roster"><b>1-Б</b><span lang="ja">こと</span><span lang="ja">ゆい</span><span lang="ja">${p.together || solved ? 'みお' : '···'}</span></div>` : ''}
           ${p.intro ? introduction(progress, p.rehearse) : ''}
           ${messages}<p>${p.text}</p>
-          ${examples(p,solved,sent)}
+          ${check && p.answers && solved && p.prompt
+            ? listeningCard(p.prompt,{review:true}) : examples(p,solved,sent)}
           ${festivalTask(p,solved,taps)}
-          ${busProps(p,!!feedback && !solved)}
-          ${p.recording ? `<div class="bus-play"><button class="listen" data-listen="${p.recording}">▶ Слушать Норико</button><details data-clip="${p.recording}" ${keepCaptions?'open':''}><summary>Субтитры</summary><span lang="ja">${p.recording}</span></details></div>` : ''}
+          ${p.parts && !solved ? `<div class="mora-puzzle">
+            <strong lang="ja" aria-live="polite">${p.parts.map((_,i)=>selected[i]||'＿').join(' · ')}</strong>
+            ${p.pieces.map(piece=>`<button class="secondary" lang="ja" data-mora="${piece}">${piece}</button>`).join('')}
+            <button class="secondary" data-mora="clear">Сначала</button></div>` : ''}
+          ${busProps(p,quest==='bus' && !!feedback && !solved)}
+          ${recording ? listeningCard(recording,{open:keepCaptions}) : ''}
           ${p.sequence ? sequenceButtons(p.sequence,progress.picnicStep) : ''}
+          ${p.routeLog ? routeSlip(solved) : ''}
+          ${p.tracing ? fairMap(solved) : ''}
+          ${p.boots ? calendarBoots(progress.laceBoot) : ''}
+          ${p.wishStrip ? wishStrip : ''}
+          ${p.boundBook ? boundBook : ''}
+          ${p.tramNote ? tramNote : ''}
+          ${p.stem ? `<div class="verb-ending" lang="ja">${p.stem}<b>${solved?p.match[p.correct]:'…'}</b></div>` : ''}
+          ${p.draftDots ? '<div class="draft-dots" aria-hidden="true"><i></i><i></i><i></i></div>' : ''}
+          ${p.keyRack ? '<div class="key-rack" aria-hidden="true">'+['#cb3847','#2d6bcc','#369562'].map(color=>`<span style="--cord:${color}">${picture('かぎ')}</span>`).join('')+'</div>' : ''}
           ${p.omelet ? '<div class="picnic-egg" role="img" aria-label="Два ломтика омлета"></div>' : ''}
           ${p.routeTest ? '<div class="picnic-route">Галерея ─ '+(p.scene==='library'?'☂':'?')+' · · · Библиотека</div>' : ''}
           ${p.compare ? compareQuestions(p) : ''}
@@ -399,9 +428,9 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.bookplate ? bookplate() : ''}
           ${p.compareTopic ? '<div class="topic-audio"><button class="listen" data-listen="はな">▶ <span lang="ja"><b>は</b>な</span></button><button class="listen" data-listen="わたしはことです">▶ <span lang="ja">わたし<b>は</b>ことです。</span></button></div>' : ''}
           ${p.translationNote ? '<details><summary>Показать перевод</summary>'+p.translationNote+'</details>' : ''}
-          ${p.sample ? `<button class="listen" data-listen="${p.sample}">▶ <span lang="ja">${p.sample}</span></button>` : ''}
+          ${p.sample && !recording ? studyButton(p.sample,`<span lang="ja">${p.sample}</span>`) : ''}
           ${builder}
-          ${p.rule && solved ? `<button class="listen" data-listen="${selected.join('')}${selected.at(-1)==='か'?'？':''}">▶ Послушать фразу</button>` : ''}
+          ${phrase ? (check ? listeningCard(phrase,{review:true}) : studyButton(phrase)) : ''}
           ${basket.length && p.scene === 'grocery' ? `<div class="basket">Корзина · ${basket.length}/3 ${basket.map(q=>picture(q.buy)).join('')}</div>` : ''}
           ${reviewCount ? `<small>${p.pause}</small><button class="secondary" data-mini="begin">Повторить · ${reviewCount}</button>` : ''}
           <div role="status">${feedback}</div><div class="audio-notice" aria-live="polite"></div><div role="alert">${warning}</div>
@@ -419,7 +448,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
         '<button class="primary" data-mini="flip">Показать ответ</button>'}
         <div class="audio-notice" aria-live="polite"></div><button class="back" data-mini="end">К истории</button>`;
     }
-    fitStory(app.firstElementChild,!!(selected.length || missed || (p.trace && progress.roofStep) || (p.sequence && progress.picnicStep) || (p.reflection && progress.reflections.length)));
+    fitStory(app.firstElementChild,!!(selected.length || taps || missed || (p.trace && progress.roofStep) || (p.sequence && progress.picnicStep) || (p.reflection && progress.reflections.length)));
   }
   function handle(event) {
     const button = event.target.closest('button');
@@ -431,7 +460,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       }
       return;
     }
-    stopVoice(button.hasAttribute('data-pause') || button.hasAttribute('data-back'));
+    if (['data-pause','data-back','data-forward'].some(attr=>button.hasAttribute(attr))) stopClip();
     if (button.hasAttribute('data-pause')) {
       app.removeEventListener('click', handle);
       onMenu();
@@ -450,41 +479,17 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       };
       const unavailable = () => {
         markListening('text');
-        if (audioPage.recording) {
+        if (listeningText(audioPage)) {
           const captions=app.querySelector('.bus-play details');
           if (captions && status.isConnected) captions.open=true;
-          status.textContent='Голос недоступен. Прочитай субтитры.';
+          status.textContent='Запись недоступна. Прочитай субтитры.';
           return;
         }
         status.textContent = audioPage.hear ? 'Выбери знак для звука «'+audioPage.reading+'».' :
           'Не удалось воспроизвести запись. Нажми ещё раз.';
       };
       if (playClip(button,()=>markListening('heard'),unavailable)) return;
-      const synth = globalThis.speechSynthesis;
-      if (!synth || !globalThis.SpeechSynthesisUtterance) return unavailable();
-      const voices = synth.getVoices();
-      const voice = voices.find(v => /^ja(-|_|$)/i.test(v.lang));
-      if ((voices.length || audioPage.recording) && !voice) return unavailable();
-      // Kana-only voices can mistake the topic marker for the start of a word.
-      const phrase = button.dataset.listen;
-      const speech = new SpeechSynthesisUtterance(phrase === 'を' ? 'お' : phrase.replace(/^わたしは/, 'わたしわ、'));
-      speech.lang = 'ja-JP';
-      if (voice) speech.voice = voice;
-      speech.rate = 0.8;
-      speaking=speech;
-      speech.onend = () => {
-        if (speaking!==speech) return;
-        speaking=null;
-        if (audioPage.hear && voice) markListening('heard');
-      };
-      speech.onerror = event => {
-        if (speaking!==speech) return;
-        speaking=null;
-        if (!['interrupted','canceled'].includes(event.error)) unavailable();
-      };
-      try { synth.speak(speech); }
-      catch { speaking=null; unavailable(); }
-      return;
+      return unavailable();
     }
     const action = button.dataset.mini;
     if (action || (mini && button.hasAttribute('data-back'))) {
@@ -521,13 +526,29 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       return;
     }
     const p = questions[index - start];
+    if (p.parts && !solved) {
+      const piece=button.dataset.mora;
+      if (piece==='clear') {
+        selected=[];
+        feedback='';
+      } else if (p.pieces.includes(piece)) {
+        if (piece===p.parts[selected.length]) {
+          selected.push(piece);
+          solved=selected.length===p.parts.length;
+          feedback=solved ? p.success : '';
+        } else feedback=p.hint;
+      }
+      show();
+      return;
+    }
     if (p.beat && !solved) {
-      if (button.dataset.beat==='tap' && taps<3) {
+      if (button.dataset.beat==='tap' && taps<(p.rhythm ? 4 : 3)) {
         taps++;
         feedback='';
       } else if (button.dataset.beat==='check') {
         solved=taps===p.beat;
-        feedback=solved ? (p.beat===2?'き · や — два удара.':'きゃ — один удар!') : 'Посмотри на размер второго знака и попробуй снова.';
+        feedback=p.rhythm ? (solved ? p.rhythm : p.rhythmHint+" Ещё раз послушай и попробуй снова.")
+          : solved ? (p.beat===2?'き · や — два удара.':'きゃ — один удар!') : 'Посмотри на размер второго знака и попробуй снова.';
         taps=0;
       }
       show();
@@ -645,6 +666,12 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       progress.may.bun=Number(button.dataset.pick);
       section[index-start+1]=maySection(progress)[index-start+1];
     }
+    else if (p.storyChoice) progress[p.storyChoice]=button.dataset.pick==='1';
+    else if (p.soloChoice) progress.mentionShop=button.dataset.pick==='1';
+    else if (p.bookChoice) progress.quayFirst=button.dataset.pick==='1';
+    else if (p.catChoice) progress.waitedForCat=button.dataset.pick==='1';
+    else if (p.benchChoice) progress.sandalsOff=button.dataset.pick==='1';
+    else if (p.shoreChoice) progress[p.shoreChoice] = Number(button.dataset.pick) === (p.shoreChoice==='shopFirst' ? 0 : 1);
     else if (p.ayaChoice) progress.toldAya = button.dataset.pick === '0';
     else if (p.wordGame) progress.helpedHaru = button.dataset.pick === '0';
     else if (p.helpChoice) progress.mathBreak = button.dataset.pick === '1';
@@ -663,7 +690,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     index++;
     progress[key] = index - start;
     progress.furthest = Math.max(progress.furthest, index);
-    feedback = p.choice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice && !p.shareChoice && !p.puddingChoice && !p.duckChoice && !p.helpChoice && !p.wordGame && !p.ayaChoice ? reply : '';
+    feedback = p.choice && !p.storyChoice && !p.soloChoice && !p.bookChoice && !p.catChoice && !p.benchChoice && !p.shoreChoice && !p.bunChoice && !p.favoriteChoice && !p.starChoice && !p.lampChoice && !p.shareChoice && !p.puddingChoice && !p.duckChoice && !p.helpChoice && !p.wordGame && !p.ayaChoice ? reply : '';
     if (script[index].scene === 'park' && finishQuest(progress, 'park')) feedback = 'На карте открыт парк.';
     solved = false;
     persist();
@@ -675,5 +702,5 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
   if (current === 4 && finishQuest(progress, 'grocery')) persist();
   app.addEventListener('click', handle);
   show();
-  return () => { stopVoice(); app.removeEventListener('click', handle); };
+  return () => { stopClip(); app.removeEventListener('click', handle); };
 }

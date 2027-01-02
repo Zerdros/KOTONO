@@ -4,6 +4,27 @@ import { decor } from './room.js';
 // The atlas contains four poses per actor. Coordinates below are local to a cell.
 const book = 0, thinking = 1, happy = 2, surprised = 3;
 const reactions = {
+  'Зимняя пара': happy,
+  'Уголок под лампой': surprised,
+  'Не по делу': thinking,
+  'Последняя цифра': thinking,
+  'Ответ мамы': happy,
+  'Что принести?': surprised,
+  'Можно без этого голоса?': happy,
+  'Кастрюли замолчали': happy,
+  'На десерт': happy,
+  'Первый пассажир': surprised,
+  'Я же обещала': thinking,
+  'Красная кнопка': surprised,
+  'Сколько вам нужно места?': thinking,
+  'От двери до двери': surprised,
+  'Нашла!': happy,
+  'После работы': happy,
+  'Целая стена': surprised,
+  'Прямо по центру': surprised,
+  'Только для пятерых': thinking,
+  'Можно сюда?': thinking,
+  'Ещё минутку': happy,
   'Девятый щелчок': surprised,
   'Не та строчка': surprised,
   'Можно с ночёвкой?': thinking,
@@ -104,18 +125,23 @@ const reactions = {
 
 export function stage(page, solved, feedback, progress) {
   const season = seasonFor(page.day);
-  const street = ['stop','arcade','bridge','meeting','hill','return','park','town','schoolgate','tram','covered'].includes(page.scene);
+  const street = page.street || ['fromTram','fromSchool','autumngate','shore','stop','arcade','bridge','meeting','hill','return','park','town','schoolgate','tram','covered'].includes(page.scene);
   const look = `data-season-look="${season}" data-street="${street}"`;
   const room = progress && ['home','morning','desk','evening'].includes(page.scene) ? decor(progress,page.atLamp) : '';
   const duo = !page.solo && (page.yui || ['tram','classroom','bridge','meeting','hill','return','grocery','park','library'].includes(page.scene));
   const outdoor = ['stop','arcade'].includes(page.scene) || (page.leg && street) || (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (['hill','arcade'].includes(page.scene) ? 2 : 3) : Number(night);
-  const separate = ['boutique','yui','tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene);
+  const separate = ['fromSchool','fromTram','oldBooks','quay','ride','exhibit','fairHall','auditorium','noodles','booth','deskmates','draft','yuitwilight','silhouettes','belongings','council','beans','lap','storage','autumngate','september','matsuri','plaster','shore','boutique','yui','tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene);
   const style = separate ? `style="background-image:url(./assets/${page.scene}.webp)"` : '';
   const frame = separate ? '' : sceneFrame(background, page.scene==='desk' ? 'xMaxYMid' : 'xMidYMid', room);
   if (page.atLamp) return `<div class="stage" ${look} ${style}>${frame}</div>`;
   const foliage = ['arcade','stop'].includes(page.scene) ? '<i class="summer-leaves" aria-hidden="true"></i>' : '';
+  if (page.compareStop) return `<div class="stage stop-comparison">
+    <figure><img src="./assets/fromSchool.webp" alt="Остановка со стороны школы"><figcaption>Со стороны школы</figcaption></figure>
+    <figure><img src="./assets/fromTram.webp" alt="Остановка глазами приезжего"><figcaption>Со стороны трамвая</figcaption></figure>
+  </div>`;
+  if (page.onBoard) return `<div class="stage album-board" ${look}><img src="./assets/${page.scene}.webp" alt="Разворот на выставочном стенде"></div>`;
   if (page.panorama) return `<div class="stage outside" ${look} ${style}>${frame}${foliage}</div>`;
   if (page.teacher) return `<div class="stage teacher" ${look} ${style}>${frame}
     <canvas class="actor" width="444" height="444" data-row="3" data-uniform="${page.teacher === 'laugh' || solved ? 3 : 2}" data-pose="0" aria-label="Кэй Акияма"></canvas></div>`;
@@ -134,9 +160,10 @@ export function stage(page, solved, feedback, progress) {
   const actor = (row, pose) => `<canvas class="actor" width="444" height="444"
     ${(page.uniform || (season!=='spring' && street)) && row !== 2 ? `data-uniform="${row}"` : ''} data-pose="${pose}" data-row="${row}" aria-label="${['Кото','Юи','Мио'][row]}"></canvas>`;
   if (page.mio && page.solo && page.yui) return `<div class="stage duo with-mio" ${look} ${style}>${frame}${actor(0,koto)}${actor(2,mioPose)}</div>`;
-  if (page.ren) return `<div class="stage duo" ${look} ${style}>${frame}${actor(0,koto)}
+  const companion = page.scene === 'matsuri' ? '' : actor(0,koto);
+  if (page.ren) return `<div class="stage duo" ${look} ${style}>${frame}${companion}
     <canvas class="actor" width="444" height="444" data-row="1" data-ren data-pose="2" aria-label="Рэн"></canvas></div>`;
-  if (page.haru) return `<div class="stage duo" ${look} ${style}>${frame}${actor(0,koto)}
+  if (page.haru) return `<div class="stage duo" ${look} ${style}>${frame}${companion}
     <canvas class="actor" width="444" height="444" data-row="1" data-haru data-pose="${solved || page.haru==='smile' ? 1 : 0}" aria-label="Хару"></canvas></div>`;
   return `<div class="stage ${outdoor ? 'outside' : ''} ${page.mio ? 'trio' : duo ? 'duo' : ''}"
     ${look} ${style}>${frame}${foliage}

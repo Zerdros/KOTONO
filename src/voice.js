@@ -1,5 +1,29 @@
 import { clips } from './voice-index.js';
 
+const soundIcon = `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15V9h4l5-4v14l-5-4zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>`;
+
+export function studyButton(text,label='Послушать фразу'){
+  return `<button type="button" class="listen study-play" data-listen="${text}">${soundIcon}${label}</button>`;
+}
+
+const bars=[7,12,23,17,9,15,28,21,11,7,18,24,16,10,19,29,25,11,6,12,18,9,15,25,19,11,6,12,8]
+  .map((h,i)=>`<i style="height:${h}px;animation-delay:-${i%7*65}ms"></i>`).join('');
+
+// Only listening tasks hide their transcript. Ordinary examples stay visible.
+export function listeningText(page){
+  return page.recording || ((page.listening || page.beat || page.parts) && page.sample);
+}
+
+export function listeningCard(text,{reading,open=false,review=false}={}){
+  const caption=reading || `<span lang="ja">${text}</span>`;
+  return `<div class="bus-play${reading?' may-hear':''}">
+    <div class="bus-tape" aria-hidden="true"></div>
+    <div class="tape-label">${review?'Контрольная':'Аудирование'}<div class="wave" aria-hidden="true">${bars}</div></div>
+    <button type="button" class="listen" data-listen="${text}">▶ Слушать</button>
+    <details data-clip="${text}" ${open?'open':''}><summary>${reading?'Показать чтение':'Показать текст'}</summary>${caption}</details>
+  </div>`;
+}
+
 let current, context;
 const recent = new Map();
 
@@ -85,11 +109,11 @@ export function playClip(button,finished,failed){
 
 export function clipButton(text,compact=false){
   if(!Object.hasOwn(clips,text)) return '';
-  return `<button type="button" class="clip" data-listen="${text}" aria-label="Послушать ${text}">▶${compact?'':' <span lang="ja">'+text+'</span>'}</button>`;
+  return `<button type="button" class="clip" data-listen="${text}" aria-label="Послушать ${text}" title="Послушать">▶${compact?'':' <span lang="ja">'+text+'</span>'}</button>`;
 }
 
 export function examples(page,solved,sent){
-  if(page.hear || page.recording || page.compare || page.compareTopic) return '';
+  if(page.hear || listeningText(page) || page.compare || page.compareTopic) return '';
   if(!solved && (page.answers || page.match || page.envelope || page.rule || page.beat)) return '';
   const shown=new Set([page.word,page.kana,page.sample,page.voice,...(page.lines||[]).map(line=>line[0])].map(s=>clips[s]));
   const buttons=[];

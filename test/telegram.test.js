@@ -49,14 +49,14 @@ test('На старом клиенте доступны запуск и раск
   assert.equal(count,2);
 });
 
-test('Переход через тестовое меню к каждой сцене всех 25 глав не меняет сохранения',async()=>{
+test('Переход через тестовое меню к каждой сцене всех 33 глав не меняет сохранения',async()=>{
   globalThis.Image=class {};
   globalThis.window={scrollTo(){}};
   let writes=0;
   globalThis.localStorage={getItem:()=>null,setItem:()=>writes++};
   const {openAdmin}=await import('../src/admin.js');
   const {chapters}=await import('../src/chapter.js');
-  assert.equal(chapters.length,25);
+  assert.equal(chapters.length,33);
   const handlers=new Set();
   let select, submit;
   const input={value:'test',focus(){}};
@@ -188,4 +188,31 @@ test('Сохранение Telegram после 15-й главы возвраща
   assert.equal(resumed.bookPage,14);
   assert.deepEqual(resumed.displayed,['lights']);
   assert.equal(saves.get('kotono-town:v1'),'web');
+});
+
+test('Сохранение Telegram после 25 глав продолжает историю с пляжа и хранит новые закладки',async()=>{
+  const {previewProgress}=await import('../src/admin.js');
+  const {loadProgress,saveProgress}=await import('../src/state.js');
+  const {activeChapter,chapters}=await import('../src/chapter.js');
+  const old=previewProgress(25);
+  for(const chapter of chapters.slice(25))delete old[chapter.key];
+  old.xp=2500;
+  old.yen=260;
+  const saves=new Map([['kotono-town:telegram-test:v1',JSON.stringify(old)]]);
+  const storage={getItem:k=>saves.get(k),setItem:(k,v)=>saves.set(k,v)};
+  const progress=loadProgress(storage);
+  for(const [i,c] of chapters.entries()){
+    if(i<25)continue;
+    assert.equal(activeChapter(progress),i);
+    assert.equal(progress[c.key],0);
+    progress[c.key]=3;
+    assert.ok(saveProgress(progress,storage));
+    const resumed=loadProgress(storage);
+    assert.equal(resumed[c.key],3);
+    assert.equal(resumed.xp,2500);
+    assert.equal(resumed.yen,260);
+    progress.quests.push(c.quest);
+  }
+  assert.equal(activeChapter(progress),-1);
+  assert.equal(saves.size,1);
 });
