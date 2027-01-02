@@ -1661,14 +1661,14 @@ progress::-moz-progress-bar {
 }
 .stop .stage {isolation:isolate}
 .stop .stage::after {
-  content:"";position:absolute;inset:20% -8% 2% auto;width:52%;
+  content:"";position:absolute;inset:10% -3% 29% auto;width:27%;transform-origin:0 75%;
   background:url(../assets/morning-bus.svg) bottom right / contain no-repeat;
 }
 .stop .actor {z-index:1}
 .bus-shots i {filter:brightness(.8) saturate(.72)}
 @media (prefers-reduced-motion:no-preference) {
   .stop.arrival .stage::after {animation:bus-arrive 1.4s ease-out}
-  @keyframes bus-arrive {from {transform:translateX(40%)}}
+  @keyframes bus-arrive {from {transform:translate(-58%, -14%) scale(.19)}}
 }
 
 @media (max-width: 460px) {
