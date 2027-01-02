@@ -408,7 +408,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.intro ? introduction(progress, p.rehearse) : ''}
           ${messages}<p>${p.text}</p>
           ${check && p.answers && solved && (p.prompt || winter)
-            ? listeningCard(winter?p.answers[p.correct]:p.prompt,{review:true}) : examples(p,solved,sent)}
+            ? listeningCard(winter?p.reviewClip:p.prompt,{review:true}) : examples(p,solved,sent)}
           ${festivalTask(p,solved,taps)}
           ${p.parts && !solved ? `<div class="mora-puzzle">
             <strong lang="ja" aria-live="polite">${p.parts.map((_,i)=>selected[i]||'＿').join(' · ')}</strong>
@@ -421,7 +421,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.tracing ? fairMap(solved) : ''}
           ${p.boots ? calendarBoots(progress.laceBoot) : ''}
           ${p.wishStrip ? wishStrip : ''}
-          ${winter ? winterArt(p) : ''}
+          ${winter ? winterArt(p,solved) : ''}
           ${p.snowReport ? winterReport(progress) : ''}
           ${p.boundBook ? boundBook : ''}
           ${p.tramNote ? tramNote : ''}

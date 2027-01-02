@@ -1827,6 +1827,9 @@ button.voicing {background:#ffe5a0;color:#482948;box-shadow:0 0 0 3px #f29153}
   background:#345a6a; color:#ffe49e; font-style:normal; font-size:clamp(20px,3vw,32px);
   border-radius:50% 50% 2px 2px; padding:6px 0; width:17%; box-shadow:inset 0 0 0 3px #c18e50;
 }
+.snow-windows svg {display:block;width:68%;margin:4px auto}
+.snow-windows .current {outline:3px solid #ba3651;outline-offset:1px}
+.snow-windows .lit {background:#ffe59c;color:#762841;box-shadow:inset 0 0 0 3px #d38b34,0 0 10px #ffc54a}
 .snow-cake {width:min(230px,82%);margin:0 auto}
 .snow-berry {background:#ffe5cb;border-radius:20px;box-shadow:inset 0 -7px #d99f98;margin:auto;width:min(210px,80%);height:34px}
 .snow-berry i {display:block;background:#d52549;width:28px;height:26px;margin-left:70%;border-top:7px solid #469153;clip-path:polygon(15% 0,85% 0,100% 50%,58% 100%,42% 100%,0 50%)}

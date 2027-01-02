@@ -2356,6 +2356,8 @@ test('23–25 декабря · 18 заданий без новых карточ
         else if(help)app.click('winter-help');
         app.click('pick',p.correct);
       }
+      if(p.answers)assert.ok(app.innerHTML.includes('data-listen="'+p.reviewClip+'"'),p.title);
+      if(p.title==='На шесть минут раньше')assert.match(app.innerHTML,help?/Обернись/:/читательскому билету/);
       if(p.group)assert.equal(loadProgress().winterFirst[winterId(p)],!help,p.title);
       if(p.choice)app.click('pick',Number(help));
       else app.click();
@@ -2381,4 +2383,28 @@ test('23–25 декабря · 18 заданий без новых карточ
     assert.deepEqual(loadProgress().winterFirst,saved.winterFirst);
     assert.equal(loadProgress().xp,player.xp);
   }
+});
+
+test('Открытка Юи · японский звук всех ответов и сохранение места в главе 34',async()=>{
+  const {clips}=await import('../src/voice-index.js');
+  const {winterArt,christmasMemory}=await import('../src/christmas.js');
+  const {pages}=chapters[33];
+  assert.equal(pages.length,45);
+  for(const p of pages.filter(p=>p.answers)){
+    assert.ok(clips[p.reviewClip],p.title);
+    if(p.card.startsWith('w:'))assert.equal(p.reviewClip,p.card.slice(2));
+  }
+  const old=previewProgress(33,23);
+  old.winterFirst={'w:あした':false,'k:ね':true};
+  old.winterGraded=['w:あした','k:ね'];
+  const saved=storage(old),app=screen();
+  chapter(app,saved,()=>{},()=>{});
+  assert.equal(saved.christmasPage,23);
+  assert.match(app.innerHTML,/Третье окошко/);
+  assert.match(app.innerHTML,/открыто 2 из 5/);
+  app.click('pick',2);
+  assert.match(app.innerHTML,/открыто 3 из 5/);
+  assert.deepEqual(loadProgress().winterFirst,{...old.winterFirst,'w:いっしょに':true});
+  assert.match(winterArt(pages[37]),/Яблочный пирог Аи/);
+  assert.match(christmasMemory(saved),/ごじにはしにいきます。/);
 });
