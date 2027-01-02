@@ -1,12 +1,12 @@
 import { sceneFrame } from './art.js';
 import { levelOf } from './room.js';
-import { seasonGallery } from './seasons.js';
+import { seasonFor, seasonGallery } from './seasons.js';
 import { meeting } from './questions.js';
 import { castGroup, people, portrait } from './people.js';
 import { decks } from './review.js';
 import { lessons } from './data.js';
 import { dueCards } from './memory.js';
-import { chapters, activeChapter, topic } from './chapter.js';
+import { chapters, activeChapter, storyDay, topic } from './chapter.js';
 
 const friends = [
   ['Юи', 'Умеет разговорить кого угодно. Собирает обёртки от конфет и знает, в какой пекарне после трёх продают тёплые булочки.'],
@@ -41,7 +41,7 @@ export function menu(progress) {
   const page = progress[key];
   const action = current === -1 ? 'В город' : page ? 'Продолжить' : active ? 'Начать главу' : 'Начать историю';
   return `<main class="start">
-    <header class="coast">
+    <header class="coast ${seasonFor(storyDay(progress))}">
       <div class="balance">Ур. ${levelOf(progress.xp)} <span>★ ${progress.xp} XP</span> ¥ ${progress.yen}</div>
       <h1>KOTONO<i>Town</i></h1>
     </header>

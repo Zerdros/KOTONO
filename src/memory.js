@@ -5,7 +5,7 @@ const intervals = [10 * minute, day, 3 * day, 7 * day, 14 * day, 30 * day];
 export function restoreMemory(saved) {
   const result = {};
   for (const [id, card] of Object.entries(saved || {})) {
-    if (!/^[wk]:[ぁ-ゖ]+$/u.test(id) || !Number.isSafeInteger(card?.due) || card.due < 0 ||
+    if (!/^(?:[wk]:[ぁ-ゖ]+|k:[ァ-ヶ])$/u.test(id) || !Number.isSafeInteger(card?.due) || card.due < 0 ||
         !Number.isInteger(card.level) || card.level < 0 || card.level >= intervals.length) continue;
     result[id] = { due: card.due, level: card.level, hard: card.hard === true };
   }

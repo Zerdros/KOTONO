@@ -100,3 +100,21 @@ export function costume(canvas, sheet, pose) {
   cache.set(key,cell);
   return cell;
 }
+
+// A location on the map follows the current day. Story pages use their own date.
+const winterViews = new Set(['room','tram','library','bridge','grocery','checkout','kitchen','park','school','yui','gym','covered','radio','lab','town']);
+const autumnViews = new Set(['town','room','park','bridge','library','grocery']);
+const leafyViews = new Set(['arcade','stop','gym','room','school','classroom','schoolgate','yui','tram','covered','boutique','town']);
+export function backdropFor(place,day=1) {
+  const season=seasonFor(day);
+  if(season==='winter' && winterViews.has(place))return place+'-winter';
+  if(season==='autumn' && day>=183){
+    if(autumnViews.has(place))return place+'-autumn';
+    if(place==='radio')return 'booth';
+    if(place==='tram')return 'fromTram';
+    if(place==='yui')return 'yuitwilight';
+  }
+  // The school year starts in bloom. By the May outing the petals have fallen.
+  if(day>=30 && leafyViews.has(place))return place+'-summer';
+  return place;
+}

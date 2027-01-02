@@ -1,4 +1,6 @@
 import { clipButton } from './voice.js';
+import { newYear } from './newYear.js';
+import { christmas } from './christmas.js';
 import { binding } from './binding.js';
 import { arrival } from './arrival.js';
 import { onAir } from './onAir.js';
@@ -51,6 +53,7 @@ export const sentences = [
 ];
 
 const gloss = {
+  'これ':'вот это','どこ':'где',
   'かみ':'бумага','ふうとう':'конверт','ください':'дайте, пожалуйста','としょかん':'библиотека',
   'いっしょに':'вместе','いきません':'не пойду', 'えき':'станция','まえ':'перед','きのう':'вчера','いきました':'ходила','みました':'посмотрела','みます':'смотрю', 'さんじ':'три часа','よじ':'четыре часа','こうどう':'актовый зал','きょうしつ':'класс', 'みせます':'покажу','みせません':'не покажу','よみません':'не буду читать','ありません':'нет вещи', 'かぎ':'ключ','あります':'есть · вещи, растения','います':'есть · люди, животные', 'まつり':'праздник','がっこう':'школа', 'はなび':'фейерверк', 'みせ':'лавка','で':'где?','うち':'дом', 'ごじ':'пять часов','いきます':'еду, иду', 'しゃしん':'фотография','おちゃ':'чай', 'を':'объект · о','かきます':'рисую','よみます':'читаю', 'さんぽ':'прогулка','えんぴつ':'карандаш', 'かばん':'сумка','べんとう':'обед с собой','かさ':'зонт', 'だれ':'кто', 'みず':'вода','ちず':'карта', 'たまご':'яйцо','りんご':'яблоко', 'わたし':'я','は':'тема · ва', 'ほん':'книга','そら':'небо', 'とり':'птица','はる':'весна','しろ':'белый','あお':'синий', 'か':'вопрос','はな':'цветы', 'あした':'завтра','はし':'мост','つき':'луна', 'こと':'Кото','です':'вежливо','ねこ':'кошка','すき':'нравится','が':'что нравится?','ほし':'звезда', 'やま':'гора', 'まち':'городок','うみ':'море','くも':'облако','と':'и', 'ふね':'лодка', 'かに':'краб', 'の':'связь', 'え':'рисунок', 'いけ':'пруд', 'に':'куда?', 'いく':'идти' };
 const existence = tokens => tokens.includes('います') || tokens.includes('あります') || tokens.includes('ありません');
@@ -58,7 +61,8 @@ const exactTime = tokens => tokens.some(t=>['さんじ','よじ','ごじ','ろ�
 const glossFor = (word,tokens) => word==='いきません' && tokens.includes('か') ? 'приглашение с か' : word==='が' && existence(tokens) ? 'кто или что есть?' : word==='に' && exactTime(tokens) ? 'во сколько?' : gloss[word];
 function explain(tokens) {
   let rule;
-  if (tokens.includes('ください')) rule = 'Сначала назови предмет. Частица を отмечает, что ты просишь, а ください делает просьбу вежливой.';
+  if (tokens.includes('どこ')) rule = 'Частица は читается «ва» и выделяет тему. После неё どこ значит «где», а ですか завершает вежливый вопрос.';
+  else if (tokens.includes('ください')) rule = 'Сначала назови предмет. Частица を отмечает, что ты просишь, а ください делает просьбу вежливой.';
   else if (tokens.includes('いきません')) rule = (tokens.includes('に') ? 'Частица に отмечает место назначения. ' : 'いっしょに означает «вместе». ') + 'В конце いきませんか звучит как приглашение. Без か получилось бы «не пойду».';
   else if (tokens.includes('としょかん') && tokens.includes('いきました')) rule = 'После きのう частица не нужна. Частица に отмечает цель движения, а ました указывает на прошлое.';
   else if (tokens.includes('まえ')) rule = 'Частица の связывает ориентир с まえ. Получается место перед станцией.';
@@ -138,10 +142,12 @@ export const practiceSets = progress => [
   { quest:'onAir', title:'Пять минут тишины', drills:onAir.filter(p=>p.rule) },
   { quest:'arrival', title:'Одну остановку пешком', drills:arrival.filter(p=>p.rule) },
   { quest:'binding', title:'Бумага для одного экземпляра', drills:binding.filter(p=>p.rule) },
+  { quest:'newYear', title:'Пока мама загадывает желание', drills:newYear.filter(p=>p.rule) },
+  { quest:'christmas', title:'Под светящимися звёздами', drills:christmas.filter(p=>p.rule) },
 ];
 export function mistake(p, tokens) {
   if (p.answersInOrder.includes(tokens.join(' '))) return '';
-  if (p.rule.startsWith('binding') || p.rule.startsWith('arrival') || p.rule.startsWith('air') || p.rule.startsWith('album') || existence(p.tokens) || p.rule.startsWith('fair') || p.rule.startsWith('window')) return p.hint;
+  if (p.rule.startsWith('newYear') || p.rule.startsWith('snow') || p.rule.startsWith('binding') || p.rule.startsWith('arrival') || p.rule.startsWith('air') || p.rule.startsWith('album') || existence(p.tokens) || p.rule.startsWith('fair') || p.rule.startsWith('window')) return p.hint;
   if (p.tokens.includes('いきます') || p.rule==='busView' || p.rule==='wishPhoto') return p.hint;
   if (p.rule==='myBook') return 'Сначала владелец わたし, затем の и сама вещь.';
   if (p.tokens.includes('を')) return p.hint;

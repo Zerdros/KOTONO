@@ -1,4 +1,5 @@
 import { sceneFrame } from './art.js';
+import { backdropFor } from './seasons.js';
 import { items } from './data.js';
 
 export const levelOf = xp => 1 + Math.floor(xp / 100);
@@ -36,12 +37,12 @@ export function decor(p,atLamp=false) {
     ${has('print') ? '<g transform="translate(3 63) rotate(-5)"><rect width="44" height="32" fill="#ffefdb" stroke="#692f4b"/><image href="./assets/tram.webp" x="2" y="2" width="40" height="25"/>'+['#31305a','#b86839','#271f39','#9e483d','#16122d'].map((c,i)=>`<circle cx="${7+i*7.5}" cy="${16+i%2*3}" r="4" fill="${c}"/><rect x="${4+i*7.5}" y="${20+i%2*3}" width="6" height="5" fill="${c}"/>`).join('')+'<rect x="17" y="-2" width="10" height="5" fill="#f1c48b"/></g>' : ''}
   </svg>`;
 }
-export const roomView = p => `<div class="scene interior bedroom" role="img" aria-label="Комната Кото">${sceneFrame(0,'xMidYMid',decor(p))}</div>`;
-export function room(p) {
+export const roomView = (p,day=1) => `<div class="scene interior bedroom ${backdropFor('room',day)}" role="img" aria-label="Комната Кото">${backdropFor('room',day)==='room' ? sceneFrame(0,'xMidYMid',decor(p)) : decor(p)}</div>`;
+export function room(p,day) {
   return `<main class="content-shell gift-shop"><div class="section-heading"><h1>Комната Кото</h1>
     <details><summary>Как получать XP и йены</summary>
     <p>За главу получаешь 100 XP и ¥50, за первый пройденный урок каждого ряда — 50 XP и ¥30. Каждые 100 XP дают уровень. Воспоминания открываются по мере знакомства с друзьями. Покупка оплачивается один раз. Украшения можно убрать и вернуть бесплатно. Воспоминания хранятся в дневнике.</p></details></div>
-    <div class="location-grid"><div class="room-view">${roomView(p)}${album(p)}</div>
+    <div class="location-grid"><div class="room-view">${roomView(p,day)}${album(p)}</div>
     <section class="panel padded goods" aria-label="Подарки и уют"><h2>Подарки и уют</h2><div class="item-list">${items.map(item=>{
       const owned=p.owned.includes(item.id), visible=p.displayed.includes(item.id);
       const locked=item.quest&&!p.quests.includes(item.quest);
