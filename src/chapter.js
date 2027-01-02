@@ -1,4 +1,5 @@
 import { playClip, stopClip, examples, clipButton, studyButton, listeningCard, listeningText } from './voice.js';
+import { christmas, winterId, winterArt, winterReport } from './christmas.js';
 import { binding, boundBook, wishStrip, calendarBoots } from './binding.js';
 import { arrival, arrivalScene, routeSlip } from './arrival.js';
 import { onAir, fairScene, fairMap, tramNote } from './onAir.js';
@@ -185,6 +186,7 @@ chapters.push({title:'У меня уже есть планы',key:'albumPage',qu
 chapters.push({title:'Пять минут тишины',key:'airPage',quest:'onAir',topic:'На слух · Время и место',pages:onAir});
 chapters.push({title:'Одну остановку пешком',key:'arrivalPage',quest:'arrival',topic:'Вчера и завтра · ました',pages:arrival});
 chapters.push({title:'Бумага для одного экземпляра',key:'bindingPage',quest:'binding',topic:'Просьба и приглашение · をください и ませんか',pages:binding});
+chapters.push({title:'Под светящимися звёздами',key:'christmasPage',quest:'christmas',topic:'Хирагана · Рождественская проверка',pages:christmas});
 const counting = [['いち','ити'],['に','ни'],['さん','сан'],['よん','ён'],['ご','го'],['ろく','року'],['なな','нана'],['はち','хати'],['きゅう','кюу'],['じゅう','дзюу']];
 function numberCards(pair) {
   const offset=(pair-1)*2;
@@ -262,6 +264,12 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     persist();
   }
   const section = quest==='may' ? maySection(progress) : personalize ? personalize(progress) : pages;
+  const winter = quest==='christmas' && !replay;
+  function winterAttempt(p,correct){
+    if (!winter || !p.group || Object.hasOwn(progress.winterFirst,winterId(p))) return;
+    progress.winterFirst[winterId(p)]=correct;
+    persist();
+  }
   const exam = quest === 'exam';
   if (exam && !progress.exam) {
     progress.exam = { seed: Math.floor(Math.random() * 4294967296), picks: [] };
@@ -347,10 +355,10 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     const messages = p.chat ? `<div class="messages">${sent ? `<div class="out"><b>Кото</b>${sent}。</div>` : ""}${p.chat.map(([who,msg]) =>
       `<div class="${who === 'Кото' ? 'out' : ''}"><b>${who}</b>${msg}</div>`).join('')}
       ${solved && p.sendShopping ? '<div class="out"><b>Кото · Отправлено</b>あした — завтра. Пойдём за покупками?</div>' : ''}</div>` : '';
-    const notes = exam || may ? null : notebook(progress);
+    const notes = exam || may || winter ? null : notebook(progress);
     const changed = previousScene !== p.scene;
     previousScene = p.scene;
-    const check = exam || may;
+    const check = exam || may || winter;
     const phrase = p.rule && solved ? selected.join('')+(selected.at(-1)==='か'?'？':'') : '';
     const choices = p.answers || p.choice || p.envelope || p.match;
     const builder = p.rule ? puzzle(p, selected, solved, drills) : '';
@@ -399,8 +407,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.roster ? `<div class="roster"><b>1-Б</b><span lang="ja">こと</span><span lang="ja">ゆい</span><span lang="ja">${p.together || solved ? 'みお' : '···'}</span></div>` : ''}
           ${p.intro ? introduction(progress, p.rehearse) : ''}
           ${messages}<p>${p.text}</p>
-          ${check && p.answers && solved && p.prompt
-            ? listeningCard(p.prompt,{review:true}) : examples(p,solved,sent)}
+          ${check && p.answers && solved && (p.prompt || winter)
+            ? listeningCard(winter?p.answers[p.correct]:p.prompt,{review:true}) : examples(p,solved,sent)}
           ${festivalTask(p,solved,taps)}
           ${p.parts && !solved ? `<div class="mora-puzzle">
             <strong lang="ja" aria-live="polite">${p.parts.map((_,i)=>selected[i]||'＿').join(' · ')}</strong>
@@ -413,6 +421,8 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.tracing ? fairMap(solved) : ''}
           ${p.boots ? calendarBoots(progress.laceBoot) : ''}
           ${p.wishStrip ? wishStrip : ''}
+          ${winter ? winterArt(p) : ''}
+          ${p.snowReport ? winterReport(progress) : ''}
           ${p.boundBook ? boundBook : ''}
           ${p.tramNote ? tramNote : ''}
           ${p.stem ? `<div class="verb-ending" lang="ja">${p.stem}<b>${solved?p.match[p.correct]:'…'}</b></div>` : ''}
@@ -425,7 +435,9 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.bookplate ? bookplate() : ''}
           ${p.compareTopic ? '<div class="topic-audio"><button class="listen" data-listen="はな">▶ <span lang="ja"><b>は</b>な</span></button><button class="listen" data-listen="わたしはことです">▶ <span lang="ja">わたし<b>は</b>ことです。</span></button></div>' : ''}
           ${p.translationNote ? '<details><summary>Показать перевод</summary>'+p.translationNote+'</details>' : ''}
-          ${p.sample && !recording ? studyButton(p.sample,`<span lang="ja">${p.sample}</span>`) : ''}
+          ${winter && p.group ? `<div class="snow-check">${p.group} · ${christmas.slice(0,index-start+1).filter(q=>q.group===p.group).length} из ${christmas.filter(q=>q.group===p.group).length}
+            ${!solved && !p.rule ? '<button class="secondary" data-winter-help>Подсказка</button>' : ''}</div>` : ''}
+          ${p.sample && !recording ? studyButton(p.sample,p.postcard || p.postTime ? undefined : `<span lang="ja">${p.sample}</span>`) : ''}
           ${builder}
           ${phrase ? (check ? listeningCard(phrase,{review:true}) : studyButton(phrase)) : ''}
           ${basket.length && p.scene === 'grocery' ? `<div class="basket">Корзина · ${basket.length}/3 ${basket.map(q=>picture(q.buy)).join('')}</div>` : ''}
@@ -450,6 +462,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     const button = event.target.closest('button');
     if (!button) {
       const currentPage=questions[index-start];
+      if (winter && currentPage.recording && event.target.closest('.bus-play summary')) winterAttempt(currentPage,false);
       if (may && currentPage.hear && event.target.closest('.may-hear summary') && progress.may.first[currentPage.card]===undefined) {
         (progress.may.listening ??= {})[currentPage.card]='text';
         persist();
@@ -460,6 +473,13 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     if (button.hasAttribute('data-pause')) {
       app.removeEventListener('click', handle);
       onMenu();
+      return;
+    }
+    if (winter && button.hasAttribute('data-winter-help')) {
+      const currentPage=questions[index-start];
+      winterAttempt(currentPage,false);
+      feedback=currentPage.hint+' Ответ: '+(currentPage.answers || currentPage.match)[currentPage.correct]+'.';
+      show();
       return;
     }
     if (button.dataset.listen) {
@@ -475,6 +495,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
       };
       const unavailable = () => {
         markListening('text');
+        winterAttempt(audioPage,false);
         if (listeningText(audioPage)) {
           const captions=app.querySelector('.bus-play details');
           if (captions && status.isConnected) captions.open=true;
@@ -579,6 +600,9 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     if (p.rule && !solved) {
       const { tile, build } = button.dataset;
       feedback = '';
+      if (winter && (build==='hint' || (build==='check' && selected.length===tileCount(p)))) {
+        winterAttempt(p,build==='check' && !mistake(p,selected));
+      }
       if (may && (build==='hint' || (build==='check' && selected.length===tileCount(p)))) {
         progress.may.first[p.rule] ??= build==='check' && !mistake(p,selected);
         persist();
@@ -620,6 +644,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     }
     if ((p.envelope || p.match) && !solved) {
       solved = Number(button.dataset.pick) === p.correct;
+      winterAttempt(p,solved);
       feedback = solved ? p.success : p.hint;
       show();
       return;
@@ -627,10 +652,13 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     if (p.answers && !solved) {
       const pick = Number(button.dataset.pick);
       solved = pick === p.correct || pick === p.also;
+      const alreadyGraded = winter && progress.winterGraded?.includes(p.card);
+      winterAttempt(p,solved);
       if (may) progress.may.first[p.card] ??= Number(button.dataset.pick);
       if (exam) progress.exam.picks[index-start-1] = Number(button.dataset.pick);
-      if (!missed && p.card) {
-        grade(progress, p.card, solved);
+      if (!missed && p.card && !alreadyGraded) {
+        if (winter) progress.winterGraded.push(p.card);
+        grade(progress, p.card, winter ? progress.winterFirst[winterId(p)] : solved);
         persist();
       }
       if (!solved) missed = true;

@@ -128,8 +128,8 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 15);
-  assert.equal(progress.xp,4200);
-  assert.equal(progress.yen,2345);
+  assert.equal(progress.xp,4300);
+  assert.equal(progress.yen,2395);
   assert.equal(decks(progress).words.length, 148);
   assert.ok(menu(progress).includes('В город'));
 });
@@ -603,7 +603,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125,137,156,170,184,199,225,253]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125,137,156,170,184,199,225,253,266]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -2252,7 +2252,7 @@ test('10 декабря · приглашение Ае, обе версии ка
     chapter(app,saved,()=>{},()=>{});
     app.click();
     const done=loadProgress();
-    assert.equal(activeChapter(done),-1);
+    assert.equal(activeChapter(done),33);
     assert.match(bindingMemory(done),/23 декабря/);
     review(app,done)('binding');
     assert.match(app.innerHTML,/Карточка 1 из 7/);
@@ -2320,5 +2320,65 @@ test('Контрольные · чтение открывается после �
       assert.ok(app.innerHTML.includes('data-listen="'+(p.hear||p.prompt)+'"'),p.title);
       close();
     }
+  }
+});
+
+test('23–25 декабря · 18 заданий без новых карточек, оба ответа Юи и итог с подсказками',async()=>{
+  const {winterTasks,winterId,christmasMemory}=await import('../src/christmas.js');
+  const {stage}=await import('../src/actors.js');
+  const {grammarNotes}=await import('../src/grammar.js');
+  const {pages}=chapters[33];
+  assert.deepEqual([...new Set(pages.map(p=>p.day))],[266,267,268]);
+  assert.deepEqual(pages.map(p=>p.time),pages.map(p=>p.time).sort());
+  assert.ok(pages.every(p=>!p.kana && !p.word));
+  assert.equal(new Set(winterTasks.map(winterId)).size,18);
+  assert.deepEqual(['Чтение','Смысл слов','Фразы','На слух'].map(g=>winterTasks.filter(p=>p.group===g).length),[8,5,3,2]);
+  assert.match(stage(pages.find(p=>p.scene==='bridge')),/data-season-look="winter" data-street="true"/);
+  for(const help of [false,true]){
+    const old=previewProgress(33);
+    delete old.christmasPage;
+    delete old.winterFirst;
+    delete old.winterGraded;
+    const player=storage(old),app=screen();
+    assert.equal(player.christmasPage,0);
+    let done=false;
+    chapter(app,player,()=>{done=true;},()=>{});
+    for(const [i,p] of pages.entries()){
+      assert.equal(player.christmasPage,i);
+      assert.equal(storyDay(player),p.day);
+      if(p.rule){
+        if(help)app.click('build','hint');
+        for(const word of p.answersInOrder[0].split(' '))app.click('tile',word);
+        app.click('build','check');
+      }
+      if(p.answers || p.match){
+        if(help && p.recording)app.handle({target:{closest:query=>query==='.bus-play summary'}});
+        else if(help)app.click('winter-help');
+        app.click('pick',p.correct);
+      }
+      if(p.group)assert.equal(loadProgress().winterFirst[winterId(p)],!help,p.title);
+      if(p.choice)app.click('pick',Number(help));
+      else app.click();
+    }
+    assert.ok(done);
+    const saved=loadProgress();
+    assert.equal(activeChapter(saved),-1);
+    assert.equal(storyDay(saved),268);
+    assert.equal(saved.snowCasual,help);
+    assert.equal(saved.winterGraded.length,13);
+    const diary=christmasMemory(saved);
+    assert.match(diary,help?/0 из 8/:/8 из 8/);
+    assert.match(diary,help?/うん、いいよ。/:/もちろん！/);
+    assert.doesNotMatch(grammarNotes(saved),/undefined/);
+    review(app,saved)('christmas');
+    assert.match(app.innerHTML,/Карточка 1 из 13/);
+    chapter(app,saved,()=>{},()=>{},false,'christmas');
+    for(const p of pages.filter(p=>p.rule)){
+      for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+      app.click('build','check');
+      app.click();
+    }
+    assert.deepEqual(loadProgress().winterFirst,saved.winterFirst);
+    assert.equal(loadProgress().xp,player.xp);
   }
 });

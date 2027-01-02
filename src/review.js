@@ -1,3 +1,4 @@
+import { winterTasks } from './christmas.js';
 import { clipButton } from './voice.js';
 import { dueCards, grade, cardId } from './memory.js';
 import { saveProgress } from './state.js';
@@ -80,7 +81,10 @@ export function review(app, progress) {
       open = false;
     } else {
       const chapterSet = { library:'atlas', pond:'pond', bridge:'bridgeTrip', classroom:'firstDay', covered:'rain', lab:'photo', lunch:'lunch', prints:'prints', covers:'covers', milk:'milk', parcel:'parcel', picnic:'picnic', tanabata:'tanabata', bus:'bus', shore:'shore', matsuri:'matsuri', window:'window', blueKey:'blueKey', album:'album', onAir:'onAir', arrival:'arrival', binding:'binding' }[action];
-      if (action === 'may') cards = all.filter(c => mayErrors.has(cardId(c)));
+      if (action === 'christmas') {
+        const ids = new Set(winterTasks.map(p=>p.card).filter(Boolean));
+        cards = all.filter(c=>ids.has(cardId(c)));
+      } else if (action === 'may') cards = all.filter(c => mayErrors.has(cardId(c)));
       else if (action === 'exam') cards = all.filter(c => mistakes.has(cardId(c)));
       else if (chapterSet) {
         const words = chapters.find(c => c.quest === chapterSet).pages.map(p => p.word).filter(Boolean);

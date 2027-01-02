@@ -1,4 +1,5 @@
 import { clipButton } from './voice.js';
+import { christmas } from './christmas.js';
 import { binding } from './binding.js';
 import { arrival } from './arrival.js';
 import { onAir } from './onAir.js';
@@ -138,10 +139,11 @@ export const practiceSets = progress => [
   { quest:'onAir', title:'Пять минут тишины', drills:onAir.filter(p=>p.rule) },
   { quest:'arrival', title:'Одну остановку пешком', drills:arrival.filter(p=>p.rule) },
   { quest:'binding', title:'Бумага для одного экземпляра', drills:binding.filter(p=>p.rule) },
+  { quest:'christmas', title:'Под светящимися звёздами', drills:christmas.filter(p=>p.rule) },
 ];
 export function mistake(p, tokens) {
   if (p.answersInOrder.includes(tokens.join(' '))) return '';
-  if (p.rule.startsWith('binding') || p.rule.startsWith('arrival') || p.rule.startsWith('air') || p.rule.startsWith('album') || existence(p.tokens) || p.rule.startsWith('fair') || p.rule.startsWith('window')) return p.hint;
+  if (p.rule.startsWith('snow') || p.rule.startsWith('binding') || p.rule.startsWith('arrival') || p.rule.startsWith('air') || p.rule.startsWith('album') || existence(p.tokens) || p.rule.startsWith('fair') || p.rule.startsWith('window')) return p.hint;
   if (p.tokens.includes('いきます') || p.rule==='busView' || p.rule==='wishPhoto') return p.hint;
   if (p.rule==='myBook') return 'Сначала владелец わたし, затем の и сама вещь.';
   if (p.tokens.includes('を')) return p.hint;
