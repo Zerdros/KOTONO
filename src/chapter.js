@@ -1,4 +1,5 @@
 import { playClip, stopClip, examples, clipButton, studyButton, listeningCard, listeningText } from './voice.js';
+import { newYear, vowelStrip } from './newYear.js';
 import { christmas, winterId, winterArt, winterReport } from './christmas.js';
 import { binding, boundBook, wishStrip, calendarBoots } from './binding.js';
 import { arrival, arrivalScene, routeSlip } from './arrival.js';
@@ -187,6 +188,7 @@ chapters.push({title:'Пять минут тишины',key:'airPage',quest:'onA
 chapters.push({title:'Одну остановку пешком',key:'arrivalPage',quest:'arrival',topic:'Вчера и завтра · ました',pages:arrival});
 chapters.push({title:'Бумага для одного экземпляра',key:'bindingPage',quest:'binding',topic:'Просьба и приглашение · をください и ませんか',pages:binding});
 chapters.push({title:'Под светящимися звёздами',key:'christmasPage',quest:'christmas',topic:'Хирагана · Рождественская проверка',pages:christmas});
+chapters.push({title:'Пока мама загадывает желание',key:'newYearPage',quest:'newYear',topic:'Катакана · ア・イ・ウ・エ・オ',pages:newYear});
 const counting = [['いち','ити'],['に','ни'],['さん','сан'],['よん','ён'],['ご','го'],['ろく','року'],['なな','нана'],['はち','хати'],['きゅう','кюу'],['じゅう','дзюу']];
 function numberCards(pair) {
   const offset=(pair-1)*2;
@@ -316,7 +318,7 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
     }
     if (!replay && p.meetTeacher && finishQuest(progress, 'teacher')) persist();
     if (!replay && p.unlock && finishQuest(progress,p.unlock)) {
-      feedback = p.unlock === 'tram' ? 'На карте открыта старая остановка.' :
+      feedback = p.unlock === 'shrine' ? 'На карте открыт храм.' : p.unlock === 'tram' ? 'На карте открыта старая остановка.' :
         p.unlock === 'lab' ? 'От остановки теперь можно пройти в фотолабораторию.' :
         'В школе открыта локация «' + (p.unlock === 'gym' ? 'Спортзал' : 'Крытая галерея') + '».';
       persist();
@@ -393,7 +395,9 @@ export function chapter(app, progress, onFinish, onMenu, preview = false, replay
           ${p.bento ? '<div class="lunch-boxes" role="img" aria-label="Две одинаковые коробки с синими резинками"><i></i><i></i></div>' : ''}
           ${p.signed ? bookplate(true) : ''}
           ${p.pastry ? '<div class="bun" role="img" aria-label="Горячая булочка из пекарни"><i></i></div>' : ''}
-          ${p.kana || p.word ? `<div class="flash">${picture(p.word)}<strong lang="ja">${p.kana || p.word}</strong>${p.sound || p.reading}${studyButton(p.voice || p.kana || p.word,p.kana?'Послушать знак':'Послушать слово')}</div>` : ''}
+          ${p.vowelStrip ? vowelStrip() : ''}
+          ${p.stampPicture ? picture(p.stampPicture) : ''}
+          ${p.kana || p.word ? `<div class="flash">${picture(p.word)}<strong lang="ja">${p.partner ? p.kana+' ＝ '+p.partner : p.kana || p.word}</strong>${p.sound || p.reading}${studyButton(p.voice || p.kana || p.word,p.kana?'Послушать знак':'Послушать слово')}</div>` : ''}
           ${p.prompt ? `<div class="flash"><strong lang="ja">${p.prompt}</strong></div>` : ''}
           ${exam && index === start + length - 1 ? examResult(questions,progress.exam.picks) : ''}
           ${p.found && !replay ? `<div class="folds" aria-label="Рисунок · ${p.found} из 5">${clues.map((word,i) => `<span>${i<p.found ? picture(word) : '·'}</span>`).join('')}</div>` : ''}

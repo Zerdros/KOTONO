@@ -1,4 +1,4 @@
-import { seasonFor, costume } from './seasons.js';
+import { seasonFor, backdropFor, costume } from './seasons.js';
 import { decor } from './room.js';
 // The atlas contains four poses per actor. Coordinates below are local to a cell.
 const book = 0, thinking = 1, happy = 2, surprised = 3;
@@ -116,6 +116,15 @@ const reactions = {
   'Первый читательский билет': happy,
   'Атлас у окна': happy,
   'Первый чек': happy,
+  'Ещё десять минут': thinking,
+  'А завтрак?': surprised,
+  'Ещё одно желание': happy,
+  'Пять оттисков': happy,
+  'Одна попытка': thinking,
+  'Свинья': surprised,
+  'Ура!': happy,
+  'Сюрприз': happy,
+  'Восьмой голубь': happy,
   'Пакет для мамы': happy,
   'Чистый лист': happy,
   'Письмо через два квартала': happy,
@@ -131,17 +140,18 @@ export function stage(page, solved, feedback, progress) {
   const outdoor = ['stop','arcade'].includes(page.scene) || (page.leg && street) || (duo && !['classroom','grocery','library'].includes(page.scene)) || page.scene === 'town';
   const night = page.scene === 'evening' || ['Снова дома','Первый день дома'].includes(page.title);
   const background = outdoor ? (['hill','arcade'].includes(page.scene) ? 2 : 3) : Number(night);
-  const backdrop = ['fromSchool','fromTram','oldBooks','quay','ride','exhibit','fairHall','auditorium','noodles','booth','deskmates','draft','yuitwilight','silhouettes','belongings','council','beans','lap','storage','autumngate','september','matsuri','plaster','shore','boutique','yui','tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
-    ? `background:url(./assets/${page.scene}.webp) center / cover`
+  const view=page.scene==='morning' ? 'room' : page.scene==='town' && page.leg ? 'stop' : page.scene;
+  const file=page.morningKitchen ? 'kitchen-morning' : backdropFor(view,page.day);
+  const backdrop = file!==view || ['shrine','stalls','fromSchool','fromTram','oldBooks','quay','ride','exhibit','fairHall','auditorium','noodles','booth','deskmates','draft','yuitwilight','silhouettes','belongings','council','beans','lap','storage','autumngate','september','matsuri','plaster','shore','boutique','yui','tram','lab','covered','gym','schoolgate','greenhouse','radio','classroom','bridge','park','kitchen','phone','grocery','checkout','library','atlas'].includes(page.scene)
+    ? `background:url(./assets/${file}.webp) center / cover`
     : `background-position:${background % 2 * 100}% ${Math.floor(background / 2) * 100}%`;
   if (page.atLamp) return `<div class="stage" ${look} style="${backdrop}">${room}</div>`;
-  const foliage = ['arcade','stop'].includes(page.scene) ? '<i class="summer-leaves" aria-hidden="true"></i>' : '';
   if (page.compareStop) return `<div class="stage stop-comparison">
     <figure><img src="./assets/fromSchool.webp" alt="Остановка со стороны школы"><figcaption>Со стороны школы</figcaption></figure>
     <figure><img src="./assets/fromTram.webp" alt="Остановка глазами приезжего"><figcaption>Со стороны трамвая</figcaption></figure>
   </div>`;
   if (page.onBoard) return `<div class="stage album-board" ${look}><img src="./assets/${page.scene}.webp" alt="Разворот на выставочном стенде"></div>`;
-  if (page.panorama) return `<div class="stage outside" ${look} style="${backdrop}">${foliage}</div>`;
+  if (page.panorama) return `<div class="stage outside" ${look} style="${backdrop}"></div>`;
   if (page.teacher) return `<div class="stage teacher" ${look} style="${backdrop}">
     <canvas class="actor" width="444" height="444" data-row="3" data-uniform="${page.teacher === 'laugh' || solved ? 3 : 2}" data-pose="0" aria-label="Кэй Акияма"></canvas></div>`;
   let koto = reactions[page.title] ?? book;
@@ -166,7 +176,7 @@ export function stage(page, solved, feedback, progress) {
     <canvas class="actor" width="444" height="444" data-row="1" data-haru data-pose="${solved || page.haru==='smile' ? 1 : 0}" aria-label="Хару"></canvas></div>`;
   return `<div class="stage ${outdoor ? 'outside' : ''} ${page.mio ? 'trio' : duo ? 'duo' : ''}"
     ${look} style="${backdrop}">
-    ${foliage}${room}${(page.scene === 'phone' && page.chat) || page.scene === 'atlas' ? '' : actor(0,koto)}${duo ? actor(1,yui) : ''}${page.mio ? actor(2,mioPose) : ''}</div>`;
+    ${room}${(page.scene === 'phone' && page.chat) || page.scene === 'atlas' ? '' : actor(0,koto)}${duo ? actor(1,yui) : ''}${page.mio ? actor(2,mioPose) : ''}</div>`;
 }
 
 const atlas = new Image();

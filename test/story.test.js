@@ -128,9 +128,9 @@ test('Весь сюжет с нуля, все чтения введены, ош�
   }
   assert.equal(activeChapter(progress), -1);
   assert.equal(progress.completed.length, 15);
-  assert.equal(progress.xp,4300);
-  assert.equal(progress.yen,2395);
-  assert.equal(decks(progress).words.length, 148);
+  assert.equal(progress.xp,4400);
+  assert.equal(progress.yen,2445);
+  assert.equal(decks(progress).words.length, 153);
   assert.ok(menu(progress).includes('В город'));
 });
 
@@ -603,7 +603,7 @@ test('До контрольной у каждого знака и слова е�
 
 test('Школьная неделя занимает семь дней, затем один день на обе части знакомства', async () => {
   const { storyDay } = await import('../src/chapter.js');
-  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125,137,156,170,184,199,225,253,266]);
+  assert.deepEqual(chapters.map((_,n)=>storyDay(previewProgress(n))),[1,2,3,3,4,4,5,5,6,7,8,8,9,9,23,24,32,44,56,59,66,76,87,97,118,125,137,156,170,184,199,225,253,266,276]);
   const done=previewProgress(11);
   done.quests.push('speech');
   assert.equal(storyDay(done),9);
@@ -1127,7 +1127,7 @@ test('3 мая · обе звезды, первая ошибка, подсказ
     for(const [i,p] of run.entries()){
       assert.equal(progress.mayPage,i);
       if(p.signed)assert.match(app.innerHTML,/Первый читатель · Мама Кото/);
-      if(p.title==='Пятая звезда')assert.ok(app.innerHTML.includes(star?'lab.webp':'tram.webp'));
+      if(p.title==='Пятая звезда')assert.ok(app.innerHTML.includes(star?'lab.webp':'tram-summer.webp'));
       if(p===audio){
         app.click('listen',p.hear);
         assert.ok(app.panel.textContent.includes(p.reading));
@@ -2293,7 +2293,7 @@ test('Все главы · кнопки звука без привязки к п
         assert.match(html,/Показать (чтение|текст)/);
         assert.doesNotMatch(html,/<details[^>]* open/);
         if(p.recording && c.quest!=='bus'){
-          app.click('pick',(p.correct+1)%p.match.length);
+          app.click('pick',(p.correct+1)%(p.match||p.answers).length);
           assert.doesNotMatch(app.innerHTML,/bus-ticket/);
         }
       }
@@ -2364,8 +2364,8 @@ test('23–25 декабря · 18 заданий без новых карточ
     }
     assert.ok(done);
     const saved=loadProgress();
-    assert.equal(activeChapter(saved),-1);
-    assert.equal(storyDay(saved),268);
+    assert.equal(activeChapter(saved),34);
+    assert.equal(storyDay(saved),276);
     assert.equal(saved.snowCasual,help);
     assert.equal(saved.winterGraded.length,13);
     const diary=christmasMemory(saved);
@@ -2407,4 +2407,84 @@ test('Открытка Юи · японский звук всех ответов
   assert.deepEqual(loadProgress().winterFirst,{...old.winterFirst,'w:いっしょに':true});
   assert.match(winterArt(pages[37]),/Яблочный пирог Аи/);
   assert.match(christmasMemory(saved),/ごじにはしにいきます。/);
+});
+
+test('2 января · обе версии подарка, две азбуки, сохранение, награда и повторение',async()=>{
+  const {vowels,newYearMemory}=await import('../src/newYear.js');
+  const {clips}=await import('../src/voice-index.js');
+  const {grammarNotes}=await import('../src/grammar.js');
+  const {pages}=chapters[34];
+  assert.equal(pages.filter(p=>p.kana).map(p=>p.kana).join(''),'アイウエオ');
+  assert.equal(pages.filter(p=>p.word).length,5);
+  assert.deepEqual(pages.map(p=>p.time),pages.map(p=>p.time).sort());
+  assert.equal(new Date(Date.UTC(2025,3,pages[0].day+1)).toISOString().slice(0,10),'2026-01-02');
+  for(const [k,h] of vowels){
+    assert.equal(clips[k],clips[h]);
+    const q=pages.find(p=>p.card==='k:'+k);
+    assert.equal(q.answers[q.correct],h);
+  }
+  for(const pocket of [false,true]){
+    const old=previewProgress(34);
+    delete old.newYearPage;
+    old.memory['k:あ']={hard:false,level:3,due:12345};
+    const player=storage(old),app=screen();
+    assert.equal(activeChapter(player),34);
+    let finish=0;
+    chapter(app,player,()=>finish++,()=>{});
+    for(const [i,p] of pages.entries()){
+      assert.equal(player.newYearPage,i);
+      assert.equal(storyDay(player),276);
+      if(p.answers || p.match)app.click('pick',p.correct);
+      if(p.rule){
+        for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+        app.click('build','check');
+      }
+      if(p.variant)assert.ok(app.innerHTML.includes(pocket?p.other:p.text));
+      if(p.choice)app.click('pick',Number(pocket));
+      else app.click();
+    }
+    const saved=loadProgress();
+    assert.equal(finish,1);
+    assert.equal(saved.pocketPig,pocket);
+    assert.ok(saved.quests.includes('shrine'));
+    assert.equal(activeChapter(saved),-1);
+    assert.equal(saved.xp,100);
+    assert.equal(saved.yen,170);
+    assert.deepEqual(saved.memory['k:あ'],old.memory['k:あ']);
+    for(const [k] of vowels)assert.ok(saved.memory['k:'+k]);
+    assert.match(newYearMemory(saved),pocket?/кармане/:/ладони/);
+    assert.doesNotMatch(grammarNotes(saved),/undefined/);
+    const practice=review(app,saved);
+    assert.match(app.innerHTML,/Катакана · 5/);
+    practice('katakana');
+    assert.match(app.innerHTML,/Карточка 1 из 5/);
+    assert.match(app.innerHTML,/>[アイウエオ]<\/strong>/);
+    practice('newYear');
+    assert.match(app.innerHTML,/Карточка 1 из 5/);
+    chapter(app,saved,()=>{},()=>{},false,'newYear');
+    for(const p of pages.filter(p=>p.rule)){
+      for(const token of p.answersInOrder[0].split(' '))app.click('tile',token);
+      app.click('build','check');
+      app.click();
+    }
+    assert.equal(loadProgress().xp,100);
+  }
+});
+
+test('Сезонные виды зависят от даты сцены, весенние воспоминания сохраняются',async()=>{
+  const {backdropFor}=await import('../src/seasons.js');
+  const {stage}=await import('../src/actors.js');
+  const {existsSync}=await import('node:fs');
+  for(const day of [1,32,87,156,199,253,268,276]){
+    for(const name of ['school','town','tram','lab','park','grocery','library','bridge','yui','gym','covered','radio']){
+      const file=backdropFor(name,day);
+      assert.ok(existsSync(new URL('../assets/'+file+'.webp',import.meta.url)),file);
+    }
+  }
+  assert.deepEqual([1,76,199,276].map(d=>backdropFor('town',d)),['town','town-summer','town-autumn','town-winter']);
+  assert.match(stage(chapters[33].pages.find(p=>p.scene==='bridge')),/bridge-winter.webp/);
+  assert.match(stage(chapters[9].pages.find(p=>p.scene==='bridge')),/bridge.webp/);
+  assert.match(stage(chapters[34].pages[0]),/room-winter.webp/);
+  assert.match(stage(chapters[34].pages.find(p=>p.scene==='kitchen')),/kitchen-morning.webp/);
+  assert.match(stage(chapters[34].pages.find(p=>p.scene==='stalls')),/data-season-look="winter" data-street="true"/);
 });

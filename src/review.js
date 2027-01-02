@@ -25,6 +25,11 @@ export function decks(progress) {
 export function review(app, progress) {
   const lists = decks(progress);
   const all = [...lists.kana, ...lists.words];
+  const katakana=lists.kana.filter(([k])=>/^[ァ-ヶ]/u.test(k));
+  if(katakana.length){
+    lists.kana=lists.kana.filter(([k])=>!/^[ァ-ヶ]/u.test(k));
+    lists.katakana=katakana;
+  }
   const mistakes = new Set(examMistakes(progress));
   const mayErrors = new Set(mayMistakes(progress));
   const due = () => dueCards(progress, all);
@@ -48,7 +53,7 @@ export function review(app, progress) {
         ${mayErrors.size ? `<button class="secondary" data-review="may">Майская прогулка · ошибки (${mayErrors.size})</button>` : ''}
         ${mistakes.size ? `<button class="secondary" data-review="exam">Ошибки контрольной · ${mistakes.size}</button>` : ''}
         ${Object.entries(lists).map(([id, entries]) => `<button class="secondary" data-review="${id}" ${entries.length ? '' : 'disabled'}>
-          ${id === 'words' ? 'Слова' : 'Хирагана'} · ${entries.length}</button>`).join('')}
+          ${id === 'words' ? 'Слова' : id === 'katakana' ? 'Катакана' : 'Хирагана'} · ${entries.length}</button>`).join('')}
         ${!lists.kana.length ? '<p>Здесь появятся карточки, когда Кото откроет первую коробку.</p><button class="primary" data-play>К истории →</button>' : ''}`;
     } else if (index === cards.length) {
       content = `<h2>Круг завершён</h2><p>Знаю · ${index - retry.length} из ${index}</p>
@@ -80,7 +85,7 @@ export function review(app, progress) {
       index++;
       open = false;
     } else {
-      const chapterSet = { library:'atlas', pond:'pond', bridge:'bridgeTrip', classroom:'firstDay', covered:'rain', lab:'photo', lunch:'lunch', prints:'prints', covers:'covers', milk:'milk', parcel:'parcel', picnic:'picnic', tanabata:'tanabata', bus:'bus', shore:'shore', matsuri:'matsuri', window:'window', blueKey:'blueKey', album:'album', onAir:'onAir', arrival:'arrival', binding:'binding' }[action];
+      const chapterSet = { newYear:'newYear', library:'atlas', pond:'pond', bridge:'bridgeTrip', classroom:'firstDay', covered:'rain', lab:'photo', lunch:'lunch', prints:'prints', covers:'covers', milk:'milk', parcel:'parcel', picnic:'picnic', tanabata:'tanabata', bus:'bus', shore:'shore', matsuri:'matsuri', window:'window', blueKey:'blueKey', album:'album', onAir:'onAir', arrival:'arrival', binding:'binding' }[action];
       if (action === 'christmas') {
         const ids = new Set(winterTasks.map(p=>p.card).filter(Boolean));
         cards = all.filter(c=>ids.has(cardId(c)));

@@ -1,4 +1,5 @@
 export const locations = {
+  shrine:{name:'Храм',icon:'⛩',position:[22,15],art:'shrine.webp'},
   tram: { name:'Трамвай', icon:'🚋', position:[54,43], art:'tram.webp' },
   bridge: { name: 'Мост', icon: '⌒', position: [80, 21], art: 'bridge.webp' },
   school: { name: 'Школа', icon: '▦', art: 'school.webp', position: [51, 24] },
