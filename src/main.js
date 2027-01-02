@@ -292,7 +292,7 @@ app.addEventListener('click', event => {
       <button class="back" data-menu>← Меню</button>
       <section class="panel exercise-panel">
         <h2>Моя тетрадь</h2>
-        <details><summary>Японская озвучка · ▶</summary><p>Нажми ▶ рядом со словом или знаком. Маленькие ゃ・ゅ・ょ звучат в сочетаниях きゃ・きゅ・きょ. Маленькую っ послушай в слове きって.</p>
+        <details><summary>Японская озвучка · ▶</summary><p>Нажми кнопку звука рядом со знаком, словом или фразой. В заданиях на слух открой текст, если не можешь включить звук. Маленькие ゃ・ゅ・ょ звучат в сочетаниях きゃ・きゅ・きょ. Маленькую っ послушай в слове きって.</p>
         <small>Голос · <a href="https://hub.aivis-project.com/aivm-models/a59cb814-0083-4369-8542-f51a29e72af7">AivisSpeech: まお</a> · ふつー</small></details>
         ${kana.length ? `<div class="kana-grid">${kana.map(([sign, sound]) =>
           `<div class="kana"><strong lang="ja">${sign}</strong>${sound}${clipButton(sign,true)}</div>`).join('')}</div>`

@@ -1454,8 +1454,6 @@ progress::-moz-progress-bar {
 .may-leg { display:flex; align-items:center; gap:9px; color:#56356b; font-weight:750; font-size:14px; }
 .may-leg i { height:7px; background:#eddeeb; border-radius:5px; flex:1; }
 .may-leg .filled { background:#db5584; }
-.may-hear { background:#ffebf0; border-radius:12px; padding:14px; text-align:center; }
-.may-hear details { font-size:18px; }
 .may-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .may-options .answer { font-size:21px; padding:10px 5px; min-height:53px; overflow-wrap:anywhere; }
 .may-options.words .answer { font-size:16px; }
@@ -1627,10 +1625,36 @@ progress::-moz-progress-bar {
 .bus-time {width:fit-content;margin:6px auto;padding:7px 15px;background:#272345;color:#acf8dc;border:4px solid #625477;border-radius:10px;font:700 21px monospace;letter-spacing:1px}
 .bus-ticket {display:grid;gap:4px;padding:12px 20px;margin:8px auto;width:min(100%,300px);border:2px dashed #b86843;border-radius:6px;background:linear-gradient(90deg,#ff9269 9px,#fff0ca 9px);color:#542f48;font-size:15px}
 .bus-ticket b {font-variant-numeric:tabular-nums}
-.bus-play {display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
-.bus-play details {text-align:center}
-.bus-play summary {cursor:pointer;text-decoration:underline}
-.bus-play span {display:block;font-size:21px}
+.study-play {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  min-height:44px; padding:10px 16px; max-width:100%;
+  color:var(--ink); background:#ffd073; border-radius:12px; box-shadow:0 3px var(--ink);
+  overflow-wrap:anywhere;
+}
+.study-play svg { flex:none }
+.bus-play {
+  display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  align-items:center; gap:12px; padding:14px; min-width:0;
+  background:#f4efff; border:2px solid #42376a; border-radius:16px;
+  container-type:inline-size;
+}
+.bus-play .bus-tape { margin:0; width:min(130px,100%); justify-self:center }
+.tape-label { color:#554387; font-size:12px; letter-spacing:1.5px; font-weight:800; text-transform:uppercase }
+.wave { display:flex; gap:2px; align-items:center; margin-top:8px; max-width:210px }
+.wave i { flex:1; background:#7053a8; border-radius:3px }
+.bus-play .listen { margin:0; border-radius:12px; min-height:44px; padding:8px 3px; background:#594293; color:white; box-shadow:0 3px var(--ink) }
+.bus-play details { text-align:center; font-size:16px; overflow-wrap:anywhere }
+.bus-play summary { font-size:14px; color:#433775; cursor:pointer }
+.bus-play details[open] { grid-column:1/-1 }
+.bus-play:has(details[open]) .listen { grid-column:1/-1 }
+.bus-play span { display:block; font-size:21px }
+@container (max-width: 290px) {
+  .bus-play .bus-tape { height:54px; border-width:3px }
+  .bus-play .bus-tape::before,.bus-play .bus-tape::after { top:9px; width:17px; height:17px; border-width:4px; left:8% }
+  .bus-play .bus-tape::after { left:auto; right:8% }
+  .tape-label { font-size:10px; letter-spacing:0.6px }
+  .bus-play .listen { font-size:13px }
+}
 .bus-tape {position:relative;width:130px;height:76px;border:5px solid #372b53;margin:8px auto;background:linear-gradient(#faa74c 20%,#fff5d5 20% 65%,#544981 65%);border-radius:8px}
 .bus-tape::before,.bus-tape::after {content:"";position:absolute;top:13px;left:15px;width:25px;height:25px;border:6px dashed #40385f;border-radius:50%;background:#c9b8cb}
 .bus-tape::after {left:auto;right:15px}
@@ -1641,7 +1665,9 @@ progress::-moz-progress-bar {
 .bus-shots i:nth-child(even) {transform:rotate(5deg)}
 .bus-shots i:last-child::after {content:"";position:absolute;bottom:-14%;right:-6%;width:40%;height:44%;border-radius:50%;background:#f69753;border:3px solid #fff}
 @media (prefers-reduced-motion:no-preference) {
-  .bus-tape::before,.bus-tape::after {animation:rewind-tape 4s linear infinite}
+  .bus-play:has(.voicing) .wave i { animation:sound-level .55s ease-in-out infinite alternate }
+  @keyframes sound-level { from { transform:scaleY(.28) } to { transform:scaleY(1.15) } }
+  .bus-play:has(.voicing) .bus-tape::before,.bus-play:has(.voicing) .bus-tape::after {animation:rewind-tape 4s linear infinite}
   @keyframes rewind-tape {to {transform:rotate(360deg)}}
 }
 .stop .stage {isolation:isolate}
@@ -1667,7 +1693,7 @@ progress::-moz-progress-bar {
 }
 
 /* Японские примеры: только по нажатию */
-.clip-row {display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.clip-row {display:flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:center}
 .clip {display:inline-flex;align-items:center;justify-content:center;gap:6px;vertical-align:middle;min-width:36px;min-height:36px;padding:4px 9px;border-radius:20px;border:2px solid #554681;background:#f7efff;color:#493771;font-weight:700;font-size:14px;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
 .clip span {font-size:17px}
 .kana .clip,.solution .clip {justify-self:center}

@@ -26,7 +26,7 @@ function screen() {
     querySelector() { return this.panel = {}; },
     click(key = 'forward', value = '') {
       assert.match(this.innerHTML + this.panel?.innerHTML, new RegExp('data-' + key));
-      const button = { dataset: { [key]: String(value) }, hasAttribute: attr => attr === 'data-' + key };
+      const button = { classList:{add(){},remove(){}}, setAttribute(){}, removeAttribute(){}, dataset: { [key]: String(value) }, hasAttribute: attr => attr === 'data-' + key };
       this.handle({ target: { closest: () => button } });
     },
   };
@@ -990,10 +990,8 @@ test('Глава 16 · старое сохранение, выходные и о
 test('Глава 16 · произношение は, разбор, повторение без наград', async t => {
   const { grammarNotes } = await import('../src/grammar.js');
   const pages = chapters[15].pages;
-  const spoken = [];
-  globalThis.SpeechSynthesisUtterance = class { constructor(text){ this.text=text; } };
-  globalThis.speechSynthesis = {cancel(){},getVoices:()=>[{lang:'ja-JP'}],speak:s=>spoken.push(s.text)};
-  t.after(()=>{delete globalThis.SpeechSynthesisUtterance; delete globalThis.speechSynthesis;});
+  const {clips}=await import('../src/voice-index.js');
+  const played=mockRecordings(t);
   const progress = storage(previewProgress(15,pages.findIndex(p=>p.compareTopic)));
   const app = screen();
   chapter(app,progress,()=>{},()=>{});
@@ -1019,7 +1017,7 @@ test('Глава 16 · произношение は, разбор, повтор�
     app.click();
   }
   assert.ok(finished);
-  assert.deepEqual(spoken,['はな','わたしわ、ことです','わたしわ、はながすきです']);
+  assert.deepEqual(played.map(a=>a.id),['はな','わたしはことです','わたしははながすきです'].map(text=>clips[text]));
   assert.deepEqual([progress.xp,progress.yen,progress.bookPage],initial);
   const notes = grammarNotes(loadProgress());
   assert.match(notes,/わたしははながすきです。/);
@@ -1530,7 +1528,7 @@ test('28–29 июля · кассета, билет после ошибки, р
   player.busPage=pages.findIndex(p=>p.recording);
   chapter(app,player,()=>{},()=>{});
   for(const p of pages.filter(p=>p.recording)){
-    assert.ok(app.innerHTML.includes('Субтитры'));
+    assert.ok(app.innerHTML.includes('Показать текст'));
     assert.ok(!app.innerHTML.includes('bus-ticket'));
     app.click('pick',1-p.correct);
     assert.ok(app.innerHTML.includes('05:00 · Отправление'));
@@ -1566,13 +1564,22 @@ test('28–29 июля · кассета, билет после ошибки, р
   assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);
 });
 
-test('Кассета Норико · японский голос и автоматические субтитры',t=>{
+function mockRecordings(t,autoEnd=true){
+  const players=[];
+  globalThis.Audio=class {
+    constructor(url){this.id=url.match(/ja\/(\d+)\.mp3/)[1]; players.push(this);}
+    play(){if(autoEnd)this.onended();}
+    pause(){this.paused=true;}
+  };
+  t.after(()=>delete globalThis.Audio);
+  return players;
+}
+
+test('Кассета · только записи MP3, при сбое доступны субтитры',async t=>{
+  const {clips}=await import('../src/voice-index.js');
   const app=screen(), player=storage(previewProgress(24));
-  const spoken=[], status={isConnected:true}, captions={open:false};
+  const players=mockRecordings(t), status={isConnected:true}, captions={open:false};
   app.querySelector=selector=>selector==='.bus-play details'?captions:status;
-  globalThis.SpeechSynthesisUtterance=class {constructor(text){this.text=text;}};
-  globalThis.speechSynthesis={cancel(){},getVoices:()=>[{lang:'ja-JP'}],speak:s=>spoken.push(s.text)};
-  t.after(()=>{delete globalThis.SpeechSynthesisUtterance;delete globalThis.speechSynthesis;});
   const pages=chapters[24].pages;
   player.busPage=pages.findIndex(p=>p.recording);
   chapter(app,player,()=>{},()=>{});
@@ -1582,12 +1589,12 @@ test('Кассета Норико · японский голос и автома
     assert.equal(captions.open,false);
     app.click('pick',p.correct);app.click();
   }
-  assert.deepEqual(spoken,['ごじにいきます。','うみにいきます。']);
+  assert.deepEqual(players.map(p=>p.id),[clips['ごじにいきます。'],clips['うみにいきます。']]);
   app.click('back');
-  globalThis.speechSynthesis.getVoices=()=>[{lang:'ru-RU'}];
+  delete globalThis.Audio;
   app.click('listen','うみにいきます。');
   assert.equal(captions.open,true);
-  assert.equal(spoken.length,2);
+  assert.equal(players.length,2);
 });
 
 test('При смене вопроса кассета останавливается, запоздалая ошибка не раскрывает ответ',t=>{
@@ -1602,27 +1609,22 @@ test('При смене вопроса кассета останавливает
     '.bus-play details':captions,
     '.bus-play details[open]':captions.open?captions:null,
   })[selector];
-  let speech,stopped=0;
-  globalThis.SpeechSynthesisUtterance=class {};
-  globalThis.speechSynthesis={
-    getVoices:()=>[{lang:'ja-JP'}],
-    speak:value=>{speech=value;},
-    cancel:()=>stopped++,
-  };
-  t.after(()=>{delete globalThis.SpeechSynthesisUtterance;delete globalThis.speechSynthesis;});
+  const players=mockRecordings(t,false);
   chapter(app,player,()=>{},()=>{});
   app.click('listen',pages[index].recording);
   captions.open=true;
   app.click('pick',pages[index].correct);
-  assert.equal(stopped,1);
+  const lateError=players[0].onerror;
   assert.match(app.innerHTML,/data-clip="[^"]+" open/);
   app.click();
   assert.doesNotMatch(app.innerHTML,/data-clip="[^"]+" open/);
   captions.open=false;
-  speech.onerror({error:'synthesis-failed'});
+  assert.ok(players[0].paused);
+  lateError();
   assert.equal(captions.open,false);
-  globalThis.speechSynthesis.speak=()=>{throw new Error('unavailable');};
+
   app.click('listen',pages[index+1].recording);
+  players[1].onerror();
   assert.equal(captions.open,true);
   assert.equal(feedback.textContent,'Ответ');
   assert.match(notice.textContent,/субтитры/);
@@ -1933,7 +1935,8 @@ test('18 сентября · Нао, выбор у скамейки и глаг�
       if(!p.recording)continue;
       player.blueKeyPage=i;
       chapter(app,player,()=>{},()=>{});
-      assert.ok(app.innerHTML.includes(p.speaker));
+      assert.ok(!Object.hasOwn(p,"speaker"));
+      assert.match(app.innerHTML,/Аудирование/);
       assert.ok(app.innerHTML.includes('data-clip="'+p.recording+'"'));
       assert.ok(!app.innerHTML.includes('Норико'));
       app.click('pick',1-p.correct);
@@ -2073,7 +2076,8 @@ test('17 октября · эфиры Акари, оба разворота, к�
       chapter(app,player,()=>{},()=>{});
       if(p.recording){
         assert.ok(app.innerHTML.includes('data-clip="'+p.recording+'"'));
-        assert.match(app.innerHTML,/Слушать · Акари/);
+        assert.doesNotMatch(app.innerHTML,/Реплика ·/);
+        assert.match(app.innerHTML,/Аудирование/);
       }
       app.click('pick',(p.correct+1)%p.match.length);
       assert.ok(app.innerHTML.includes(p.hint));
@@ -2263,5 +2267,58 @@ test('10 декабря · приглашение Ае, обе версии ка
     }
     assert.doesNotMatch(grammarNotes(done),/undefined/);
     assert.deepEqual([loadProgress().xp,loadProgress().yen],[100,170]);
+  }
+});
+
+test('Все главы · кнопки звука без привязки к персонажу и одна кассета на задание',async()=>{
+  const {clips}=await import('../src/voice-index.js');
+  const app=screen();
+  for(const [n,c] of chapters.entries()){
+    const progress=storage(previewProgress(n));
+    if(c.quest==='may')progress.may={seed:1,first:{}};
+    if(c.quest==='exam')progress.exam={seed:1,picks:[]};
+    for(const [i,p] of c.pages.entries()){
+      assert.ok(!Object.hasOwn(p,'speaker'),p.title);
+      progress[c.key]=i;
+      const close=chapter(app,progress,()=>{},()=>{});
+      const html=app.innerHTML;
+      assert.doesNotMatch(html,/Слушать Кото|Кото читает вслух|Читает Кото|Повторить с Кото|Реплика ·|▶ Кото ·|Послушать Мио/);
+      for(const [,text] of html.matchAll(/data-listen="([^"]+)"/g)){
+        assert.ok(clips[text],c.title+' · '+p.title+' · '+text);
+      }
+      if(p.hear || p.recording || p.listening || p.beat || p.parts){
+        assert.equal((html.match(/data-listen="/g)||[]).length,1,p.title);
+        assert.equal((html.match(/class="bus-tape"/g)||[]).length,1,p.title);
+        assert.match(html,/Аудирование/);
+        assert.match(html,/Показать (чтение|текст)/);
+        assert.doesNotMatch(html,/<details[^>]* open/);
+        if(p.recording && c.quest!=='bus'){
+          app.click('pick',(p.correct+1)%p.match.length);
+          assert.doesNotMatch(app.innerHTML,/bus-ticket/);
+        }
+      }
+      if(p.kana || p.word)assert.match(html,/study-play/);
+      close();
+    }
+  }
+});
+
+test('Контрольные · чтение открывается после ответа, аудирование доступно сразу',()=>{
+  for(const n of [5,16]){
+    const c=chapters[n],app=screen();
+    const progress=storage(previewProgress(n));
+    progress.exam={seed:1,picks:[]};
+    progress.may={seed:1,first:{}};
+    for(const [i,p] of c.pages.entries()){
+      if(!p.answers)continue;
+      progress[c.key]=i;
+      const close=chapter(app,progress,()=>{},()=>{});
+      if(p.hear)assert.match(app.innerHTML,/may-hear/);
+      else assert.doesNotMatch(app.innerHTML,/data-listen=/);
+      app.click('pick',p.correct);
+      assert.equal((app.innerHTML.match(/class="bus-tape"/g)||[]).length,1,p.title);
+      assert.ok(app.innerHTML.includes('data-listen="'+(p.hear||p.prompt)+'"'),p.title);
+      close();
+    }
   }
 });
